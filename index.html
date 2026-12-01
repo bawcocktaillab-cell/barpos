@@ -77,7 +77,7 @@ function render(){
  lockUI();if(!CUR)return;
  const TB=CUR.role=='staff'?[['tables','🪑 Tables'],['rec','🧾 Reconcile']]:CUR.role=='partner'?tabs.filter(t=>t[0]!='more'):tabs;if(!TB.some(t=>t[0]==S.tab))S.tab='tables';
  $('#nav').innerHTML=TB.map(t=>`<button class="${S.tab==t[0]?'on':''}" onclick="S.tab='${t[0]}';render()">${t[1]}</button>`).join('');
- $('#hd').innerHTML=new Date().toLocaleDateString(LOC)+' · '+(CLOUD?syDot():'')+'👤 '+esc(CUR.name)+(RO?' (view only)':'')+' <button class="btn s" onclick="logout()">Logout</button>';
+ $('#hd').innerHTML=new Date().toLocaleDateString(LOC)+' · '+(CLOUD?syDot():'')+(RO?'(view only) ':'')+'<button class="btn s" onclick="logout()">Logout</button>';
  ({rec:vRec,tables:vTables,menu:vMenu,stock:vStock,report:vReport,hist:vHist,more:vMore})[S.tab]();save();
 }
 
