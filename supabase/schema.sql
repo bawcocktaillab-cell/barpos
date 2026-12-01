@@ -169,7 +169,7 @@ begin u := pb_sess(tok);
              (coll in ('sales','exp') and coalesce(data->>'date','9999')>=lim)
           or (coll='closed' and id>=lim)
           or (coll in ('rec','float') and id>=lim)
-          or coll not in ('sales','exp','closed','rec','float')))
+          or coll not in ('sales','exp','closed','rec','float','audit')))
       order by ver limit 2000) x;
   return jsonb_build_object('docs',res,'max',mx,'more',(select exists(select 1 from pb_docs where ver>mx)));
 end $$;
@@ -181,6 +181,9 @@ begin u := pb_sess(tok);
   for c in select * from jsonb_array_elements(changes) loop
     v_coll := c->>'coll'; v_id := c->>'id'; op := coalesce(c->>'op','set');
     if u.role='staff' then
+      if v_coll='sales' and (op<>'set' or exists(select 1 from pb_docs d where d.coll='sales' and d.id=v_id and not d.deleted and d.data is distinct from c->'data')) then
+        raise exception 'ERR:forbidden:sales';  -- staff may add new sales, never change or delete existing ones
+      end if;
       ok := v_coll in ('open','sales','rec','float')
          or (v_coll='ing' and op='inc')
          or (v_coll='tables' and (op='del' or (c->'data'->>'tmp')='true'));
