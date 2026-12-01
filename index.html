@@ -921,9 +921,10 @@ function langCard(){return '<div class="card"><b>Language</b><br><select onchang
 /* ---------- PRINTER (generic ESC/POS, pluggable connectors) ---------- */
 const PK='barpos.printer';
 const PAYL=p=>p=='เงินสด'?'Cash':p=='โอน'?'Transfer':p;
-const PD={conn:'rawbt',width:58,mode:'image',cp:255,auto:false,drawer:false,pin:0,t1:25,t2:250,shop:'',foot:'Thank you!',fs:22,tix:false,tixIng:true,billIng:false,routes:{}};
+const PD={conn:'rawbt',width:58,mode:'image',cp:255,auto:false,drawer:false,pin:0,t1:25,t2:250,shop:'',foot:'Thank you!',fs:22,tix:false,tixIng:true,billIng:true,routes:{}};
 let PS=Object.assign({},PD,JSON.parse(localStorage.getItem(PK)||'{}'));
 const psave=()=>{try{localStorage.setItem(PK,JSON.stringify(PS))}catch(e){}};
+if(!PS.bi2){PS.bi2=1;PS.billIng=true;psave()}
 const pset=(k,v)=>{PS[k]=v;psave()};
 const PX=()=>PS.width==80?576:384;
 const COLS=()=>PS.width==80?48:32;
