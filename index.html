@@ -77,9 +77,9 @@ function openTable(id){
 }
 function billView(id){
  const b=S.open[id],t=S.tables.find(x=>x.id==id),n=net(b);
- modal(`<div class="row"><h3>${t.name}</h3><button class="btn g s fix" onclick="modal();render()">ปิดหน้าต่าง</button></div>
+ modal(`<div class="row"><h3>${t.name}${b.label?' · '+b.label:''}</h3><button class="btn g s fix" onclick="modal();render()">ปิดหน้าต่าง</button></div>
  ${b.items.length?b.items.map((x,i)=>`<div class="line"><div>${x.name}<div class="muted">${x.custom?'custom · ':''}ต้นทุน ${fmt(recCost(x.rec||[]))}</div></div>
- <div style="text-align:right">${fmt(x.price)} × <button class="btn g s" onclick="qty('${id}',${i},-1)">−</button> ${x.qty} <button class="btn g s" onclick="qty('${id}',${i},1)">+</button><br><b>${fmt(x.price*x.qty)}</b></div></div>`).join(''):'<p class="muted">ยังไม่มีรายการ</p>'}
+ <div style="text-align:right">${fmt(x.price)} × <button class="btn g s" onclick="qty('${id}',${i},-1)">−</button> ${fmt(x.qty)} <button class="btn g s" onclick="qty('${id}',${i},1)">+</button><br><b>${fmt(x.price*x.qty)}</b></div></div>`).join(''):'<p class="muted">ยังไม่มีรายการ</p>'}
  <div class="row" style="margin-top:8px"><button class="btn" onclick="pickMenu('${id}')">+ จากเมนู</button><button class="btn" onclick="custom('${id}')">+ Custom</button></div>
  <div class="row"><div>ส่วนลด ฿<input type="number" inputmode="decimal" value="${b.disc||0}" onchange="S.open['${id}'].disc=+this.value;billView('${id}')"></div>
  <div>ค่าบริการ %<input type="number" inputmode="decimal" value="${b.svc||0}" onchange="S.open['${id}'].svc=+this.value;billView('${id}')"></div></div>
@@ -128,39 +128,60 @@ function addCustom(){
  billView(c.id);
 }
 function moveTable(id){
- const free=S.tables.filter(t=>!S.open[t.id]);
+ const free=S.tables.filter(t=>!S.open[t.id]&&!t.tmp);
  modal(`<h3>ย้ายไปโต๊ะ</h3><div class="grid">${free.map(t=>`<div class="tbl" onclick="doMove('${id}','${t.id}')">${t.name}</div>`).join('')}</div><br><button class="btn g" onclick="billView('${id}')">กลับ</button>`);
 }
-function doMove(a,b){S.open[b]=S.open[a];delete S.open[a];billView(b)}
+function doMove(a,b){S.open[b]=S.open[a];delete S.open[a];gc();billView(b)}
 function mergeTable(id){
  const o=S.tables.filter(t=>S.open[t.id]&&t.id!=id);
  modal(`<h3>รวมบิลจาก</h3>${o.map(t=>`<div class="line" onclick="doMerge('${id}','${t.id}')"><span>${t.name}</span><b>${fmt(net(S.open[t.id]).total)}</b></div>`).join('')||'<p class="muted">ไม่มีโต๊ะอื่นที่เปิดอยู่</p>'}<button class="btn g" onclick="billView('${id}')">กลับ</button>`);
 }
-function doMerge(id,from){S.open[id].items.push(...S.open[from].items);delete S.open[from];billView(id)}
-function cancelBill(id){if(confirm('ยกเลิกบิลนี้ (ไม่ตัดสต็อก ไม่บันทึกยอด)?')){delete S.open[id];modal();render()}}
+function doMerge(id,from){S.open[id].items.push(...S.open[from].items);delete S.open[from];gc();billView(id)}
+function cancelBill(id){if(confirm('ยกเลิกบิลนี้ (ไม่ตัดสต็อก ไม่บันทึกยอด)?')){delete S.open[id];gc();modal();render()}}
 function closeBill(id,pay){
  const b=S.open[id];if(!b.items.length){alert('บิลว่าง');return}
  const n=net(b);if(!confirm(`ปิดบิล ${fmt(n.total)} ฿ (${pay}) และตัดสต็อก?`))return;
  b.items.forEach(x=>(x.rec||[]).forEach(r=>{const i=ing(r.ing);if(i)i.stock-=r.ml*x.qty}));
- S.sales.push({id:uid(),date:today(),ts:Date.now(),table:S.tables.find(t=>t.id==id).name,pay,items:b.items,sub:n.sub,disc:n.disc,sv:n.sv,total:n.total,cost:bcost(b)});
- delete S.open[id];modal();render();
+ S.sales.push({id:uid(),date:today(),ts:Date.now(),table:S.tables.find(t=>t.id==id).name+(b.label?' ('+b.label+')':''),pay,items:b.items,sub:n.sub,disc:n.disc,sv:n.sv,total:n.total,cost:bcost(b)});
+ delete S.open[id];gc();modal();render();
 }
-/* split */
+/* split: creates real separate bills */
+const clone=o=>JSON.parse(JSON.stringify(o));
+function gc(){S.tables=S.tables.filter(t=>!t.tmp||S.open[t.id])}
 function splitView(id,mode){
- const b=S.open[id],n=net(b);mode=mode||'eq';
+ const b=S.open[id],n=net(b);mode=mode||'eq';window._sm=mode;
  let body='';
- if(mode=='eq')body=`<div>จำนวนคน<input id="np" type="number" inputmode="numeric" value="${window._np||2}" oninput="window._np=+this.value;calcEq(${n.total})"></div>
-  <label class="muted"><input id="rd" type="checkbox" style="width:auto" ${window._rd?'checked':''} onchange="window._rd=this.checked;calcEq(${n.total})"> ปัดขึ้นเป็นเลขกลม (10 บาท)</label><div id="eq"></div>`;
- else if(mode=='it'){window._sel=window._sel||{};
-  body=b.items.map((x,i)=>`<label class="line"><span><input type="checkbox" style="width:auto" ${window._sel[i]?'checked':''} onchange="window._sel[${i}]=this.checked;calcIt('${id}')"> ${x.name} ×${x.qty}</span><b>${fmt(x.price*x.qty)}</b></label>`).join('')+`<div id="it" class="big"></div><p class="muted">ติ๊กรายการของคนที่ 1 ดูยอด แล้วติ๊กใหม่สำหรับคนถัดไป (รวมส่วนลด/บริการตามสัดส่วน)</p>`;}
- else body=`<div class="muted">ยอดสุทธิ ${fmt(n.total)} ฿</div><div id="cu"></div><div class="row"><input id="ca" type="number" inputmode="decimal" placeholder="ยอดคนนี้"><button class="btn fix" onclick="addCu(${n.total},'${id}')">เพิ่ม</button></div><div id="cr" class="big"></div>`;
+ if(mode=='eq')body=`<div>แบ่งเป็นกี่บิล<input id="np" type="number" inputmode="numeric" value="${window._np||2}" oninput="window._np=Math.max(2,Math.floor(+this.value||2));calcEq(${n.total})"></div><div id="eq"></div><button class="btn" onclick="doSplitEq('${id}')">✅ สร้างบิลแยก</button>`;
+ else if(mode=='it'){
+  window._ns=window._ns||2;window._as=window._as||{};
+  const units=splitUnits(b);
+  body=`<div>แบ่งเป็นกี่บิล<input type="number" inputmode="numeric" value="${window._ns}" onchange="window._ns=Math.max(2,Math.floor(+this.value||2));splitView('${id}','it')"></div>`+units.map((u,i)=>`<div class="line"><span>${u.name}<div class="muted">${fmt(u.price*u.q)}</div></span><select style="width:110px" onchange="window._as[${i}]=+this.value;calcIt('${id}')">${Array.from({length:window._ns},(_,k)=>`<option value="${k+1}" ${(window._as[i]||1)==k+1?'selected':''}>บิล ${k+1}</option>`).join('')}</select></div>`).join('')+`<div id="it"></div><button class="btn" onclick="doSplitIt('${id}')">✅ สร้างบิลแยก</button>`;}
+ else body=`<div class="muted">ยอดสุทธิ ${fmt(n.total)} ฿ ใส่ยอดของแต่ละบิล</div><div id="cu"></div><div class="row"><input id="ca" type="number" inputmode="decimal" placeholder="ยอดบิลนี้ ฿"><button class="btn fix" onclick="addCu('${id}')">เพิ่ม</button></div><div id="cr" class="big"></div><button class="btn" onclick="doSplitCu('${id}')">✅ สร้างบิลแยก</button><p class="muted">ยอดที่เหลือจะกลายเป็นอีกบิลหนึ่งอัตโนมัติ</p>`;
  modal(`<h3>แบ่งบิล · ${fmt(n.total)} ฿</h3><div><button class="btn ${mode=='eq'?'':'g'} s" onclick="splitView('${id}','eq')">หารเท่ากัน</button><button class="btn ${mode=='it'?'':'g'} s" onclick="splitView('${id}','it')">แยกตามรายการ</button><button class="btn ${mode=='cu'?'':'g'} s" onclick="window._cu=[];splitView('${id}','cu')">กำหนดเอง</button></div>${body}<br><button class="btn g" onclick="billView('${id}')">กลับ</button>`);
  if(mode=='eq')calcEq(n.total);if(mode=='it')calcIt(id);if(mode=='cu')showCu(n.total);
 }
-function calcEq(t){const p=Math.max(1,window._np||2);let e=t/p;if(window._rd)e=Math.ceil(e/10)*10;$('#eq').innerHTML=`<div class="big">คนละ ${fmt(e)} ฿</div><div class="muted">${p} คน รวมเก็บ ${fmt(e*p)} ฿ (ต่างจากบิล ${fmt(e*p-t)})</div>`}
-function calcIt(id){const b=S.open[id],n=net(b);let s=0;b.items.forEach((x,i)=>{if(window._sel[i])s+=x.price*x.qty});const f=n.sub?n.total/n.sub:1;$('#it').textContent='ยอดที่เลือก '+fmt(s*f)+' ฿'}
-function addCu(t,id){const v=+$('#ca').value;if(v>0){(window._cu=window._cu||[]).push(v);splitView(id,'cu');}}
-function showCu(t){const c=window._cu||[];const s=c.reduce((a,b)=>a+b,0);$('#cu').innerHTML=c.map((v,i)=>`<div class="line"><span>คนที่ ${i+1}</span><b>${fmt(v)}</b></div>`).join('');$('#cr').textContent='เหลือ '+fmt(t-s)+' ฿'}
+function shares(t,p){const e=Math.floor(t/p*100)/100,a=[];for(let i=0;i<p-1;i++)a.push(e);a.push(Math.round((t-e*(p-1))*100)/100);return a}
+function calcEq(t){const p=Math.max(2,window._np||2);$('#eq').innerHTML=shares(t,p).map((v,i)=>`<div class="line"><span>บิล ${i+1}</span><b>${fmt(v)} ฿</b></div>`).join('')}
+function splitUnits(b){const u=[];b.items.forEach(x=>{if(Number.isInteger(x.qty)&&x.qty>1){for(let k=0;k<x.qty;k++)u.push({item:x,q:1,name:x.name,price:x.price})}else u.push({item:x,q:x.qty,name:x.name+(x.qty!=1?' ×'+fmt(x.qty):''),price:x.price})});return u}
+function calcIt(id){const b=S.open[id],n=net(b),units=splitUnits(b),k=window._ns||2,f=n.sub?n.total/n.sub:1;let s=Array(k).fill(0);units.forEach((u,i)=>{s[(window._as[i]||1)-1]+=u.price*u.q});$('#it').innerHTML=s.map((v,i)=>`<div class="line"><span>บิล ${i+1} (รวมส่วนลด/บริการ)</span><b>${fmt(v*f)} ฿</b></div>`).join('')}
+function addCu(id){const v=+$('#ca').value;if(v>0){(window._cu=window._cu||[]).push(v);splitView(id,'cu')}}
+function showCu(t){const c=window._cu||[];const s=c.reduce((a,b)=>a+b,0);$('#cu').innerHTML=c.map((v,i)=>`<div class="line"><span>บิล ${i+1}</span><b>${fmt(v)}</b></div>`).join('');$('#cr').textContent='เหลือ '+fmt(t-s)+' ฿'+(t-s<-0.005?' (เกินยอดบิล!)':'')}
+function scaleBill(b,f){return{items:b.items.map(x=>({...clone(x),qty:x.qty*f})),disc:(b.disc||0)*f,svc:b.svc||0}}
+function installBills(id,list){
+ const b=S.open[id],base=S.tables.find(t=>t.id==id),N=list.length;
+ list.forEach((nb,i)=>{nb.t=b.t;nb.label='บิล '+(i+1)+'/'+N;
+  if(i==0)S.open[id]=nb;else{const tid='S'+uid();S.tables.push({id:tid,name:base.name+' · บิล '+(i+1),tmp:true});S.open[tid]=nb}});
+ modal();S.tab='tables';render();alert('สร้าง '+N+' บิลแล้ว กดที่โต๊ะ (สีส้ม) เพื่อชำระแต่ละบิล');
+}
+function doSplitEq(id){const b=S.open[id],n=net(b),p=Math.max(2,window._np||2);if(!n.total){alert('บิลว่าง');return}
+ installBills(id,shares(n.total,p).map(v=>scaleBill(b,v/n.total)))}
+function doSplitCu(id){const b=S.open[id],n=net(b),c=(window._cu||[]).slice(),s=c.reduce((a,x)=>a+x,0),r=Math.round((n.total-s)*100)/100;
+ if(r<-0.005){alert('ยอดรวมเกินบิล');return}if(r>0.005)c.push(r);if(c.length<2){alert('ต้องแบ่งอย่างน้อย 2 บิล');return}
+ installBills(id,c.map(v=>scaleBill(b,v/n.total)))}
+function doSplitIt(id){const b=S.open[id],n=net(b),units=splitUnits(b),k=window._ns||2,g=Array.from({length:k},()=>({items:[],sub:0}));
+ units.forEach((u,i)=>{const x=g[(window._as[i]||1)-1];const it=clone(u.item);it.qty=u.q;const e=x.items.find(y=>y.name==it.name&&y.price==it.price&&!y.custom&&!it.custom);if(e)e.qty+=u.q;else x.items.push(it);x.sub+=u.price*u.q});
+ const used=g.filter(x=>x.items.length);if(used.length<2){alert('ต้องมีรายการอย่างน้อย 2 บิล');return}
+ installBills(id,used.map(x=>({items:x.items,disc:(b.disc||0)*(n.sub?x.sub/n.sub:0),svc:b.svc||0})))}
 /* ---------- MENU ---------- */
 function vMenu(){
  $('#m').innerHTML=`<button class="btn" onclick="editMenu()">+ เมนูใหม่</button>`+S.menu.map(m=>{const c=recCost(m.rec||[]);return `<div class="card" onclick="editMenu('${m.id}')"><div class="line" style="border:0"><b>${m.name}</b><b>${fmt(m.price)} ฿</b></div><div class="muted">ต้นทุน ${fmt(c)} · กำไร ${fmt(m.price-c)} (${m.price?fmt(c/m.price*100):0}%)</div><div>${(m.rec||[]).map(r=>`<span class="tag">${ing(r.ing)?.name||'?'} ${r.ml}ml</span>`).join('')}</div></div>`}).join('');
