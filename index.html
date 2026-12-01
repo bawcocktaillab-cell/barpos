@@ -60,7 +60,9 @@ const tot=b=>b.items.reduce((a,x)=>a+x.price*x.qty,0);
 const bcost=b=>b.items.reduce((a,x)=>a+recCost(x.rec||[])*x.qty,0);
 function net(b){const s=tot(b);const d=b.disc||0;const after=Math.max(0,s-d);const sv=after*(b.svc||0)/100;return{sub:s,disc:d,sv,total:after+sv}}
 const tabs=[['tables','🪑 Tables'],['menu','📋 Menu'],['stock','📦 Stock'],['report','📊 Report'],['more','⚙️ Other']];
+function sweepEmpty(){if(document.querySelector('#mod .modal'))return;Object.keys(S.open).forEach(k=>{const b=S.open[k];if(!b.items.length&&!b.guests&&!b.disc)delete S.open[k]});gc()}
 function render(){
+ sweepEmpty();
  $('#nav').innerHTML=tabs.map(t=>`<button class="${S.tab==t[0]?'on':''}" onclick="S.tab='${t[0]}';render()">${t[1]}</button>`).join('');
  $('#hd').textContent=new Date().toLocaleDateString(LOC);
  ({tables:vTables,menu:vMenu,stock:vStock,report:vReport,more:vMore})[S.tab]();save();
