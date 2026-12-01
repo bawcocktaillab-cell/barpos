@@ -46,7 +46,8 @@ const uid=()=>Math.random().toString(36).slice(2,9);
 var CUT=6;
 const baseDay=()=>{const d=new Date(Date.now()-CUT*3600000);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 /* a "round" = the period between two day closes. key = date, or date#2, date#3 ... after each close */
-const today=()=>{const b=baseDay();let n=1;try{if(!S.rnd||S.rnd.b!==b){n=1;while(S.closed&&S.closed[b+(n>1?'#'+n:'')])n++;S.rnd={b,n}}n=S.rnd.n}catch(e){}return b+(n>1?'#'+n:'')};
+const stickKey=()=>{try{const R=S.rec||{};let best=null;for(const k in R){const r=R[k];if(r&&r.openTs&&!r.closeTs&&!(S.closed&&S.closed[k])&&Date.now()-r.openTs<36*3600000&&Date.now()>=r.openTs&&(!best||r.openTs>R[best].openTs))best=k}return best}catch(e){return null}};
+const today=()=>{const b=baseDay();let n=1;try{const sk=stickKey();if(sk)return sk}catch(e){}try{if(!S.rnd||S.rnd.b!==b){n=1;while(S.closed&&S.closed[b+(n>1?'#'+n:'')])n++;S.rnd={b,n}}n=S.rnd.n}catch(e){}return b+(n>1?'#'+n:'')};
 const keyLabel=k=>{const [b,n]=k.split('#');const multi=n||Object.keys(S.closed||{}).some(c=>c.startsWith(b+'#'))||(S.rnd&&S.rnd.b==b&&S.rnd.n>1);return b+(multi?' · Round '+(n||1):'')};
 function allKeys(){const st=new Set([today()]);S.sales.forEach(x=>st.add(x.date));S.exp.forEach(x=>st.add(x.date));[S.closed,S.float,S.rec].forEach(o=>Object.keys(o||{}).forEach(k=>st.add(k)));return [...st].sort().reverse()}
 function seed(){
@@ -659,7 +660,7 @@ function closeDay(){
  if(n)m='⚠ '+n+' bills are still open (customers still seated / not paid)\nThey will be counted in the new round when paid.\n\n'+m;
  if(!confirm(m))return;
  S.closed[d]={ts:Date.now(),openN:n,data:dayCalc(d)};
- if(cur){S.rnd.n++;S.date=today();S.pickAt=null}
+ if(cur){if(d.split('#')[0]===S.rnd.b)S.rnd.n++;S.date=today();S.pickAt=null}
  render();
 }
 function reopenDay(){if(confirm('Reopen this day? Totals will be recalculated from current bills and you must close it again.')){delete S.closed[S.date];render()}}
@@ -714,7 +715,7 @@ function doCloseShift(){
  S.rec=S.rec||{};const r=S.rec[d]=S.rec[d]||{};r.cash=c===''?null:+c;r.tr=t===''?null:+t;r.closeTs=Date.now();r.closeBy=who();
  const n=Object.keys(S.open).length;
  S.closed[d]={ts:Date.now(),openN:n,data:dayCalc(d)};
- S.rnd.n++;S.date=today();S.pickAt=null;
+ if(d.split('#')[0]===S.rnd.b)S.rnd.n++;S.date=today();S.pickAt=null;
  save();shiftSummary(d)}
 function shiftLines(d){
  const c=S.closed[d],D=c?c.data:dayCalc(d),r=(S.rec||{})[d]||{},ex=D.expected==null?D.cash:D.expected,L=[];
@@ -842,7 +843,7 @@ function printCash(){const d=today(),all=S.exp.filter(x=>x.date==d&&(x.mv||x.dra
 /* ---------- MORE ---------- */
 function vMore(){
  $('#m').innerHTML=`<details class="sec" open><summary>⚙️ Sales settings</summary><div class="in"><div class="card"><b>Default service charge for new bills (%)</b><input type="number" inputmode="decimal" value="${S.svc||0}" onchange="S.svc=+this.value;save()"></div>
- <div class="card"><b>Business day starts at (hour 0-12)</b><p class="muted">Bills closed after midnight but before this hour count toward the previous day (default 6 = 6 AM)</p><input type="number" inputmode="numeric" value="${CUT}" onchange="S.cut=Math.min(12,Math.max(0,+this.value||0));CUT=S.cut;save()"></div></div></details>
+ <div class="card"><b>Business day starts at (hour 0-12)</b><p class="muted">Bills closed after midnight but before this hour count toward the previous day (default 6 = 6 AM)</p><input type="number" inputmode="numeric" value="${CUT}" onchange="if(this.value===''){this.value=CUT;return}S.cut=Math.min(12,Math.max(0,+this.value||0));CUT=S.cut;save()"></div></div></details>
  <details class="sec"><summary>👤 Users & cloud</summary><div class="in">${usersCard()}</div></details>
  ${CUR&&CUR.role=='staff'?'':`<details class="sec"><summary>✏️ Price edit log</summary><div class="in">${auditCard()}</div></details>`}
  <details class="sec"><summary>🖨 Printer & cash drawer</summary><div class="in">${prnCard()}</div></details>
