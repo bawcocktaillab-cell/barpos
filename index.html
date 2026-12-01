@@ -532,11 +532,17 @@ function dayCalc(d){
  const guests=sl.reduce((a,x)=>a+(x.guests||0),0);
  const fl=floatFor(d),dex=ex.filter(x=>x.drawer).reduce((a,x)=>a+x.amt,0);
  return{sl:clone(sl),ex:clone(ex),rev,cost,exs,cash,tr:rev-cash,cnt,guests,fl,dex,cin,expected:fl+cash+cin-dex}}
+const cmT=t=>new Date(t).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'});
+function cmList(D){return (D.ex||[]).filter(x=>x.drawer||x.mv=='in').sort((a,b)=>(a.ts||0)-(b.ts||0))}
+function cmLabel(x){return (x.who?x.who+': ':'')+(x.name||'')}
+function cmHtml(D){const l=cmList(D);if(!l.length)return '';
+ return '<div style="margin:2px 0 6px 10px;font-size:14px">'+l.map(x=>`<div class="line" style="padding:3px 0"><span class="muted">${x.ts?cmT(x.ts)+' ':''}${x.mv=='in'?'➕':'➖'} ${esc(cmLabel(x))}</span><span>${fmt(x.amt)}</span></div>`).join('')+'</div>'}
+function cmText(D){const l=cmList(D);if(!l.length)return [];const o=['','Cash in / out:'];l.forEach(x=>o.push((x.ts?cmT(x.ts)+' ':'')+(x.mv=='in'?'+ ':'- ')+cmLabel(x)+'\t'+fmt(x.amt)));o.push('Total out\t'+fmt(D.dex||0));if(D.cin)o.push('Total in\t'+fmt(D.cin));return o}
 function dayText(d,D){
  const L=['Daily summary '+keyLabel(d)+(S.closed[d]?' (closed)':''),'Bills: '+D.sl.length,'Guests: '+(D.guests||0),'Revenue: '+fmt(D.rev)+' THB','  Cash: '+fmt(D.cash),'  Transfer: '+fmt(D.tr),'Opening float: '+fmt(D.fl||0),'Cash expenses from drawer: '+fmt(D.dex||0),'Expected cash in drawer: '+fmt(D.expected==null?D.cash:D.expected),'Ingredient cost: '+fmt(D.cost),'Gross profit: '+fmt(D.rev-D.cost),'Expenses: '+fmt(D.exs),'Net (revenue - expenses): '+fmt(D.rev-D.exs),'','Items sold:'];
  Object.entries(D.cnt).sort((a,b)=>b[1]-a[1]).forEach(([k,v])=>L.push('- '+k+' x'+fmt(v)));
  L.push('','Closed bills:');D.sl.forEach(s=>{L.push(new Date(s.ts).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'})+' '+s.table+' ('+PAYL(s.pay)+') '+fmt(s.total)+' THB');s.items.forEach(x=>L.push('   '+x.name+' x'+fmt(x.qty)+' @'+fmt(x.price)))});
- L.push('','Expenses:');D.ex.forEach(x=>L.push('- '+x.name+' '+fmt(x.amt)));return L.join('\n')}
+ L.push('','Expenses:');D.ex.filter(x=>x.mv!='in').forEach(x=>L.push('- '+cmLabel(x)+' '+fmt(x.amt)));cmText(D).forEach(q=>L.push(q));return L.join('\n')}
 function vReport(){
  const d=S.date,c=S.closed[d],D=c?c.data:dayCalc(d),lk=!!c;
  $('#m').innerHTML=`<select onchange="S.date=this.value;S.pickAt=today();render()">${allKeys().map(k=>`<option value="${k}"${k==d?' selected':''}>${keyLabel(k)}${k==today()?' (current)':''}</option>`).join('')}</select>
@@ -565,7 +571,7 @@ function recCard(d,D){
  return '<div class="card"><b>Counted vs system</b>'
  +'<div class="row"><span>Opening cash in drawer ฿'+(isDef&&!lk?' <span class="muted">(default: from previous day)</span>':'')+'</span>'+(lk?'<b>'+fmt(fl)+'</b>':'<input class="fix" style="width:110px" type="number" inputmode="decimal" value="'+fl+'" onchange="setFloat(this.value)">')+'</div>'
  +'<div class="line"><span>+ Cash sales</span><span>'+fmt(D.cash)+'</span></div>'
- +(D.cin?'<div class="line"><span>+ Cash in</span><span>'+fmt(D.cin)+'</span></div>':'')+'<div class="line"><span>− Cash out / expenses (from drawer)</span><span>'+fmt(dex)+'</span></div>'
+ +(D.cin?'<div class="line"><span>+ Cash in</span><span>'+fmt(D.cin)+'</span></div>':'')+'<div class="line"><span>− Cash out / expenses (from drawer)</span><span>'+fmt(dex)+'</span></div>'+cmHtml(D)
  +'<div class="line"><span>Expected cash in drawer</span><b>'+fmt(ex)+'</b></div>'
  +'<div class="row"><input class="fix" type="number" inputmode="decimal" placeholder="Cash counted ฿" value="'+(r.cash==null?'':r.cash)+'" onchange="setRec(\'cash\',this.value)"><span>'+df(r.cash,ex)+'</span></div>'
  +'<div class="line"><span>System transfers</span><span>'+fmt(D.tr)+'</span></div>'
@@ -618,7 +624,7 @@ function closeShiftView(){
  <div class="line"><span>💵 Cash sales</span><b>${fmt(D.cash)}</b></div>
  <div class="line"><span>📱 Transfer / scan sales</span><b>${fmt(D.tr)}</b></div>
  <div class="line"><span>Opening cash</span><span>${fmt(D.fl||0)}</span></div>
- ${D.cin?`<div class="line"><span>+ Cash in</span><span>${fmt(D.cin)}</span></div>`:''}<div class="line"><span>− Cash out / expenses from drawer</span><span>${fmt(D.dex||0)}</span></div>
+ ${D.cin?`<div class="line"><span>+ Cash in</span><span>${fmt(D.cin)}</span></div>`:''}<div class="line"><span>− Cash out / expenses from drawer</span><span>${fmt(D.dex||0)}</span></div>${cmHtml(D)}
  <div class="line"><span>Cash that should be in the drawer</span><b>${fmt(ex)}</b></div>
  Cash counted in the drawer ฿<input id="cc" type="number" inputmode="decimal" value="${r.cash==null?'':r.cash}" oninput="shiftDiff()"><div id="cd" class="muted"></div>
  Transfers received (scan) ฿ <span class="muted">(optional)</span><input id="ct" type="number" inputmode="decimal" value="${r.tr==null?'':r.tr}" oninput="shiftDiff()"><div id="td" class="muted"></div>
@@ -641,7 +647,7 @@ function shiftLines(d){
  if(r.openTs)L.push('Opened\t'+hm(r.openTs)+(r.openBy?' '+r.openBy:''));
  L.push('Closed\t'+hm(r.closeTs||(c&&c.ts)||Date.now())+((r.closeBy)?' '+r.closeBy:''),LINE());
  L.push('Total sales\t'+fmt(D.rev),'Bills\t'+D.sl.length,'Cash sales\t'+fmt(D.cash),'Transfer/scan\t'+fmt(D.tr),LINE());
- L.push('Opening cash\t'+fmt(D.fl||0),'+ Cash sales\t'+fmt(D.cash),'+ Cash in\t'+fmt(D.cin||0),'- Cash out\t'+fmt(D.dex||0),'Expected cash\t'+fmt(ex));
+ L.push('Opening cash\t'+fmt(D.fl||0),'+ Cash sales\t'+fmt(D.cash),'+ Cash in\t'+fmt(D.cin||0),'- Cash out\t'+fmt(D.dex||0),'Expected cash\t'+fmt(ex));cmText(D).forEach(q=>L.push(q));
  if(r.cash!=null)L.push('Counted cash\t'+fmt(r.cash),'Difference\t'+(r.cash-ex>0?'+':'')+fmt(r.cash-ex));
  if(r.tr!=null)L.push('Transfers received\t'+fmt(r.tr),'Transfer diff\t'+(r.tr-D.tr>0?'+':'')+fmt(r.tr-D.tr));
  L.push(LINE());return L}
@@ -654,7 +660,7 @@ function shiftSummary(d){
  <div class="line"><span>💵 Cash sales</span><b>${fmt(D.cash)}</b></div>
  <div class="line"><span>📱 Transfer / scan sales</span><b>${fmt(D.tr)}</b></div>
  <div class="line"><span>Opening cash</span><span>${fmt(D.fl||0)}</span></div>
- ${D.cin?`<div class="line"><span>+ Cash in</span><span>${fmt(D.cin)}</span></div>`:''}<div class="line"><span>− Cash out / expenses from drawer</span><span>${fmt(D.dex||0)}</span></div>
+ ${D.cin?`<div class="line"><span>+ Cash in</span><span>${fmt(D.cin)}</span></div>`:''}<div class="line"><span>− Cash out / expenses from drawer</span><span>${fmt(D.dex||0)}</span></div>${cmHtml(D)}
  <div class="line"><span>Cash that should be in the drawer</span><b>${fmt(ex)}</b></div>
  ${r.cash!=null?`<div class="line"><span>Cash counted</span><b>${fmt(r.cash)} ${df(r.cash,ex)}</b></div>`:''}
  ${r.tr!=null?`<div class="line"><span>Transfers received</span><b>${fmt(r.tr)} ${df(r.tr,D.tr)}</b></div>`:''}
