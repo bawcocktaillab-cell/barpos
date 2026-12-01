@@ -690,7 +690,7 @@ function langCard(){return '<div class="card"><b>Language</b><br><select onchang
 /* ---------- PRINTER (generic ESC/POS, pluggable connectors) ---------- */
 const PK='barpos.printer';
 const PAYL=p=>p=='เงินสด'?'Cash':p=='โอน'?'Transfer':p;
-const PD={conn:'ble',width:58,mode:'image',cp:255,auto:false,drawer:false,pin:0,t1:25,t2:250,shop:'',foot:'Thank you!',fs:22,tix:false,routes:{}};
+const PD={conn:'rawbt',width:58,mode:'image',cp:255,auto:false,drawer:false,pin:0,t1:25,t2:250,shop:'',foot:'Thank you!',fs:22,tix:false,routes:{}};
 let PS=Object.assign({},PD,JSON.parse(localStorage.getItem(PK)||'{}'));
 const psave=()=>{try{localStorage.setItem(PK,JSON.stringify(PS))}catch(e){}};
 const pset=(k,v)=>{PS[k]=v;psave()};
@@ -738,6 +738,15 @@ async function bleSend(bytes){
  const u=new Uint8Array(bytes),N=100;
  for(let i=0;i<u.length;i+=N){const p=u.slice(i,i+N);if(c.properties.writeWithoutResponse)await c.writeValueWithoutResponse(p);else await c.writeValue(p);await new Promise(r=>setTimeout(r,25))}}
 function b64(bytes){let s='';const u=new Uint8Array(bytes);for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}
+let _sp=null;
+async function serialSend(bytes){
+ if(!('serial' in navigator))throw new Error('This Chrome has no Bluetooth serial support (needs Chrome 138 or newer). Use RawBT instead.');
+ const SPP='00001101-0000-1000-8000-00805f9b34fb';
+ if(!_sp){const ps=await navigator.serial.getPorts();_sp=ps[0]||await navigator.serial.requestPort({allowedBluetoothServiceClassIds:[SPP],filters:[{bluetoothServiceClassId:SPP}]})}
+ try{if(!_sp.writable)await _sp.open({baudRate:9600});
+  const w=_sp.writable.getWriter(),u=new Uint8Array(bytes);
+  try{for(let i=0;i<u.length;i+=512){await w.write(u.slice(i,i+512));await new Promise(r=>setTimeout(r,30))}}finally{w.releaseLock()}}
+ catch(e){_sp=null;throw e}}
 function rawbtSend(bytes){location.href='rawbt:base64,'+b64(bytes)}
 function dialogSend(lines){
  const w=window.open('','_blank');if(!w)throw new Error('เCloseพิมพ์ไม่ได้');
@@ -747,7 +756,7 @@ async function sendJob(lines,opt){
  try{
   if(PS.conn=='dialog'){dialogSend(lines);return true}
   const b=jobBytes(lines,opt);
-  if(PS.conn=='rawbt')rawbtSend(b);else await bleSend(b);
+  if(PS.conn=='rawbt')rawbtSend(b);else if(PS.conn=='serial')await serialSend(b);else await bleSend(b);
   return true}
  catch(e){alert('Print failed: '+(e&&e.message||e));return false}}
 /* content */
@@ -797,7 +806,7 @@ function prnCard(){
  const o=(k,vs)=>vs.map(([v,t])=>'<option value="'+v+'"'+(PS[k]==v?' selected':'')+'>'+t+'</option>').join('');
  const n=(k,l,w)=>'<label class="muted">'+l+'</label><input type="number" inputmode="numeric" value="'+PS[k]+'" style="width:'+(w||90)+'px" onchange="pset(\''+k+'\',+this.value)">';
  return '<div class="card"><b>🖨 Receipt printer / cash drawer</b><p class="muted">Works with generic ESC/POS printers (not yet tested on a real printer)</p>'
- +'<label class="muted">Connection</label><select onchange="pset(\'conn\',this.value);vMore()">'+o('conn',[['ble','Bluetooth BLE (Chrome)'],['rawbt','RawBT app'],['dialog','Phone print dialog (cannot open the drawer)']])+'</select>'
+ +'<label class="muted">Connection</label><select onchange="pset(\'conn\',this.value);vMore()">'+o('conn',[['rawbt','RawBT app (recommended for XP-58)'],['serial','Direct Bluetooth classic (Chrome 138+, no app)'],['ble','Bluetooth BLE (Chrome)'],['dialog','Phone print dialog (cannot open the drawer)']])+'</select>'
  +'<label class="muted">Paper width</label><select onchange="pset(\'width\',+this.value)">'+o('width',[[58,'58 mm'],[80,'80 mm']])+'</select>'
  +'<label class="muted">Print mode</label><select onchange="pset(\'mode\',this.value);vMore()">'+o('mode',[['image','Image (safe for Thai text, slower)'],['text','Text (fast, needs the right code page)']])+'</select>'
  +(PS.mode=='text'?'<div>'+n('cp','Code page number (ESC t)')+'</div>':'<div>'+n('fs','Font size (px)')+'</div>')
