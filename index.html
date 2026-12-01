@@ -37,6 +37,7 @@ h3{margin:4px 0 8px}
 <main id="m"></main>
 <nav id="nav"></nav>
 <div id="mod"></div>
+<script src="config.js"></script>
 <script>
 const KEY='barpos.v1';
 const $=s=>document.querySelector(s);
@@ -61,7 +62,7 @@ function seed(){
 }
 let S=JSON.parse(localStorage.getItem(KEY)||'null')||seed();
 S.closed=S.closed||{};CUT=(S.cut!=null?S.cut:6);
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){alert('Could not save: '+e)}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){alert('Could not save: '+e)}if(window.syncKick)syncKick()};
 const ing=id=>S.ing.find(x=>x.id==id);
 const cpm=i=>i.size?i.buy/i.size:0;
 const recCost=r=>r.reduce((a,x)=>a+(ing(x.ing)?cpm(ing(x.ing))*x.ml:0),0);
@@ -69,14 +70,14 @@ const tot=b=>b.items.reduce((a,x)=>a+x.price*x.qty,0);
 const bcost=b=>b.items.reduce((a,x)=>a+recCost(x.rec||[])*x.qty,0);
 function net(b){const s=tot(b);const d=b.disc||0;const after=Math.max(0,s-d);const sv=after*(b.svc||0)/100;return{sub:s,disc:d,sv,total:after+sv}}
 const tabs=[['tables','🪑 Tables'],['menu','📋 Menu'],['stock','📦 Stock'],['report','📊 Report'],['hist','📈 History'],['more','⚙️ Other']];
-function sweepEmpty(){if(document.querySelector('#mod .modal'))return;Object.keys(S.open).forEach(k=>{const b=S.open[k];if(!b.items.length&&!b.guests&&!b.disc)delete S.open[k]});gc()}
+function sweepEmpty(){if(document.querySelector('#mod .modal'))return;Object.keys(S.open).forEach(k=>{const b=S.open[k];if(!b.items.length&&!b.guests&&!b.disc&&(!CLOUD||!b.by||b.by===who()))delete S.open[k]});gc()}
 function render(){
  if(S.pickAt!==today())S.date=today();
  sweepEmpty();
  lockUI();if(!CUR)return;
- const TB=CUR.role=='staff'?[['tables','🪑 Tables'],['rec','🧾 Reconcile']]:tabs;if(!TB.some(t=>t[0]==S.tab))S.tab='tables';
+ const TB=CUR.role=='staff'?[['tables','🪑 Tables'],['rec','🧾 Reconcile']]:CUR.role=='partner'?tabs.filter(t=>t[0]!='more'):tabs;if(!TB.some(t=>t[0]==S.tab))S.tab='tables';
  $('#nav').innerHTML=TB.map(t=>`<button class="${S.tab==t[0]?'on':''}" onclick="S.tab='${t[0]}';render()">${t[1]}</button>`).join('');
- $('#hd').innerHTML=new Date().toLocaleDateString(LOC)+' · 👤 '+esc(CUR.name)+' <button class="btn s" onclick="logout()">Logout</button>';
+ $('#hd').innerHTML=new Date().toLocaleDateString(LOC)+' · '+(CLOUD?syDot():'')+'👤 '+esc(CUR.name)+(RO?' (view only)':'')+' <button class="btn s" onclick="logout()">Logout</button>';
  ({rec:vRec,tables:vTables,menu:vMenu,stock:vStock,report:vReport,hist:vHist,more:vMore})[S.tab]();save();
 }
 function modal(h){$('#mod').innerHTML=h?`<div class="modal"><div>${h}</div></div>`:''}
@@ -98,13 +99,14 @@ let CUR=null,PIN='',LK={mode:'login'};
 try{const s=sessionStorage.getItem('barpos.sess');if(s){CUR=AU.users.find(u=>u.id==s)||null}}catch(e){}
 const hp=(pin,salt)=>sha256(salt+':'+pin);
 const isMgr=()=>CUR&&(CUR.role=='owner'||CUR.role=='exec');
-const ROLEL={owner:'Owner',exec:'Executive',staff:'Staff'};
+const ROLEL={owner:'Owner',exec:'Executive',partner:'Partner',staff:'Staff'};
 const who=()=>CUR?CUR.name:'';
 function lockUI(){
  const el=$('#lock');
  if(CUR){el.style.display='none';el.innerHTML='';return}
  el.style.display='flex';
- const first=!AU.users.length,m=first?'setup':LK.mode;
+ if(CLOUD&&LK.so===undefined){el.innerHTML='<div class="lkb"><div style="font-size:34px">🍸</div><h2>Connecting…</h2><div class="warn">'+(LK.err||'')+'</div><button class="btn" onclick="cInit()">Retry</button></div>';return}
+ const first=CLOUD?LK.so===false:!AU.users.length,m=first?'setup':LK.mode;
  let title,sub='';
  if(m=='setup'){title='Create the owner PIN';sub=LK.step==2?'Enter the PIN again to confirm':'Choose a 4-digit PIN for the owner'}
  else if(m=='rec'){title='Reset owner PIN';sub=LK.step==2?'Enter the new PIN again':LK.step==1?'Choose a new 4-digit PIN':'Enter the 8-digit recovery code'}
@@ -115,8 +117,9 @@ function lockUI(){
  el.innerHTML=`<div class="lkb"><div style="font-size:34px">🍸</div><h2>${title}</h2><div class="muted">${sub}</div>${m=='setup'&&LK.step!=2?'<input id="lkn" oninput="LK.name=this.value" placeholder="Owner name" value="'+(LK.name||'')+'" style="text-align:center;margin:8px 0">':''}<div class="dots">${dots}</div><div class="warn" style="min-height:20px">${LK.err||''}</div><div class="keys">${keys}</div>
  ${m=='login'?'<a class="muted" href="#" onclick="LK={mode:\'rec\',step:0};PIN=\'\';lockUI();return false" style="margin-top:10px;display:block">Forgot owner PIN?</a>':''}${m=='rec'?'<a class="muted" href="#" onclick="LK={mode:\'login\'};PIN=\'\';lockUI();return false" style="margin-top:10px;display:block">Back</a>':''}
  <div class="muted" style="font-size:11px;margin-top:14px">This is a lock on this phone only. Data is stored on this phone, and the PIN does not encrypt it.</div></div>`}
-function pk(d){const m=AU.users.length?LK.mode:'setup',L=m=='rec'&&!LK.step?8:4;if(PIN.length>=L)return;PIN+=d;LK.err='';if(PIN.length<L){lockUI();return}
+function pk(d){const m=(CLOUD?LK.so===false:!AU.users.length)?'setup':LK.mode,L=m=='rec'&&!LK.step?8:4;if(PIN.length>=L)return;PIN+=d;LK.err='';if(PIN.length<L){lockUI();return}
  const p=PIN;PIN='';
+ if(CLOUD){cpk(m,p);return}
  if(m=='login'){const now=Date.now();if((AU.lock||0)>now){LK.err='Too many tries. Wait '+Math.ceil((AU.lock-now)/1000)+' s';lockUI();return}
   const u=AU.users.find(u=>!u.off&&hp(p,u.salt)==u.h);
   if(u){AU.fails=0;asave();CUR=u;try{sessionStorage.setItem('barpos.sess',u.id)}catch(e){}if(u.role=='staff'&&S.tab!='tables')S.tab='tables';render();return}
@@ -131,8 +134,9 @@ function pk(d){const m=AU.users.length?LK.mode:'setup',L=m=='rec'&&!LK.step?8:4;
   if(LK.step==1){if(AU.users.some(u=>u.role!='owner'&&hp(p,u.salt)==u.h)){LK.err='That PIN is used by someone else';lockUI();return}LK.p1=p;LK.step=2;lockUI();return}
   if(p!=LK.p1){LK.err='PINs did not match';LK.step=1;lockUI();return}
   const o=AU.users.find(u=>u.role=='owner');o.salt=uid()+uid();o.h=hp(p,o.salt);AU.fails=0;AU.lock=0;asave();LK={mode:'login'};alert('Owner PIN changed');lockUI()}}
-function logout(){CUR=null;PIN='';LK={mode:'login'};try{sessionStorage.removeItem('barpos.sess')}catch(e){}$('#mod').innerHTML='';lockUI();render()}
+function logout(){if(CLOUD&&CT){const t=CT;rpc('pb_logout',{tok:t}).catch(()=>{});CT=null;RO=false;try{sessionStorage.removeItem(CSK)}catch(e){}rtStop();CUR=null;PIN='';LK={mode:'login',so:LK.so===undefined?undefined:true};$('#mod').innerHTML='';cInit();lockUI();return}CUR=null;PIN='';LK={mode:'login'};try{sessionStorage.removeItem('barpos.sess')}catch(e){}$('#mod').innerHTML='';lockUI();render()}
 function usersCard(){
+ if(CLOUD)return cUsersCard()+syncCard();
  if(!isMgr())return'';
  const rows=AU.users.map(u=>`<div class="line"><span>${esc(u.name)} <span class="muted">(${ROLEL[u.role]})</span></span><span>${u.role!='owner'&&(CUR.role=='owner'||u.role=='staff')?`<button class="btn s" onclick="setUserPin('${u.id}')">New PIN</button> <button class="btn r s" onclick="delUser('${u.id}')">✕</button>`:''}</span></div>`).join('');
  return `<div class="card"><b>👤 Users and PINs</b><p class="muted">Logged in: ${esc(CUR.name)} (${ROLEL[CUR.role]}). Executive = sees everything. Staff = takes orders and sees the reconciliation only. PINs are stored hashed. This is a lock on this phone only: anyone with the phone and the browser tools could bypass it. Real security needs the cloud version.</p>${rows}
@@ -145,8 +149,144 @@ function addUser(){const n=$('#un').value.trim(),p=$('#up').value.trim(),r=$('#u
 function setUserPin(id){const u=AU.users.find(x=>x.id==id),p=prompt('New 4-digit PIN for '+u.name);if(p==null)return;if(!/^\d{4}$/.test(p)){alert('Must be 4 digits');return}if(!pinFree(p,id)){alert('This PIN is already used');return}u.salt=uid()+uid();u.h=hp(p,u.salt);asave();alert('PIN changed')}
 function delUser(id){const u=AU.users.find(x=>x.id==id);if(!confirm('Remove '+u.name+'? Past bills keep their name.'))return;AU.users=AU.users.filter(x=>x.id!=id);asave();render()}
 function vRec(){const d=S.date,c=S.closed[d],D=c?c.data:dayCalc(d);$('#m').innerHTML=`<div class="card"><b>Reconciliation for ${keyLabel(d)}</b><div class="line"><span>Cash sales</span><span>${fmt(D.cash)}</span></div><div class="line"><span>Transfer sales</span><span>${fmt(D.tr)}</span></div></div>`+recCard(d,D)}
+/* ---------- CLOUD SYNC (Supabase) ---------- */
+const CFG=window.POS_CFG||{};const CLOUD=!!(CFG.url&&CFG.key);
+const CSK='barpos.cs',SYK='barpos.sync',DEV=Math.random().toString(36).slice(2,8);
+let CT=null,CHAN='',RO=false,SY={since:0,snap:{},ready:false,url:''},SB=null,SCH=null,PRES={},PT=null,pendRender=false,SST='off',SMSG='',kt=null,Q=Promise.resolve();
+try{SY=Object.assign(SY,JSON.parse(localStorage.getItem(SYK)||'{}'))}catch(e){}
+if(CLOUD){try{const c=JSON.parse(sessionStorage.getItem(CSK)||'null');if(c&&c.tok){CT=c.tok;CUR=c.user;CHAN=c.chan;RO=CUR.role=='partner'}}catch(e){}}
+const sysave=()=>{try{localStorage.setItem(SYK,JSON.stringify(SY))}catch(e){}};
+const qrun=f=>{Q=Q.then(f).catch(e=>{try{handleErr(e)}catch(_){}});return Q};
+function canon(v){if(v===null||typeof v!='object')return JSON.stringify(v);if(Array.isArray(v))return'['+v.map(canon).join(',')+']';return'{'+Object.keys(v).sort().filter(k=>v[k]!==undefined).map(k=>JSON.stringify(k)+':'+canon(v[k])).join(',')+'}'}
+function H(s){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return(4294967296*(2097151&h2)+(h1>>>0)).toString(36)}
+const sig=(c,x)=>c=='ing'?H(canon(Object.assign({},x,{stock:0})))+':'+x.stock:H(canon(x));
+const splitk=k=>{const i=k.indexOf('/');return[k.slice(0,i),k.slice(i+1)]};
+async function rpc(fn,args){
+ const r=await fetch(CFG.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:CFG.key,'Content-Type':'application/json'},body:JSON.stringify(args||{})});
+ let j=null;try{j=await r.json()}catch(e){}
+ if(!r.ok){const m=(j&&j.message)||('HTTP '+r.status);const e=new Error(m);e.code=m;throw e}
+ return j}
+function cerr(e){const m=String((e&&e.code)||(e&&e.message)||e);
+ if(/ERR:wrong/.test(m))return'Wrong PIN';const l=m.match(/ERR:locked:(\d+)/);if(l)return'Too many tries. Wait '+l[1]+' s';
+ if(/pintaken/.test(m))return'That PIN is used by someone else';if(/forbidden|readonly/.test(m))return'Not allowed for your role';if(/ERR:session/.test(m))return'Session ended. Log in again';
+ if(/ERR:already/.test(m))return'Owner already exists';if(/ERR:bad/.test(m))return'Invalid input';
+ if(/Failed to fetch|NetworkError|Load failed/i.test(m))return'No connection to the cloud';return m}
+function docsOf(){const D={};
+ ['tables','ing','menu','sales','exp'].forEach(c=>(S[c]||[]).forEach(x=>{if(x&&x.id!=null)D[c+'/'+x.id]=x}));
+ Object.keys(S.open||{}).forEach(k=>D['open/'+k]=S.open[k]);
+ Object.keys(S.closed||{}).forEach(k=>D['closed/'+k]=S.closed[k]);
+ Object.keys(S.float||{}).forEach(k=>{if(S.float[k]!=null)D['float/'+k]={v:S.float[k]}});
+ Object.keys(S.rec||{}).forEach(k=>D['rec/'+k]=S.rec[k]);
+ ['svc','cut','zones'].forEach(k=>{if(S[k]!==undefined)D['meta/'+k]={v:S[k]}});
+ return D}
+function setDoc(c,id,data){
+ if(['tables','ing','menu','sales','exp'].includes(c)){S[c]=S[c]||[];const i=S[c].findIndex(x=>String(x.id)===id);if(data===null){if(i>=0)S[c].splice(i,1)}else if(i>=0)S[c][i]=data;else S[c].push(data)}
+ else if(c=='open'||c=='closed'||c=='rec'){S[c]=S[c]||{};if(data===null)delete S[c][id];else S[c][id]=data}
+ else if(c=='float'){S.float=S.float||{};if(data===null)delete S.float[id];else S.float[id]=data.v}
+ else if(c=='meta'){if(data===null)delete S[id];else S[id]=data.v}}
+function replaceFromDocs(docs){
+ S.tables=[];S.ing=[];S.menu=[];S.sales=[];S.exp=[];S.open={};S.closed={};S.float={};S.rec={};delete S.svc;delete S.cut;delete S.zones;S.rnd=null;
+ docs.forEach(d=>{if(!d.del)setDoc(d.coll,d.id,d.data)});
+ S.sales.sort((a,b)=>(a.ts||0)-(b.ts||0));CUT=(S.cut!=null?S.cut:6)}
+function applyDocs(docs,force){const D=docsOf();let closedCh=false,sales=false;
+ docs.forEach(d=>{const k=d.coll+'/'+d.id,x=D[k],loc=x===undefined?null:sig(d.coll,x),sn=SY.snap[k]===undefined?null:SY.snap[k];
+  if(!force&&loc!==sn)return;
+  setDoc(d.coll,d.id,d.del?null:d.data);
+  if(d.del)delete SY.snap[k];else SY.snap[k]=sig(d.coll,d.data);
+  if(d.coll=='closed')closedCh=true;if(d.coll=='sales')sales=true});
+ if(closedCh)S.rnd=null;CUT=(S.cut!=null?S.cut:6);if(sales)S.sales.sort((a,b)=>(a.ts||0)-(b.ts||0))}
+function diffNow(){const D=docsOf(),ch=[];
+ for(const k in D){const [c,id]=splitk(k),s=sig(c,D[k]),old=SY.snap[k];if(old===s)continue;
+  if(c=='ing'&&old&&old.split(':')[0]===s.split(':')[0]){ch.push({coll:c,id,op:'inc',delta:D[k].stock-(+old.split(':')[1]||0),_k:k,_s:s});continue}
+  ch.push({coll:c,id,op:'set',data:D[k],_k:k,_s:s})}
+ for(const k in SY.snap)if(!(k in D)){const [c,id]=splitk(k);ch.push({coll:c,id,op:'del',_k:k,_s:null})}
+ return ch}
+function setSS(s,m){SST=s;SMSG=m||'';const e=document.getElementById('sy');if(e)e.innerHTML=syDot()}
+const syDot=()=>CLOUD&&CT?'<span title="'+esc(SMSG||SST)+'" style="color:'+({ok:'#4caf50',pending:'#ffb84d',off:'#e55',err:'#e55'}[SST]||'#888')+'">●</span> ':'';
+function handleErr(e){const m=String((e&&e.code)||e);
+ if(/ERR:session/.test(m)){CT=null;try{sessionStorage.removeItem(CSK)}catch(_){}CUR=null;LK={mode:'login',so:true,err:'Session ended. Log in again'};lockUI();return}
+ if(/forbidden|readonly/.test(m)){setSS('err',cerr(e));return}
+ setSS('off',cerr(e))}
+async function doPush(){if(!CT||RO||!SY.ready)return;const ch=diffNow();if(!ch.length){if(SST!='ok')setSS('ok');return}
+ setSS('pending');
+ for(let i=0;i<ch.length;i+=100){const part=ch.slice(i,i+100);
+  await rpc('pb_push',{tok:CT,changes:part.map(({_k,_s,...r})=>r)});
+  part.forEach(c=>{if(c._s===null)delete SY.snap[c._k];else SY.snap[c._k]=c._s})}
+ sysave();setSS('ok');bcast()}
+async function doPull(force){if(!CT||!SY.ready)return;let changed=false,more=true;
+ while(more){const r=await rpc('pb_pull',{tok:CT,since:SY.since});
+  if(r.docs.length){applyDocs(r.docs,force);changed=true}SY.since=r.max;more=r.more&&r.docs.length>0}
+ sysave();if(SST=='off')setSS('ok');if(changed)softRender()}
+function syncKick(){if(!CLOUD||!CT)return;clearTimeout(kt);kt=setTimeout(()=>qrun(async()=>{
+ if(RO){if(SY.ready&&diffNow().length){SY.since=0;await doPull(true);alert('View only: changes are not saved.')}return}
+ await doPush()}),500)}
+const syncNow=()=>qrun(async()=>{await doPull();await doPush()});
+function softRender(){if(document.querySelector('#mod .modal')){pendRender=true;return}const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.closest&&a.closest('#m')){pendRender=true;return}render()}
+document.addEventListener('focusout',()=>{if(pendRender)setTimeout(()=>{if(pendRender&&!document.querySelector('#mod .modal')){pendRender=false;softRender()}},400)});
+async function uploadLocal(){
+ try{backupFile()}catch(e){}
+ try{localStorage.setItem(KEY+'.prev',JSON.stringify(S))}catch(e){}
+ const D=docsOf(),ks=Object.keys(D);
+ for(let i=0;i<ks.length;i+=100){await rpc('pb_push',{tok:CT,changes:ks.slice(i,i+100).map(k=>{const [c,id]=splitk(k);return{coll:c,id,op:'set',data:D[k]}})})}
+ SY={since:0,snap:{},ready:true,url:CFG.url};ks.forEach(k=>{SY.snap[k]=sig(splitk(k)[0],D[k])});sysave();
+ await doPull(true);bcast();alert('Uploaded '+ks.length+' records to the cloud.')}
+async function initialSync(){
+ if(SY.url!==CFG.url)SY={since:0,snap:{},ready:false,url:CFG.url};
+ if(SY.ready){setSS('pending');await doPull();await doPush();setSS('ok');return}
+ let all=[],since=0,more=true;
+ while(more){const r=await rpc('pb_pull',{tok:CT,since});all=all.concat(r.docs);since=r.max;more=r.more&&r.docs.length>0}
+ if(all.length){
+  try{localStorage.setItem(KEY+'.localcopy',JSON.stringify(S))}catch(e){}
+  replaceFromDocs(all);SY={since,snap:{},ready:true,url:CFG.url};all.forEach(d=>{if(!d.del)SY.snap[d.coll+'/'+d.id]=sig(d.coll,d.data)});sysave();setSS('ok');render()}
+ else if(isMgr()&&!RO){
+  if(confirm('The cloud is empty.\n\nUpload the data on this phone (menu, stock, tables, bills, sales) to the cloud now?\nA backup file is saved on this phone first.'))await uploadLocal();
+  else{setSS('off','Cloud is empty. Not uploaded.')}}
+ else{setSS('off','The cloud is empty. The owner must upload first.')}}
+async function startSync(){if(!CLOUD||!CT)return;setSS('pending');await qrun(initialSync);rtStart();clearInterval(window._poll);window._poll=setInterval(()=>{if(!document.hidden&&CT)qrun(async()=>{await doPull();await doPush()})},6000)}
+function rtStart(){if(!CHAN||SB||!CUR)return;
+ const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';
+ s.onload=()=>{try{SB=supabase.createClient(CFG.url,CFG.key);SCH=SB.channel('pos-'+CHAN,{config:{presence:{key:CUR.id+'-'+DEV},broadcast:{self:false}}});
+  SCH.on('broadcast',{event:'chg'},()=>{if(CT)qrun(async()=>{await doPull()})}).on('presence',{event:'sync'},()=>{PRES=SCH.presenceState();softRender()}).subscribe(st=>{if(st==='SUBSCRIBED')trackP()})}catch(e){}};
+ document.head.appendChild(s)}
+function rtStop(){try{if(SCH)SCH.unsubscribe();if(SB&&SB.removeAllChannels)SB.removeAllChannels()}catch(e){}SB=null;SCH=null;PRES={};clearInterval(window._poll)}
+function trackP(){try{if(SCH&&CUR)SCH.track({name:CUR.name,table:PT||null})}catch(e){}}
+function bcast(){try{if(SCH)SCH.send({type:'broadcast',event:'chg',payload:{}})}catch(e){}}
+function presOn(tid){const me=(CUR?CUR.id:'')+'-'+DEV,o=[];Object.keys(PRES||{}).forEach(k=>{if(k==me)return;(PRES[k]||[]).forEach(p=>{if(p.table==tid)o.push(p.name)})});return[...new Set(o)]}
+const pbadge=tid=>{const o=CLOUD?presOn(tid):[];return o.length?'<small style="color:#ffb84d">👤 '+esc(o.join(', '))+'</small>':''};
+function cEnter(r){CT=r.token;CHAN=r.chan;CUR=r.user;RO=CUR.role=='partner';try{sessionStorage.setItem(CSK,JSON.stringify({tok:CT,user:CUR,chan:CHAN}))}catch(e){}
+ LK={mode:'login',so:true};PIN='';render();startSync()}
+async function cInit(){if(!CLOUD)return;if(CT&&CUR){startSync();qrun(async()=>{try{await rpc('pb_me',{tok:CT})}catch(e){if(/ERR:session/.test(String(e.code)))handleErr(e)}});return}
+ try{const s=await rpc('pb_status');LK={mode:'login',so:!!s.has_owner};PIN=''}catch(e){LK.err=cerr(e)}lockUI()}
+async function cpk(m,p){if(LK.busy)return;LK.busy=true;
+ try{
+  if(m=='login'){const r=await rpc('pb_login',{p_pin:p});if(r.err)throw{code:'ERR:wrong'};cEnter(r)}
+  else if(m=='setup'){
+   if(!LK.step){const n=LK.name;if(!n||!n.trim()){LK.err='Enter the owner name first';lockUI();return}LK.p1=p;LK.step=2;lockUI();return}
+   if(p!=LK.p1){LK.err='PINs did not match. Start again';LK.step=0;lockUI();return}
+   const r=await rpc('pb_setup',{p_name:LK.name.trim(),p_pin:p});
+   alert('Owner created.\n\nRECOVERY CODE: '+r.recovery+'\n\nWrite it down and keep it safe. It is the only way to reset the owner PIN if forgotten. It is shown only once.');
+   cEnter(r)}
+  else if(m=='rec'){
+   if(!LK.step){LK.code=p;LK.step=1;lockUI();return}
+   if(LK.step==1){LK.p1=p;LK.step=2;lockUI();return}
+   if(p!=LK.p1){LK.err='PINs did not match';LK.step=1;lockUI();return}
+   {const r=await rpc('pb_recover',{p_code:LK.code,p_pin:p});if(r.err)throw{code:'ERR:wrong'}}alert('Owner PIN changed');LK={mode:'login',so:true};lockUI()}
+ }catch(e){LK.err=cerr(e);if(m=='rec'&&/wrong/.test(String(e.code)))LK.step=0;if(m=='setup')LK.step=0;lockUI()}
+ finally{LK.busy=false}}
+function cUsersCard(){if(!isMgr())return'';setTimeout(cLoadUsers,30);return'<div class="card" id="cu"><b>👤 Users and PINs</b><div class="muted">Loading…</div></div>'}
+async function cLoadUsers(){try{cuDraw(await rpc('pb_users_list',{tok:CT}))}catch(e){const c=document.getElementById('cu');if(c)c.innerHTML='<b>👤 Users and PINs</b><div class="warn">'+esc(cerr(e))+'</div>'}}
+function cuDraw(l){const c=document.getElementById('cu');if(!c)return;const own=CUR.role=='owner';
+ c.innerHTML='<b>👤 Users and PINs</b><p class="muted">Logged in: '+esc(CUR.name)+' ('+ROLEL[CUR.role]+'). Owner/Executive = everything. Partner = sees everything, view only. Staff = takes orders and sees the reconciliation only. PINs are checked on the server and stored hashed.</p>'
+ +l.map(u=>'<div class="line"><span>'+esc(u.name)+' <span class="muted">('+ROLEL[u.role]+')</span></span><span>'+((u.id==CUR.id||(u.role!='owner'&&(own||u.role!='exec')))?'<button class="btn s" onclick="cuPin(\''+u.id+'\')">New PIN</button> ':'')+(u.role!='owner'&&u.id!=CUR.id&&(own||u.role!='exec')?'<button class="btn r s" onclick="cuDel(\''+u.id+'\')">✕</button>':'')+'</span></div>').join('')
+ +'<div class="row"><input id="un" placeholder="Name"><select id="ur" class="fix"><option value="staff">Staff</option><option value="partner">Partner (view only)</option>'+(own?'<option value="exec">Executive</option>':'')+'</select></div><div class="row"><input id="up" type="tel" inputmode="numeric" maxlength="4" placeholder="4-digit PIN"><button class="btn" onclick="cuAdd()">Add</button></div>'}
+async function cuAdd(){const n=$('#un').value.trim(),p=$('#up').value.trim(),r=$('#ur').value;if(!n||!/^\d{4}$/.test(p)){alert('Enter a name and a 4-digit PIN');return}
+ try{cuDraw(await rpc('pb_user_save',{tok:CT,p_id:null,p_name:n,p_role:r,p_pin:p}))}catch(e){alert(cerr(e))}}
+async function cuPin(id){const p=prompt('New 4-digit PIN');if(p==null)return;if(!/^\d{4}$/.test(p)){alert('Must be 4 digits');return}
+ try{cuDraw(await rpc('pb_user_save',{tok:CT,p_id:id,p_name:null,p_role:null,p_pin:p}));alert('PIN changed')}catch(e){alert(cerr(e))}}
+async function cuDel(id){if(!confirm('Remove this user? Past bills keep their name.'))return;try{cuDraw(await rpc('pb_user_del',{tok:CT,p_id:id}))}catch(e){alert(cerr(e))}}
+function syncCard(){return'<div class="card"><b>☁️ Cloud sync</b><p class="muted">Status: '+(SST=='ok'?'synced':SST=='pending'?'syncing…':esc(SMSG||'offline'))+'. All phones share the same bills, stock, sales and menu. Changes made offline are sent when the connection returns. Free cloud plan: the project pauses after 1 week with no use, so keep using it or press Backup now and then.</p><button class="btn g s" onclick="syncNow().then(()=>render())">Sync now</button></div>'}
 /* ---------- TABLES ---------- */
-function tileHtml(t){const b=S.open[t.id];return `<div class="tbl ${b?'busy':''}" onclick="openTable('${t.id}')"><b>${t.name}</b><small>${b?fmt(net(b).total)+' ฿':'Free'}</small>${t.seats?`<small>${b&&b.guests?'👥 '+b.guests+'/'+t.seats:t.seats+' seats'}</small>`:(b&&b.guests?`<small>👥 ${b.guests}</small>`:'')}</div>`}
+function tileHtml(t){const b=S.open[t.id];return `<div class="tbl ${b?'busy':''}" onclick="openTable('${t.id}')"><b>${t.name}</b><small>${b?fmt(net(b).total)+' ฿':'Free'}</small>${t.seats?`<small>${b&&b.guests?'👥 '+b.guests+'/'+t.seats:t.seats+' seats'}</small>`:(b&&b.guests?`<small>👥 ${b.guests}</small>`:'')}${pbadge(t.id)}</div>`}
 function vTables(){
  const Z=S.zones||[],zid=new Set(Z.map(z=>z.id)),groups=Z.map(z=>({n:z.name,t:S.tables.filter(t=>t.zone==z.id)}));
  const rest=S.tables.filter(t=>!zid.has(t.zone));if(rest.length||!Z.length)groups.push({n:Z.length?'Unassigned':'',t:rest});
@@ -169,6 +309,8 @@ function tblSet(id,k,v){const t=S.tables.find(x=>x.id==id);if(!t)return;if(k=='n
 function addTable(){const n=S.tables.filter(t=>!t.tmp).length+1;S.tables.push({id:'X'+uid(),name:'Table '+n,seats:2});save();manageTables()}
 function delTable(id){if(S.open[id]){alert('Close or cancel the open bill on this table first');return}if(!confirm('Delete this table?'))return;S.tables=S.tables.filter(t=>t.id!=id);save();manageTables()}
 function openTable(id){
+ if(RO&&!S.open[id]){alert('View only');return}
+ {const o=CLOUD?presOn(id):[];if(o.length&&!confirm(o.join(', ')+' is taking this table right now. Open anyway?'))return}
  if(!S.open[id])S.open[id]={items:[],disc:0,svc:S.svc||0,t:Date.now(),by:who()};
  billView(id);
 }
@@ -390,13 +532,13 @@ function vMore(){
  ${usersCard()}
  ${prnCard()}
  <div class="card"><b>Backup / transfer data</b><p class="muted">Data is stored on this phone. Back it up regularly.</p><button class="btn" onclick="exp()">Export data (text)</button><button class="btn g" onclick="imp()">Import data</button><textarea id="bk" rows="5" style="width:100%;background:#14161b;color:#eee;border-radius:8px;margin-top:6px" placeholder="Paste backup data here"></textarea></div>
- <div class="card"><button class="btn r s" onclick="if(confirm('Erase all data?')){S=seed();render()}">Erase all data</button></div>`;
+ <div class="card"><button class="btn r s" onclick="if(CLOUD){alert('Erase is turned off in cloud mode: it would delete the data for every phone.');return}if(confirm('Erase all data?')){S=seed();render()}">Erase all data</button></div>`;
 }
 function exp(){$('#bk').value=JSON.stringify(S);$('#bk').select();try{document.execCommand('copy');alert('Copied. Save it in a note or chat.')}catch(e){}}
 function imp(){try{const o=JSON.parse($('#bk').value);if(o.tables&&o.ing){S=o;S.closed=S.closed||{};CUT=(S.cut!=null?S.cut:6);render();alert('Imported')}else alert('Invalid data')}catch(e){alert('Invalid data')}}
 const LANGS={en:"English",th:"ไทย"};
 const I18N={th:{"Gin Sour (sample)": "Gin Sour (ตัวอย่าง)", "Could not save:": "บันทึกไม่ได้:", "🪑 Tables": "🪑 โต๊ะ", "📋 Menu": "📋 เมนู", "📦 Stock": "📦 สต็อก", "📊 Report": "📊 รายงาน", "⚙️ Other": "⚙️ อื่นๆ", "Free": "ว่าง", "Orange = occupied. Tap to open the bill": "สีส้ม = มีลูกค้า กดเพื่อเปิด/ดูบิล", "+ Add table": "+ เพิ่มโต๊ะ", "Table / seat name": "ชื่อโต๊ะ/ที่นั่ง", "Close": "ปิด", "No items yet": "ยังไม่มีรายการ", "+ From menu": "+ จากเมนู", "Discount ฿": "ส่วนลด ฿", "Service charge %": "ค่าบริการ %", "Subtotal": "รวม", "Discount": "ส่วนลด", "Service": "ค่าบริการ", "Total": "ยอดสุทธิ", "➗ Split bill": "➗ แบ่งบิล", "↔ Move table": "↔ ย้ายโต๊ะ", "⊕ Merge bills": "⊕ รวมบิล", "💵 Pay cash": "💵 ปิดบิล เงินสด", "📱 Pay transfer": "📱 ปิดบิล โอน", "Cancel bill": "ยกเลิกบิล", "Pick from menu": "เลือกเมนู", "Search": "ค้นหา", "Back": "กลับ", "No menu items found (add them in the Menu tab)": "ไม่พบเมนู (เพิ่มได้ที่แท็บเมนู)", "Drink name": "ชื่อแก้ว", "Add": "เพิ่ม", "Current cost": "ต้นทุนตอนนี้", "You set the selling price yourself. The buttons below are only a quick reference.": "ราคาขายตั้งเอง ไม่ตั้งอัตโนมัติ (ตัวช่วยด้านล่างแค่กดเทียบ)", "Selling price ฿": "ราคาขาย ฿", "Also save as a new menu item": "บันทึกเป็นเมนูใหม่ด้วย", "Add to bill": "เพิ่มลงบิล", "Cancel": "ยกเลิก", "Add ingredients and a selling price first": "ใส่วัตถุดิบและราคาขายก่อน", "Move to table": "ย้ายไปโต๊ะ", "Merge bill from": "รวมบิลจาก", "No other open tables": "ไม่มีโต๊ะอื่นที่เปิดอยู่", "Cancel this bill? (No stock deducted, no sale recorded)": "ยกเลิกบิลนี้ (ไม่ตัดสต็อก ไม่บันทึกยอด)?", "Today is closed, so bills cannot be paid.\\nGo to Report > Reopen day first.": "วันนี้ปิดยอดประจำวันแล้ว ปิดบิลไม่ได้\\nไปที่ รายงาน > เปิดยอดอีกครั้ง ก่อน", "Split into how many bills": "แบ่งเป็นกี่บิล", "✅ Create split bills": "✅ สร้างบิลแยก", "This bill ฿": "ยอดบิลนี้ ฿", "The remainder automatically becomes one more bill": "ยอดที่เหลือจะกลายเป็นอีกบิลหนึ่งอัตโนมัติ", "Split bill ·": "แบ่งบิล ·", "Equal": "หารเท่ากัน", "By item": "แยกตามรายการ", "Custom": "กำหนดเอง", "Amounts exceed the bill total": "ยอดรวมเกินบิล", "Split into at least 2 bills": "ต้องแบ่งอย่างน้อย 2 บิล", "At least 2 bills need items": "ต้องมีรายการอย่างน้อย 2 บิล", "+ New menu item": "+ เมนูใหม่", "Menu item / recipe": "เมนู / สูตร", "Item name": "ชื่อเมนู", "Category": "หมวด", "Cost": "ต้นทุน", "Save": "บันทึก", "Delete this item?": "ลบเมนู?", "Delete": "ลบ", "Enter a name": "ใส่ชื่อ", "+ Ingredient": "+ วัตถุดิบ", "Enter purchase price and bottle size. Cost per ml is calculated.": "ใส่ราคาซื้อ+ขนาดขวด ระบบคิดต้นทุน/ml ให้", "⚠ Low": "⚠ ใกล้หมด", "Purchase price per bottle ฿": "ราคาซื้อ/ขวด ฿", "Bottle size ml": "ขนาด/ขวด ml", "Stock left ml": "สต็อกคงเหลือ ml", "Warn when below ml": "เตือนเมื่อเหลือ ml", "Bottles received": "รับของเข้า (ขวด)", "Receive": "รับเข้า", "Receive: adds stock and records an expense for today automatically": "รับเข้า: เพิ่มสต็อก และบันทึกเป็นค่าใช้จ่ายวันนี้อัตโนมัติ", "Delete?": "ลบ?", "Today is closed, so stock cannot be received (reopen the day first)": "วันนี้ปิดยอดแล้ว รับของเข้าไม่ได้ (เปิดยอดอีกครั้งก่อน)", "Bills:": "จำนวนบิล:", "Cash:": "เงินสด:", "Transfer:": "โอน:", "Ingredient cost:": "ต้นทุนวัตถุดิบ:", "Gross profit:": "กำไรขั้นต้น:", "Net (revenue - expenses):": "เหลือสุทธิ (รายได้-ค่าใช้จ่าย):", "Items sold:": "รายการที่ขาย:", "Closed bills:": "บิลที่ปิดแล้ว:", "Expenses:": "ค่าใช้จ่าย:", "🔒 Day closed at": "🔒 ปิดยอดแล้ว เมื่อ", "Revenue": "รายได้", "Cash": "เงินสด", "Transfer": "โอน", "Ingredient cost of sales": "ต้นทุนวัตถุดิบที่ขาย", "Gross profit": "กำไรขั้นต้น", "Expenses / purchases": "ค่าใช้จ่ายอื่น/ซื้อของ", "Net (revenue − expenses)": "เหลือสุทธิ (รายได้ − ค่าใช้จ่าย)", "🔓 Reopen day": "🔓 เปิดยอดอีกครั้ง", "🔒 Close day": "🔒 ปิดยอดประจำวัน", "📋 Copy summary": "📋 คัดลอกสรุป", "🖨 Print summary": "🖨 พิมพ์สรุป", "Expenses": "ค่าใช้จ่าย", "Description": "รายการ", "Items sold": "ขายอะไรบ้าง", "None yet": "ยังไม่มี", "Closed bills": "บิลที่ปิดแล้ว", "Today is closed": "วันนี้ปิดยอดแล้ว", "Counted vs system": "เทียบยอดนับจริง", "System cash": "เงินสดในระบบ", "Cash counted ฿": "นับเงินสดได้ ฿", "System transfers": "โอนในระบบ", "Transfers received ฿": "ยอดโอนที่ได้รับ ฿", "Difference = counted − system": "ส่วนต่าง = นับจริง − ระบบ", "Reopen this day? Totals will be recalculated from current bills and you must close it again.": "เปิดยอดอีกครั้ง? ยอดจะคำนวณใหม่จากบิลปัจจุบัน ต้องปิดยอดใหม่อีกรอบ", "Copied": "คัดลอกแล้ว", "Copy": "คัดลอก", "Default service charge for new bills (%)": "ค่าบริการเริ่มต้นของบิลใหม่ (%)", "Business day starts at (hour 0-12)": "วันขายเริ่มนับกี่โมง (ชั่วโมง 0-12)", "Bills closed after midnight but before this hour count toward the previous day (default 6 = 6 AM)": "บิลที่ปิดหลังเที่ยงคืนแต่ก่อนเวลานี้ จะนับเป็นยอดของวันก่อนหน้า (ตั้งต้น 6 = ตี 6)", "Backup / transfer data": "สำรอง / ย้ายข้อมูล", "Data is stored on this phone. Back it up regularly.": "ข้อมูลเก็บในเครื่องนี้ ควรสำรองเป็นระยะ", "Export data (text)": "ส่งออกข้อมูล (ข้อความ)", "Import data": "นำเข้าข้อมูล", "Paste backup data here": "วางข้อมูลสำรองที่นี่", "Erase all data?": "ล้างข้อมูลทั้งหมด?", "Erase all data": "ล้างข้อมูลทั้งหมด", "Copied. Save it in a note or chat.": "คัดลอกแล้ว นำไปเก็บในโน้ต/แชท", "Imported": "นำเข้าแล้ว", "Invalid data": "ข้อมูลไม่ถูกต้อง", "This browser does not support Web Bluetooth (use Chrome on Android)": "เบราว์เซอร์นี้ไม่รองรับ Web Bluetooth (ใช้ Chrome บน Android)", "No writable printer channel found (it may be a classic Bluetooth printer, try RawBT)": "ไม่พบช่องเขียนข้อมูลของเครื่องพิมพ์ (อาจเป็นบลูทูธแบบคลาสสิก ลองใช้ RawBT)", "Could not open the print window": "เปิดหน้าต่างพิมพ์ไม่ได้", "Print failed:": "พิมพ์ไม่สำเร็จ:", "RECEIPT": "ใบเสร็จ", "Discount-": "ส่วนลด-", "TOTAL": "ยอดสุทธิ", "Counted vs system:": "เทียบยอดนับจริง:", "Cash counted": "เงินสดนับได้", "(diff": "(ต่าง", "Transfers received": "โอนได้รับ", "Open drawer": "เปิดลิ้นชัก", "Printer test": "ทดสอบเครื่องพิมพ์", "Thai text: กขค ก้า น้ำ ผู้ ปู่": "ภาษาไทย: กขค ก้า น้ำ ผู้ ปู่", "🖨 Receipt printer / cash drawer": "🖨 เครื่องพิมพ์ใบเสร็จ / ลิ้นชักเก็บเงิน", "Works with generic ESC/POS printers (not yet tested on a real printer)": "รองรับเครื่องพิมพ์ ESC/POS ทั่วไป (ยังไม่ได้ทดสอบกับเครื่องจริง)", "Connection": "การเชื่อมต่อ", "Bluetooth BLE (Chrome)": "บลูทูธ BLE (Chrome)", "RawBT app": "แอป RawBT", "Phone print dialog (cannot open the drawer)": "หน้าต่างพิมพ์ของเครื่อง (เปิดลิ้นชักไม่ได้)", "Paper width": "ขนาดกระดาษ", "58 mm": "58 มม.", "80 mm": "80 มม.", "Print mode": "โหมดพิมพ์", "Image (safe for Thai text, slower)": "รูปภาพ (ภาษาไทยชัวร์ ช้ากว่า)", "Text (fast, needs the right code page)": "ข้อความ (เร็ว ต้องตั้งโค้ดเพจไทย)", "Code page number (ESC t)": "เลขโค้ดเพจไทย (ESC t)", "Font size (px)": "ขนาดตัวอักษร (px)", "Shop name on receipt": "ชื่อร้านบนใบเสร็จ", "Receipt footer text": "ข้อความท้ายใบเสร็จ", "Print receipt automatically when a bill is paid": "พิมพ์ใบเสร็จอัตโนมัติเมื่อปิดบิล", "Open drawer on cash payment": "เปิดลิ้นชักเมื่อจ่ายเงินสด", "Drawer pulse: pin (0/1), on-time t1, off-time t2 (units of 2 ms)": "คำสั่งเปิดลิ้นชัก: ขา (0/1) ช่วงเวลา t1 t2 (x2 มิลลิวินาที)", "Pin": "ขา", "Test print": "ทดสอบพิมพ์", "Test drawer": "ทดสอบเปิดลิ้นชัก", "Cost ×${a}": "ต้นทุน×${a}", "Profit ${a} ฿ · cost ${b}%": "กำไร ${a} ฿ · ต้นทุน ${b}%", "Bill ${a}": "บิล ${a}", "Total ${a} ฿. Enter the amount of each bill": "ยอดสุทธิ ${a} ฿ ใส่ยอดของแต่ละบิล", "Bill ${a} (incl. discount/service)": "บิล ${a} (รวมส่วนลด/บริการ)", "Cost ${a} · profit ${b}": "ต้นทุน ${a} · กำไร ${b}", "Bought ${a} ฿ / ${b} ml = ${c} ฿/ml · warn at ≤": "ซื้อ ${a} ฿ / ${b} ml = ${c} ฿/ml · เตือนเมื่อ ≤", "${a} bills were still open at close (not counted)": "ตอนปิดยอดยังมี ${a} บิลค้างอยู่ (ไม่นับในยอด)", "${a} bills": "${a} บิล", "Discount -${a}": "ส่วนลด -${a}", "Service ${a}": "ค่าบริการ ${a}", "Summary ${a}": "สรุปยอด ${a}", "Name": "ชื่อ", "Ingredient": "วัตถุดิบ", "Cost ": "ต้นทุน ", "Remaining ${a} ฿": "เหลือ ${a} ฿", " (over the bill total!)": " (เกินยอดบิล!)", "Created ${a} bills. Tap each table (orange) to pay each bill.": "สร้าง ${a} บิลแล้ว กดที่โต๊ะ (สีส้ม) เพื่อชำระแต่ละบิล", "Daily summary ${a} (closed)": "สรุปยอดประจำวัน ${a} (ปิดยอดแล้ว)", "Daily summary ${a}": "สรุปยอดประจำวัน ${a}", "Revenue: ${a} THB": "รายได้รวม: ${a} บาท", "Expenses: ${a}": "ค่าใช้จ่าย: ${a}", "⚠ ${a} bills are still open (customers still seated / not paid)\nThey will not be counted in today's totals.\n\n": "⚠ ยังมี ${a} บิลที่ยังไม่ปิด (ลูกค้ายังนั่งอยู่/ยังไม่จ่าย)\nบิลเหล่านี้จะไม่นับในยอดวันนี้\n\n", "Close bill ${a} ฿ (${b}) and deduct stock?": "ปิดบิล ${a} ฿ (${b}) และตัดสต็อก?", "Paid by": "ชำระด้วย", "THB": "บาท", "Thank you!": "ขอบคุณที่ใช้บริการ", "Purchase ": "ซื้อ ", "Language": "ภาษา", "Bar ": "บาร์ ", "Table ": "โต๊ะ ", "Today is closed, so bills cannot be paid.\nGo to Report > Reopen day first.": "วันนี้ปิดยอดประจำวันแล้ว ปิดบิลไม่ได้\nไปที่ รายงาน > เปิดยอดอีกครั้ง ก่อน", "The bill is empty": "บิลว่าง", "Manage tables & zones": "จัดการโต๊ะและโซน", "⚙ Manage tables & zones": "⚙ จัดการโต๊ะและโซน", "Zones": "โซน", "Zone name": "ชื่อโซน", "Add zone": "เพิ่มโซน", "Table name": "ชื่อโต๊ะ", "Seats": "ที่นั่ง", "No zone": "ไม่มีโซน", "Unassigned": "ไม่ระบุโซน", "Guests": "จำนวนแขก", "Guests: ${a}": "จำนวนแขก: ${a}", "${a} seats": "${a} ที่นั่ง", "(of ${a} seats)": "(จาก ${a} ที่นั่ง)", "${a} bills · ${b} guests": "${a} บิล · แขก ${b} คน", "${a} guests": "แขก ${a} คน", "Delete this table?": "ลบโต๊ะนี้?", "Close or cancel the open bill on this table first": "ปิดหรือยกเลิกบิลที่เปิดอยู่ของโต๊ะนี้ก่อน", "Delete this zone? Tables in it become unassigned.": "ลบโซนนี้? โต๊ะในโซนจะไม่ระบุโซน", "Tables": "โต๊ะ", "Opening float ฿": "เงินทอนตั้งต้น ฿", "(default: from previous day)": "(ค่าเริ่มต้น: จากวันก่อน)", "+ Cash sales": "+ ยอดขายเงินสด", "− Cash expenses (from drawer)": "− ค่าใช้จ่ายที่จ่ายจากลิ้นชัก", "Expected cash in drawer": "เงินสดที่ควรมีในลิ้นชัก", "Difference = counted − expected": "ส่วนต่าง = นับจริง − ที่ควรมี", "Paid from drawer cash": "จ่ายจากเงินสดในลิ้นชัก", "(drawer)": "(ลิ้นชัก)", "Opening float: ${a}": "เงินทอนตั้งต้น: ${a}", "Cash expenses from drawer: ${a}": "ค่าใช้จ่ายจากลิ้นชัก: ${a}", "Expected cash in drawer: ${a}": "เงินสดที่ควรมีในลิ้นชัก: ${a}", "Round ${a}": "รอบ ${a}", "(current)": "(ปัจจุบัน)", "Close round again": "ปิดรอบอีกครั้ง", "Close day ${a}?\nAfter closing, this round is saved and a new round starts at 0. Sales from now on count in the new round.": "ปิดยอด ${a}?\nหลังปิด ยอดรอบนี้จะถูกบันทึก และเริ่มรอบใหม่ที่ 0 ยอดขายหลังจากนี้จะนับในรอบใหม่", "⚠ ${a} bills are still open (customers still seated / not paid)\nThey will be counted in the new round when paid.\n\n": "⚠ ยังมี ${a} บิลที่ยังไม่ปิด (ลูกค้ายังนั่งอยู่/ยังไม่จ่าย)\nบิลเหล่านี้จะนับในรอบใหม่เมื่อชำระ\n\n", "📈 History": "📈 ประวัติ", "Sales": "ยอดขาย", "Bills": "บิล", "Best sellers": "สินค้าขายดี", "Day": "วัน", "Week": "สัปดาห์", "Month": "เดือน", "Year": "ปี", "All time": "ทั้งหมด", "Week of ${a}": "สัปดาห์ของ ${a}", "${a} bills · ${b} guests · gross profit ${c}": "${a} บิล · แขก ${b} คน · กำไรขั้นต้น ${c}", "No sales yet": "ยังไม่มียอดขาย", "By quantity": "ตามจำนวน", "By revenue": "ตามรายได้", "(custom)": "(สูตรพิเศษ)", "Custom drinks (unnamed)": "เครื่องดื่มสูตรพิเศษ (ไม่มีชื่อ)", "Revenue = item price × quantity, before bill discounts and service charge. Custom drinks with the same name are grouped.": "รายได้ = ราคา × จำนวน ก่อนหักส่วนลดและค่าบริการ เครื่องดื่มสูตรพิเศษที่ชื่อเดียวกันจะรวมกัน", "Backup file (recommended)": "ไฟล์สำรองข้อมูล (แนะนำ)", "All data lives on this phone only. Save a backup file regularly (it goes to the Downloads folder). Last backup: ${a}": "ข้อมูลทั้งหมดอยู่ในเครื่องนี้เท่านั้น ควรบันทึกไฟล์สำรองเป็นประจำ (ไฟล์จะอยู่ในโฟลเดอร์ดาวน์โหลด) สำรองล่าสุด: ${a}", "⬇ Download backup file": "⬇ ดาวน์โหลดไฟล์สำรอง", "⬇ Sales spreadsheet (CSV)": "⬇ ตารางยอดขาย (CSV)", "Restore from a backup file:": "กู้คืนจากไฟล์สำรอง:", "never": "ยังไม่เคย", "Restore this backup? It replaces ALL data on this phone (${a} bills). The current data is kept as a safety copy first.": "กู้คืนไฟล์สำรองนี้? ข้อมูลทั้งหมดในเครื่องจะถูกแทนที่ (${a} บิล) ระบบจะเก็บสำเนาข้อมูลปัจจุบันไว้ก่อน", "Backup restored": "กู้คืนแล้ว", "This file is not a valid backup": "ไฟล์นี้ไม่ใช่ไฟล์สำรองที่ถูกต้อง", "Search ingredient": "ค้นหาวัตถุดิบ", "No matching ingredient": "ไม่พบวัตถุดิบ", "Pick an ingredient from the list": "เลือกวัตถุดิบจากรายการ"}};
-Object.assign(I18N.th,{"Reconciliation for":"กระทบยอดของ","Create the owner PIN": "สร้าง PIN เจ้าของ", "Choose a 4-digit PIN for the owner": "ตั้ง PIN 4 หลักสำหรับเจ้าของ", "Enter the PIN again to confirm": "ใส่ PIN อีกครั้งเพื่อยืนยัน", "Enter PIN": "ใส่ PIN", "Staff and owner log in with their own PIN": "พนักงานและเจ้าของเข้าด้วย PIN ของตัวเอง", "Clear": "ล้าง", "Forgot owner PIN?": "ลืม PIN เจ้าของ?", "Logout": "ออกจากระบบ", "Wrong PIN": "PIN ไม่ถูกต้อง", "Owner name": "ชื่อเจ้าของ", "Reset owner PIN": "รีเซ็ต PIN เจ้าของ", "Enter the 8-digit recovery code": "ใส่รหัสกู้คืน 8 หลัก", "Back": "กลับ", "👤 Users and PINs": "👤 ผู้ใช้และ PIN", "Executive": "ผู้บริหาร", "Staff": "พนักงาน", "Owner": "เจ้าของ", "4-digit PIN": "PIN 4 หลัก", "Add": "เพิ่ม", "New PIN": "PIN ใหม่", "🧾 Reconcile": "🧾 กระทบยอด", "Wrong code": "รหัสไม่ถูกต้อง", "PINs did not match": "PIN ไม่ตรงกัน", "This is a lock on this phone only. Data is stored on this phone, and the PIN does not encrypt it.": "นี่คือการล็อกบนโทรศัพท์เครื่องนี้เท่านั้น ข้อมูลเก็บในเครื่องนี้และ PIN ไม่ได้เข้ารหัสข้อมูล"});
+Object.assign(I18N.th,{"Connecting…":"กำลังเชื่อมต่อ…","Retry":"ลองใหม่","Partner":"หุ้นส่วน","Partner (view only)":"หุ้นส่วน (ดูอย่างเดียว)","☁️ Cloud sync":"☁️ ซิงค์คลาวด์","Sync now":"ซิงค์ตอนนี้","Wrong PIN":"PIN ไม่ถูกต้อง","No connection to the cloud":"เชื่อมต่อคลาวด์ไม่ได้","Not allowed for your role":"บทบาทนี้ไม่มีสิทธิ์","That PIN is used by someone else":"PIN นี้มีคนใช้แล้ว","Reconciliation for":"กระทบยอดของ","Create the owner PIN": "สร้าง PIN เจ้าของ", "Choose a 4-digit PIN for the owner": "ตั้ง PIN 4 หลักสำหรับเจ้าของ", "Enter the PIN again to confirm": "ใส่ PIN อีกครั้งเพื่อยืนยัน", "Enter PIN": "ใส่ PIN", "Staff and owner log in with their own PIN": "พนักงานและเจ้าของเข้าด้วย PIN ของตัวเอง", "Clear": "ล้าง", "Forgot owner PIN?": "ลืม PIN เจ้าของ?", "Logout": "ออกจากระบบ", "Wrong PIN": "PIN ไม่ถูกต้อง", "Owner name": "ชื่อเจ้าของ", "Reset owner PIN": "รีเซ็ต PIN เจ้าของ", "Enter the 8-digit recovery code": "ใส่รหัสกู้คืน 8 หลัก", "Back": "กลับ", "👤 Users and PINs": "👤 ผู้ใช้และ PIN", "Executive": "ผู้บริหาร", "Staff": "พนักงาน", "Owner": "เจ้าของ", "4-digit PIN": "PIN 4 หลัก", "Add": "เพิ่ม", "New PIN": "PIN ใหม่", "🧾 Reconcile": "🧾 กระทบยอด", "Wrong code": "รหัสไม่ถูกต้อง", "PINs did not match": "PIN ไม่ตรงกัน", "This is a lock on this phone only. Data is stored on this phone, and the PIN does not encrypt it.": "นี่คือการล็อกบนโทรศัพท์เครื่องนี้เท่านั้น ข้อมูลเก็บในเครื่องนี้และ PIN ไม่ได้เข้ารหัสข้อมูล"});
 /* ingredient type-to-search picker */
 const ingBox=()=>'<div style="flex:1;position:relative"><input type="hidden" id="ci"><input id="ciq" placeholder="Search ingredient" autocomplete="off" oninput="ingFilter(true)" onfocus="ingFilter()" style="width:100%"><div id="cil" style="display:none;position:absolute;left:0;right:0;top:100%;z-index:20;background:#1b1e24;border:1px solid #555;border-radius:8px;max-height:180px;overflow:auto"></div></div>';
 function ingFilter(typing){
@@ -592,6 +734,9 @@ function prnCard(){
  +'<button class="btn" onclick="testPrint()">Test print</button><button class="btn g" onclick="openDrawer()">Test drawer</button></div>'}
 
 let _lastDay=today();setInterval(()=>{if(_lastDay!==today()&&!document.querySelector('#mod .modal')){_lastDay=today();render()}},60000);
+const _bv=billView;billView=function(id){PT=id;trackP();return _bv(id)};
+const _md=modal;modal=function(h){_md(h);if(!h){PT=null;trackP();if(pendRender){pendRender=false;setTimeout(softRender,50)}}};
 render();
+if(CLOUD)cInit();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
