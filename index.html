@@ -37,7 +37,8 @@ const KEY='barpos.v1';
 const $=s=>document.querySelector(s);
 const fmt=n=>(Math.round(n*100)/100).toLocaleString('th-TH',{maximumFractionDigits:2});
 const uid=()=>Math.random().toString(36).slice(2,9);
-const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+var CUT=6;
+const today=()=>{const d=new Date(Date.now()-CUT*3600000);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 function seed(){
  const tables=[];for(let i=1;i<=15;i++)tables.push({id:'B'+i,name:'บาร์ '+i});
  for(let i=1;i<=5;i++)tables.push({id:'T'+i,name:'โต๊ะ '+i});
@@ -47,9 +48,10 @@ function seed(){
   {id:'i3',name:'น้ำเชื่อม',buy:60,size:1000,stock:2000,low:300},
   {id:'i4',name:'น้ำมะนาว',buy:80,size:1000,stock:2000,low:300}],
   menu:[{id:'m1',name:'Gin Sour (ตัวอย่าง)',price:220,cat:'ค็อกเทล',rec:[{ing:'i1',ml:45},{ing:'i4',ml:25},{ing:'i3',ml:15}]}],
-  open:{},sales:[],exp:[],tab:'tables',date:today(),svc:0};
+  open:{},closed:{},sales:[],exp:[],tab:'tables',date:today(),svc:0};
 }
 let S=JSON.parse(localStorage.getItem(KEY)||'null')||seed();
+S.closed=S.closed||{};CUT=(S.cut!=null?S.cut:6);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){alert('บันทึกไม่ได้: '+e)}};
 const ing=id=>S.ing.find(x=>x.id==id);
 const cpm=i=>i.size?i.buy/i.size:0;
@@ -138,7 +140,9 @@ function mergeTable(id){
 }
 function doMerge(id,from){S.open[id].items.push(...S.open[from].items);delete S.open[from];gc();billView(id)}
 function cancelBill(id){if(confirm('ยกเลิกบิลนี้ (ไม่ตัดสต็อก ไม่บันทึกยอด)?')){delete S.open[id];gc();modal();render()}}
+const locked=d=>!!(S.closed&&S.closed[d]);
 function closeBill(id,pay){
+ if(locked(today())){alert('วันนี้ปิดยอดประจำวันแล้ว ปิดบิลไม่ได้\nไปที่ รายงาน > เปิดยอดอีกครั้ง ก่อน');return}
  const b=S.open[id];if(!b.items.length){alert('บิลว่าง');return}
  const n=net(b);if(!confirm(`ปิดบิล ${fmt(n.total)} ฿ (${pay}) และตัดสต็อก?`))return;
  b.items.forEach(x=>(x.rec||[]).forEach(r=>{const i=ing(r.ing);if(i)i.stock-=r.ml*x.qty}));
@@ -210,35 +214,58 @@ function editIng(id){
  <button class="btn" onclick="saveIng('${id||''}')">บันทึก</button><button class="btn g" onclick="modal()">ยกเลิก</button>${id?`<button class="btn r s" onclick="if(confirm('ลบ?')){S.ing=S.ing.filter(x=>x.id!='${id}');modal();render()}">ลบ</button>`:''}`);
 }
 function saveIng(id){const o={name:$('#a').value,buy:+$('#b').value,size:+$('#c').value,stock:+$('#d').value,low:+$('#e').value};if(!o.name)return;if(id)Object.assign(ing(id),o);else S.ing.push({id:'i'+uid(),...o});modal();render()}
-function restock(id){const q=+$('#rc').value;if(!(q>0))return;const i=ing(id);i.stock+=q*i.size;S.exp.push({id:uid(),date:today(),name:'ซื้อ '+i.name+' ×'+q,amt:q*i.buy});modal();render()}
+function restock(id){const q=+$('#rc').value;if(!(q>0))return;if(locked(today())){alert('วันนี้ปิดยอดแล้ว รับของเข้าไม่ได้ (เปิดยอดอีกครั้งก่อน)');return}const i=ing(id);i.stock+=q*i.size;S.exp.push({id:uid(),date:today(),name:'ซื้อ '+i.name+' ×'+q,amt:q*i.buy});modal();render()}
 /* ---------- REPORT ---------- */
-function vReport(){
- const d=S.date,sl=S.sales.filter(x=>x.date==d),ex=S.exp.filter(x=>x.date==d);
+function dayCalc(d){
+ const sl=S.sales.filter(x=>x.date==d),ex=S.exp.filter(x=>x.date==d);
  const rev=sl.reduce((a,x)=>a+x.total,0),cost=sl.reduce((a,x)=>a+x.cost,0),exs=ex.reduce((a,x)=>a+x.amt,0);
  const cash=sl.filter(x=>x.pay=='เงินสด').reduce((a,x)=>a+x.total,0);
  const cnt={};sl.forEach(s=>s.items.forEach(x=>cnt[x.name]=(cnt[x.name]||0)+x.qty));
+ return{sl:clone(sl),ex:clone(ex),rev,cost,exs,cash,tr:rev-cash,cnt}}
+function dayText(d,D){
+ const L=['สรุปยอดประจำวัน '+d+(S.closed[d]?' (ปิดยอดแล้ว)':''),'จำนวนบิล: '+D.sl.length,'รายได้รวม: '+fmt(D.rev)+' บาท','  เงินสด: '+fmt(D.cash),'  โอน: '+fmt(D.tr),'ต้นทุนวัตถุดิบ: '+fmt(D.cost),'กำไรขั้นต้น: '+fmt(D.rev-D.cost),'ค่าใช้จ่าย: '+fmt(D.exs),'เหลือสุทธิ (รายได้-ค่าใช้จ่าย): '+fmt(D.rev-D.exs),'','รายการที่ขาย:'];
+ Object.entries(D.cnt).sort((a,b)=>b[1]-a[1]).forEach(([k,v])=>L.push('- '+k+' x'+fmt(v)));
+ L.push('','บิลที่ปิดแล้ว:');D.sl.forEach(s=>{L.push(new Date(s.ts).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})+' '+s.table+' ('+s.pay+') '+fmt(s.total)+' บาท');s.items.forEach(x=>L.push('   '+x.name+' x'+fmt(x.qty)+' @'+fmt(x.price)))});
+ L.push('','ค่าใช้จ่าย:');D.ex.forEach(x=>L.push('- '+x.name+' '+fmt(x.amt)));return L.join('\n')}
+function vReport(){
+ const d=S.date,c=S.closed[d],D=c?c.data:dayCalc(d),lk=!!c;
  $('#m').innerHTML=`<input type="date" value="${d}" onchange="S.date=this.value;render()">
- <div class="card"><div class="line"><span>รายได้</span><span class="big">${fmt(rev)} ฿</span></div>
- <div class="line"><span>เงินสด / โอน</span><span>${fmt(cash)} / ${fmt(rev-cash)}</span></div>
- <div class="line"><span>ต้นทุนวัตถุดิบที่ขาย</span><span>${fmt(cost)}</span></div>
- <div class="line"><span>กำไรขั้นต้น</span><b>${fmt(rev-cost)}</b></div>
- <div class="line"><span>ค่าใช้จ่ายอื่น/ซื้อของ</span><span>${fmt(exs)}</span></div>
- <div class="line"><span>เหลือสุทธิ (รายได้ − ค่าใช้จ่าย)</span><b class="big">${fmt(rev-exs)}</b></div>
- <div class="muted">${sl.length} บิล</div></div>
- <div class="card"><b>ค่าใช้จ่าย</b>${ex.map(x=>`<div class="line"><span>${x.name}</span><span>${fmt(x.amt)} <button class="btn r s" onclick="S.exp=S.exp.filter(y=>y.id!='${x.id}');render()">x</button></span></div>`).join('')}
- <div class="row"><input id="en" placeholder="รายการ"><input id="ea" class="fix" style="width:100px" type="number" inputmode="decimal" placeholder="฿"><button class="btn fix" onclick="addExp()">เพิ่ม</button></div></div>
- <div class="card"><b>ขายอะไรบ้าง</b>${Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="line"><span>${k}</span><span>×${v}</span></div>`).join('')||'<p class="muted">ยังไม่มี</p>'}</div>
- <div class="card"><b>บิลที่ปิดแล้ว</b>${sl.slice().reverse().map(s=>`<div class="line"><span>${new Date(s.ts).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})} ${s.table} · ${s.pay}</span><b>${fmt(s.total)}</b></div>`).join('')}</div>`;
+ ${lk?`<div class="card" style="border:1px solid #ffb84d">🔒 ปิดยอดแล้ว เมื่อ ${new Date(c.ts).toLocaleString('th-TH')}${c.openN?`<div class="warn">ตอนปิดยอดยังมี ${c.openN} บิลค้างอยู่ (ไม่นับในยอด)</div>`:''}</div>`:''}
+ <div class="card"><div class="line"><span>รายได้</span><span class="big">${fmt(D.rev)} ฿</span></div>
+ <div class="line"><span>เงินสด</span><span>${fmt(D.cash)}</span></div>
+ <div class="line"><span>โอน</span><span>${fmt(D.tr)}</span></div>
+ <div class="line"><span>ต้นทุนวัตถุดิบที่ขาย</span><span>${fmt(D.cost)}</span></div>
+ <div class="line"><span>กำไรขั้นต้น</span><b>${fmt(D.rev-D.cost)}</b></div>
+ <div class="line"><span>ค่าใช้จ่ายอื่น/ซื้อของ</span><span>${fmt(D.exs)}</span></div>
+ <div class="line"><span>เหลือสุทธิ (รายได้ − ค่าใช้จ่าย)</span><b class="big">${fmt(D.rev-D.exs)}</b></div>
+ <div class="muted">${D.sl.length} บิล</div></div>
+ <div style="margin-bottom:10px">${lk?`<button class="btn g" onclick="reopenDay()">🔓 เปิดยอดอีกครั้ง</button>`:`<button class="btn" onclick="closeDay()">🔒 ปิดยอดประจำวัน</button>`}<button class="btn g" onclick="copyDay()">📋 คัดลอกสรุป</button></div>
+ <div class="card"><b>ค่าใช้จ่าย</b>${D.ex.map(x=>`<div class="line"><span>${x.name}</span><span>${fmt(x.amt)} ${lk?'':`<button class="btn r s" onclick="delExp('${x.id}')">x</button>`}</span></div>`).join('')}
+ ${lk?'':`<div class="row"><input id="en" placeholder="รายการ"><input id="ea" class="fix" style="width:100px" type="number" inputmode="decimal" placeholder="฿"><button class="btn fix" onclick="addExp()">เพิ่ม</button></div>`}</div>
+ <div class="card"><b>ขายอะไรบ้าง</b>${Object.entries(D.cnt).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="line"><span>${k}</span><span>×${fmt(v)}</span></div>`).join('')||'<p class="muted">ยังไม่มี</p>'}</div>
+ <div class="card"><b>บิลที่ปิดแล้ว</b>${D.sl.slice().reverse().map(s=>`<div style="border-bottom:1px solid #333;padding:6px 0"><div class="line" style="border:0;padding:0"><span>${new Date(s.ts).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})} ${s.table} · ${s.pay}</span><b>${fmt(s.total)}</b></div>${s.items.map(x=>`<div class="muted">  ${x.name} ×${fmt(x.qty)} @${fmt(x.price)}</div>`).join('')}${s.disc?`<div class="muted">  ส่วนลด -${fmt(s.disc)}</div>`:''}${s.sv?`<div class="muted">  ค่าบริการ ${fmt(s.sv)}</div>`:''}</div>`).join('')||'<p class="muted">ยังไม่มี</p>'}</div>`;
 }
-function addExp(){const n=$('#en').value,a=+$('#ea').value;if(n&&a>0){S.exp.push({id:uid(),date:S.date,name:n,amt:a});render()}}
+function addExp(){const d=S.date;if(locked(d)){alert('วันนี้ปิดยอดแล้ว');return}const n=$('#en').value,a=+$('#ea').value;if(n&&a>0){S.exp.push({id:uid(),date:d,name:n,amt:a});render()}}
+function delExp(id){if(locked(S.date))return;S.exp=S.exp.filter(y=>y.id!=id);render()}
+function closeDay(){
+ const d=S.date,n=Object.keys(S.open).length;
+ let m='ปิดยอดประจำวัน '+d+'?\nหลังปิดแล้วจะเพิ่มบิล/ค่าใช้จ่ายของวันนี้ไม่ได้ (เปิดยอดอีกครั้งได้)';
+ if(n)m='⚠ ยังมี '+n+' บิลที่ยังไม่ปิด (ลูกค้ายังนั่งอยู่/ยังไม่จ่าย)\nบิลเหล่านี้จะไม่นับในยอดวันนี้\n\n'+m;
+ if(!confirm(m))return;
+ S.closed[d]={ts:Date.now(),openN:n,data:dayCalc(d)};render();
+}
+function reopenDay(){if(confirm('เปิดยอดอีกครั้ง? ยอดจะคำนวณใหม่จากบิลปัจจุบัน ต้องปิดยอดใหม่อีกรอบ')){delete S.closed[S.date];render()}}
+function copyDay(){const d=S.date,c=S.closed[d],t=dayText(d,c?c.data:dayCalc(d));
+ modal(`<h3>สรุปยอด ${d}</h3><textarea id="dt" rows="14" style="width:100%;background:#14161b;color:#eee;border-radius:8px">${t.replace(/</g,'&lt;')}</textarea><br><button class="btn" onclick="$('#dt').select();try{document.execCommand('copy');alert('คัดลอกแล้ว')}catch(e){}">คัดลอก</button><button class="btn g" onclick="modal()">ปิด</button>`)}
 /* ---------- MORE ---------- */
 function vMore(){
  $('#m').innerHTML=`<div class="card"><b>ค่าบริการเริ่มต้นของบิลใหม่ (%)</b><input type="number" inputmode="decimal" value="${S.svc||0}" onchange="S.svc=+this.value;save()"></div>
+ <div class="card"><b>วันขายเริ่มนับกี่โมง (ชั่วโมง 0-12)</b><p class="muted">บิลที่ปิดหลังเที่ยงคืนแต่ก่อนเวลานี้ จะนับเป็นยอดของวันก่อนหน้า (ตั้งต้น 6 = ตี 6)</p><input type="number" inputmode="numeric" value="${CUT}" onchange="S.cut=Math.min(12,Math.max(0,+this.value||0));CUT=S.cut;save()"></div>
  <div class="card"><b>สำรอง / ย้ายข้อมูล</b><p class="muted">ข้อมูลเก็บในเครื่องนี้ ควรสำรองเป็นระยะ</p><button class="btn" onclick="exp()">ส่งออกข้อมูล (ข้อความ)</button><button class="btn g" onclick="imp()">นำเข้าข้อมูล</button><textarea id="bk" rows="5" style="width:100%;background:#14161b;color:#eee;border-radius:8px;margin-top:6px" placeholder="วางข้อมูลสำรองที่นี่"></textarea></div>
  <div class="card"><button class="btn r s" onclick="if(confirm('ล้างข้อมูลทั้งหมด?')){S=seed();render()}">ล้างข้อมูลทั้งหมด</button></div>`;
 }
 function exp(){$('#bk').value=JSON.stringify(S);$('#bk').select();try{document.execCommand('copy');alert('คัดลอกแล้ว นำไปเก็บในโน้ต/แชท')}catch(e){}}
-function imp(){try{const o=JSON.parse($('#bk').value);if(o.tables&&o.ing){S=o;render();alert('นำเข้าแล้ว')}else alert('ข้อมูลไม่ถูกต้อง')}catch(e){alert('ข้อมูลไม่ถูกต้อง')}}
+function imp(){try{const o=JSON.parse($('#bk').value);if(o.tables&&o.ing){S=o;S.closed=S.closed||{};CUT=(S.cut!=null?S.cut:6);render();alert('นำเข้าแล้ว')}else alert('ข้อมูลไม่ถูกต้อง')}catch(e){alert('ข้อมูลไม่ถูกต้อง')}}
 render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
