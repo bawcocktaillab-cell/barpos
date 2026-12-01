@@ -375,8 +375,8 @@ function setGuests(id,v){if(S.open[id]){S.open[id].guests=Math.max(0,Math.floor(
 function billView(id){
  const b=S.open[id],t=S.tables.find(x=>x.id==id),n=net(b);
  modal(`<div class="row"><h3>${t.name}${b.label?' · '+b.label:''}</h3><button class="btn g s fix" onclick="saveBill('${id}',1)">Close</button></div>
- ${b.items.length?b.items.map((x,i)=>`<div class="line"><div>${x.name}<div class="muted">${x.custom?'custom · ':''}Cost ${fmt(recCost(x.rec||[]))}</div></div>
- <div style="text-align:right">${fmt(x.price)}${CPE()?` <button class="btn g s" onclick="editLine('${id}',${i})">✏️</button>`:''} × <button class="btn g s" onclick="qty('${id}',${i},-1)">−</button> ${fmt(x.qty)} <button class="btn g s" onclick="qty('${id}',${i},1)">+</button><br><b>${fmt(x.price*x.qty)}</b></div></div>`).join(''):'<p class="muted">No items yet</p>'}
+ ${b.items.length?b.items.map((x,i)=>`<div class="line"><div>${x.name}<div class="muted">${x.custom?'custom · ':''}${x.edited?'edited · ':''}Cost ${fmt(recCost(x.rec||[]))}</div>${(x.rec||[]).length?`<div class="muted" style="font-size:12px">${(x.rec||[]).map(r=>esc((ing(r.ing)||{}).name||'?')+' '+fmt(r.ml)+'ml').join(', ')}</div>`:''}</div>
+ <div style="text-align:right">${fmt(x.price)}${RO?'':` <button class="btn g s" onclick="editRec('${id}',${i})">🧪</button>`}${CPE()?` <button class="btn g s" onclick="editLine('${id}',${i})">✏️</button>`:''} × <button class="btn g s" onclick="qty('${id}',${i},-1)">−</button> ${fmt(x.qty)} <button class="btn g s" onclick="qty('${id}',${i},1)">+</button><br><b>${fmt(x.price*x.qty)}</b></div></div>`).join(''):'<p class="muted">No items yet</p>'}
  <div class="row" style="margin-top:8px"><button class="btn" onclick="pickMenu('${id}')">Add item</button><button class="btn" onclick="custom('${id}')">Add custom</button></div>
  <div class="row"><div>Guests${t.seats?' (of '+t.seats+' seats)':''}<input type="number" inputmode="numeric" value="${b.guests||''}" onchange="setGuests('${id}',this.value)"></div></div>
  <div class="row"><div style="flex:1">Note on ticket<input value="${esc(b.note||'')}" placeholder="e.g. no ice, less sweet" onchange="S.open['${id}'].note=this.value;save()"></div></div>
@@ -402,10 +402,29 @@ function listMenu(id){
 }
 function addMenu(id,mid){if(needShift())return;
  const m=S.menu.find(x=>x.id==mid),b=S.open[id];
- const e=b.items.find(x=>x.mid==mid&&!x.custom);
+ const e=b.items.find(x=>x.mid==mid&&!x.custom&&!x.edited);
  if(e)e.qty++;else b.items.push({mid:m.id,name:m.name,cat:m.cat||'',price:m.price,qty:1,rec:JSON.parse(JSON.stringify(m.rec||[]))});
  billView(id);
 }
+
+/* per-line recipe edit (affects only this order line, not the saved menu item) */
+let LE=null;
+function editRec(id,i){
+ if(RO||needShift())return;const b=S.open[id];if(!b)return;const x=b.items[i];
+ let one=false;if(x.qty>1)one=!confirm('This line has '+x.qty+' drinks.\nOK = change all '+x.qty+'\nCancel = change only 1 (it becomes its own line)');
+ LE={id,i,one,name:x.name,rec:JSON.parse(JSON.stringify(x.rec||[]))};editRecView()}
+function editRecView(){
+ const c=LE,cost=recCost(c.rec);
+ modal(`<h3>🧪 ${esc(c.name)}</h3><p class="muted">Changes only this order line. The saved menu item stays the same.</p>${c.one?'<p class="muted">Only 1 drink</p>':''}
+ ${c.rec.map((r,i)=>`<div class="line"><span>${esc((ing(r.ing)||{}).name||'?')}</span><span><input style="width:80px" type="number" inputmode="decimal" value="${r.ml}" onchange="LE.rec[${i}].ml=+this.value;editRecView()"> ml <button class="btn r s" onclick="LE.rec.splice(${i},1);editRecView()">x</button></span></div>`).join('')||'<p class="muted">No ingredients</p>'}
+ <div class="row">${ingBox()}<input class="fix" style="width:90px" id="cm" type="number" inputmode="decimal" placeholder="ml"><button class="btn fix" onclick="if(addIng(LE))editRecView()">Add</button></div>
+ <div class="line"><span>Current cost</span><b class="big">${fmt(cost)} ฿</b></div>
+ <button class="btn" onclick="saveRec()">Save</button><button class="btn g" onclick="billView(LE.id)">Cancel</button>`)}
+function saveRec(){
+ const c=LE,b=S.open[c.id];if(!b||!b.items[c.i]){modal();return}const x=b.items[c.i];
+ if(c.one&&x.qty>1){const n=x.qty,y=JSON.parse(JSON.stringify(x));y.qty=1;y.rec=c.rec;y.edited=true;x.qty=n-1;const pq=x.pq||0;x.pq=Math.min(pq,n-1);y.pq=pq-x.pq;b.items.splice(c.i+1,0,y)}
+ else{x.rec=c.rec;x.edited=true}
+ save();billView(c.id)}
 /* custom drink */
 let CD=null;
 function custom(id){CD={id,name:'Custom',rec:[],price:''};customView()}
@@ -787,6 +806,7 @@ Object.assign(I18N.th,{"💵 Cash in/out":"💵 เงินเข้า/ออ�
 Object.assign(I18N.th,{"Stock purchases, Receive":"ซื้อของเข้าสต็อก (รับของ)","Other, not from drawer":"อื่นๆ ไม่ได้จ่ายจากลิ้นชัก"});
 Object.assign(I18N.th,{"Expenses":"ค่าใช้จ่าย","Stock purchases (Receive, not in Net)":"ซื้อของเข้าสต็อก (Receive ไม่รวมในกำไรสุทธิ)"});
 Object.assign(I18N.th,{"Enter the ml amount":"ใส่จำนวน ml"});
+Object.assign(I18N.th,{"List the ingredients (ml) under each drink on the order ticket":"แสดงส่วนผสม (ml) ใต้เครื่องดื่มแต่ละอย่างบนใบออเดอร์","Also list the ingredients on the customer bill / receipt (off by default)":"แสดงส่วนผสมบนบิลลูกค้า/ใบเสร็จด้วย (ปิดไว้เป็นค่าเริ่มต้น)","Changes only this order line. The saved menu item stays the same.":"แก้เฉพาะรายการในออเดอร์นี้ ไม่แก้เมนูที่บันทึกไว้","No ingredients":"ไม่มีส่วนผสม","Current cost":"ต้นทุนตอนนี้"});
 Object.assign(I18N.th,{"By year":"รายปี","Group by":"จัดกลุ่มตาม","Day":"วัน","Month":"เดือน","Year":"ปี","Cash":"เงินสด","Transfer / scan":"โอน / สแกน","Total":"รวม","All":"ทั้งหมด"});
 Object.assign(I18N.th,{"📊 Daily report":"📊 รายงานประจำวัน","💰 Revenue":"💰 รายได้","Items total":"ยอดรวมสินค้า","− Discounts":"− ส่วนลด","+ Service charge":"+ ค่าบริการ","Net revenue":"รายได้สุทธิ","Average per bill":"เฉลี่ยต่อบิล","Average per guest":"เฉลี่ยต่อคน","By day":"รายวัน","By month":"รายเดือน"});
 Object.assign(I18N.th,{"📑 Reports":"📑 รายงาน","👤 Cashier":"👤 แคชเชียร์","🧾 Sell":"🧾 ยอดขาย","📦 Stock":"📦 สต็อก","⚠ Low items":"⚠ ของใกล้หมด","From":"จาก","To":"ถึง","Today":"วันนี้","7 days":"7 วัน","This month":"เดือนนี้","No sales in this period":"ไม่มียอดขายในช่วงนี้","Total sales":"ยอดขายรวม","Bills":"บิล","Cash":"เงินสด","Transfer / scan":"โอน / สแกน","Guests":"ลูกค้า","⏱ Shifts":"⏱ กะ","By item":"ตามรายการ","By category":"ตามหมวด","By day":"ตามวัน","Ingredient cost":"ต้นทุนวัตถุดิบ","Gross profit":"กำไรขั้นต้น","Discounts given":"ส่วนลดที่ให้","TOTAL stock value":"มูลค่าสต็อกรวม","✅ Nothing is low right now":"✅ ตอนนี้ไม่มีของใกล้หมด","Item and category figures are before discount and service charge. Totals include them.":"ตัวเลขตามรายการและหมวดเป็นยอดก่อนส่วนลดและค่าบริการ ยอดรวมรวมไว้แล้ว","⏱ Shift":"⏱ กะ","(open)":"(เปิดอยู่)","(not opened)":"(ยังไม่เปิด)","▶ Change opening cash":"▶ แก้เงินเปิดกะ","Orders and payments are blocked until it is opened.":"รับออเดอร์และรับเงินไม่ได้จนกว่าจะเปิดกะ","⚠ Shift not opened":"⚠ ยังไม่ได้เปิดกะ","☰ More":"☰ เพิ่มเติม","More":"เพิ่มเติม","‹ More":"‹ เพิ่มเติม","🗺 Zone view":"🗺 มุมมองโซน","🪑 Table view":"🪑 มุมมองโต๊ะ","Add item":"เพิ่มรายการ","Add custom":"เพิ่มแบบกำหนดเอง","⚠ Shift not opened":"⚠ ยังไม่ได้เปิดกะ","Open the shift first (enter the cash in the drawer). Orders and payments are blocked until then. Open bills stay visible.":"กรุณาเปิดกะก่อน (ใส่เงินในลิ้นชัก) จึงจะรับออเดอร์และรับเงินได้ บิลที่เปิดค้างอยู่ยังดูได้","⏹ Close shift":"⏹ ปิดกะ","🔒 Close shift":"🔒 ปิดกะ","▶ Open shift":"▶ เปิดกะ","Open shift":"เปิดกะ","Close shift":"ปิดกะ","✅ Shift open":"✅ เปิดกะแล้ว","⚠ Shift not opened":"⚠ ยังไม่ได้เปิดกะ","Enter the cash in the drawer to start":"ใส่จำนวนเงินในลิ้นชักเพื่อเริ่ม","Change opening cash":"แก้เงินเปิดกะ","Cash in the drawer now ฿":"เงินในลิ้นชักตอนนี้ ฿","Enter the cash in the drawer":"กรุณาใส่จำนวนเงินในลิ้นชัก","Total sales":"ยอดขายรวม","💵 Cash sales":"💵 ยอดเงินสด","📱 Transfer / scan sales":"📱 ยอดโอน / สแกน","Opening cash":"เงินเปิดกะ","− Cash expenses from drawer":"− รายจ่ายเงินสดจากลิ้นชัก","Cash that should be in the drawer":"เงินที่ควรมีในลิ้นชัก","Cash counted in the drawer ฿":"นับเงินสดในลิ้นชักได้ ฿","Transfers received (scan) ฿":"ยอดโอนที่ได้รับจริง (สแกน) ฿","(optional)":"(ไม่บังคับ)","🧾 Shift summary":"🧾 สรุปกะ","🔓 Reopen shift":"🔓 เปิดกะนี้ใหม่","Opening cash in drawer ฿":"เงินเปิดกะในลิ้นชัก ฿","Only the owner or an executive can close the shift":"เฉพาะเจ้าของหรือผู้บริหารเท่านั้นที่ปิดกะได้","Cash counted":"เงินสดที่นับได้","Transfers received":"ยอดโอนที่ได้รับ","🖨 Print":"🖨 พิมพ์","Done":"เสร็จ","This ingredient already exists":"มีวัตถุดิบนี้อยู่แล้ว","Added to Stock. The price is empty (cost counts as 0) - set it in the Stock tab later.":"เพิ่มในสต็อกแล้ว ยังไม่ได้ใส่ราคา (ต้นทุนนับเป็น 0) ไปใส่ราคาในแท็บสต็อกทีหลังได้","🧾 Print bill (with prices)":"🧾 พิมพ์บิล (พร้อมราคา)","🖨 Print new items":"🖨 พิมพ์รายการใหม่","🖨 Reprint last ticket":"🖨 พิมพ์ใบออเดอร์ซ้ำ","Note on ticket":"หมายเหตุบนใบออเดอร์","Nothing new to print":"ไม่มีรายการใหม่ที่ต้องพิมพ์","No ticket printed yet for this bill":"ยังไม่เคยพิมพ์ใบออเดอร์ของบิลนี้","💾 Save order":"💾 บันทึกออเดอร์","✏️ Price edit log":"✏️ ประวัติการแก้ราคา","Price edit log":"ประวัติการแก้ราคา","✏️ Change price":"✏️ แก้ราคา","No price edits yet.":"ยังไม่มีการแก้ราคา","Only the owner or an executive can change a price":"เฉพาะเจ้าของหรือผู้บริหารเท่านั้นที่แก้ราคาได้","Enter a valid price":"กรอกราคาให้ถูกต้อง","open bill":"บิลที่เปิดอยู่","🧾 Open tables":"🧾 โต๊ะที่เปิดอยู่","🗺 Table map":"🗺 ผังโต๊ะ","Occupied":"มีลูกค้า","Free tables":"โต๊ะว่าง","Open bill / checkout ›":"เปิดบิล / เช็คเอาท์ ›","No open bills. Tap a free table below to start one.":"ไม่มีบิลที่เปิดอยู่ แตะโต๊ะว่างด้านล่างเพื่อเริ่มบิล","No items yet":"ยังไม่มีรายการ","Connecting…":"กำลังเชื่อมต่อ…","Retry":"ลองใหม่","Partner":"หุ้นส่วน","Partner (view only)":"หุ้นส่วน (ดูอย่างเดียว)","☁️ Cloud sync":"☁️ ซิงค์คลาวด์","Sync now":"ซิงค์ตอนนี้","Wrong PIN":"PIN ไม่ถูกต้อง","No connection to the cloud":"เชื่อมต่อคลาวด์ไม่ได้","Not allowed for your role":"บทบาทนี้ไม่มีสิทธิ์","That PIN is used by someone else":"PIN นี้มีคนใช้แล้ว","Reconciliation for":"กระทบยอดของ","Create the owner PIN": "สร้าง PIN เจ้าของ", "Choose a 4-digit PIN for the owner": "ตั้ง PIN 4 หลักสำหรับเจ้าของ", "Enter the PIN again to confirm": "ใส่ PIN อีกครั้งเพื่อยืนยัน", "Enter PIN": "ใส่ PIN", "Staff and owner log in with their own PIN": "พนักงานและเจ้าของเข้าด้วย PIN ของตัวเอง", "Clear": "ล้าง", "Forgot owner PIN?": "ลืม PIN เจ้าของ?", "Logout": "ออกจากระบบ", "Wrong PIN": "PIN ไม่ถูกต้อง", "Owner name": "ชื่อเจ้าของ", "Reset owner PIN": "รีเซ็ต PIN เจ้าของ", "Enter the 8-digit recovery code": "ใส่รหัสกู้คืน 8 หลัก", "Back": "กลับ", "👤 Users and PINs": "👤 ผู้ใช้และ PIN", "Executive": "ผู้บริหาร", "Staff": "พนักงาน", "Owner": "เจ้าของ", "4-digit PIN": "PIN 4 หลัก", "Add": "เพิ่ม", "New PIN": "PIN ใหม่", "🧾 Reconcile": "🧾 กระทบยอด", "Wrong code": "รหัสไม่ถูกต้อง", "PINs did not match": "PIN ไม่ตรงกัน", "This is a lock on this phone only. Data is stored on this phone, and the PIN does not encrypt it.": "นี่คือการล็อกบนโทรศัพท์เครื่องนี้เท่านั้น ข้อมูลเก็บในเครื่องนี้และ PIN ไม่ได้เข้ารหัสข้อมูล"});
@@ -901,7 +921,7 @@ function langCard(){return '<div class="card"><b>Language</b><br><select onchang
 /* ---------- PRINTER (generic ESC/POS, pluggable connectors) ---------- */
 const PK='barpos.printer';
 const PAYL=p=>p=='เงินสด'?'Cash':p=='โอน'?'Transfer':p;
-const PD={conn:'rawbt',width:58,mode:'image',cp:255,auto:false,drawer:false,pin:0,t1:25,t2:250,shop:'',foot:'Thank you!',fs:22,tix:false,routes:{}};
+const PD={conn:'rawbt',width:58,mode:'image',cp:255,auto:false,drawer:false,pin:0,t1:25,t2:250,shop:'',foot:'Thank you!',fs:22,tix:false,tixIng:true,billIng:false,routes:{}};
 let PS=Object.assign({},PD,JSON.parse(localStorage.getItem(PK)||'{}'));
 const psave=()=>{try{localStorage.setItem(PK,JSON.stringify(PS))}catch(e){}};
 const pset=(k,v)=>{PS[k]=v;psave()};
@@ -975,7 +995,7 @@ const T=s=>'\x01'+s,LINE=()=>'-'.repeat(COLS());
 function receiptLines(s){
  const L=[];if(PS.shop)L.push(T(PS.shop));L.push(T('RECEIPT'));
  L.push(new Date(s.ts).toLocaleString(LOC),s.table+(s.guests?'  ('+s.guests+' guests)':''),LINE());
- s.items.forEach(x=>{L.push(x.name+' x'+fmt(x.qty)+'\t'+fmt(x.price*x.qty))});
+ s.items.forEach(x=>{L.push(x.name+' x'+fmt(x.qty)+'\t'+fmt(x.price*x.qty));if(PS.billIng)(x.rec||[]).forEach(r=>{const g=ing(r.ing);L.push('    '+(g?g.name:'?')+' '+fmt(r.ml)+'ml')})});
  L.push(LINE());
  if(s.disc||s.sv)L.push('Subtotal\t'+fmt(s.sub));
  if(s.disc)L.push('Discount\t-'+fmt(s.disc));
@@ -994,19 +1014,19 @@ const routeOf=x=>(PS.routes||{})[x.cat||'']||'main';
 function ticketLines(id,items,note,re){
  const b=S.open[id],t=S.tables.find(x=>x.id==id),L=[T(re?'ORDER (REPRINT)':'ORDER'),T((t?t.name:'')+(b&&b.label?' · '+b.label:'')),
   new Date().toLocaleString(LOC)+(who()?'  👤 '+who():''),LINE()];
- items.forEach(x=>L.push(fmt(x.qty)+' x '+x.name));
+ items.forEach(x=>{L.push(fmt(x.qty)+' x '+x.name);if(PS.tixIng!==false)(x.rec||[]).forEach(r=>{const g=ing(r.ing);L.push('    '+(g?g.name:'?')+' '+fmt(r.ml)+'ml')})});
  if(note)L.push(LINE(),'NOTE: '+note);L.push(LINE());return L}
 async function printTicket(id,manual){
  const b=S.open[id];if(!b)return;
  const items=b.items.map(x=>({x,n:x.qty-Math.min(x.pq||0,x.qty)})).filter(o=>o.n>0);
  const note=b.note||'';
  if(!items.length&&!(note&&note!==b.pnote)){if(manual)alert('Nothing new to print');return}
- const groups={};items.forEach(o=>{const k=routeOf(o.x);(groups[k]=groups[k]||[]).push({name:o.x.name,qty:o.n,cat:o.x.cat})});
+ const groups={};items.forEach(o=>{const k=routeOf(o.x);(groups[k]=groups[k]||[]).push({name:o.x.name,qty:o.n,cat:o.x.cat,rec:o.x.rec})});
  if(!items.length)groups.main=[];
  let ok=true;
  for(const k in groups){ /* later: pick the connection for printer k; today every group goes to the one printer */
   if(!(await sendJob(ticketLines(id,groups[k],note,false),{cut:true})))ok=false}
- if(ok&&S.open[id]){b.items.forEach(x=>{x.pq=x.qty});b.pnote=note;b.lastTk={ts:Date.now(),items:items.map(o=>({name:o.x.name,qty:o.n,cat:o.x.cat})),note};save()}}
+ if(ok&&S.open[id]){b.items.forEach(x=>{x.pq=x.qty});b.pnote=note;b.lastTk={ts:Date.now(),items:items.map(o=>({name:o.x.name,qty:o.n,cat:o.x.cat,rec:o.x.rec})),note};save()}}
 async function reprintTicket(id){
  const b=S.open[id];if(!b||!b.lastTk){alert('No ticket printed yet for this bill');return}
  const g={};b.lastTk.items.forEach(i=>{const k=routeOf(i);(g[k]=g[k]||[]).push(i)});
@@ -1015,7 +1035,7 @@ function billLines(id){
  const b=S.open[id],t=S.tables.find(x=>x.id==id),n=net(b),L=[];
  if(PS.shop)L.push(T(PS.shop));L.push(T('BILL (not paid yet)'));
  L.push(new Date().toLocaleString(LOC),(t?t.name:'')+(b.label?' · '+b.label:'')+(b.guests?'  ('+b.guests+' guests)':''),LINE());
- b.items.forEach(x=>L.push(x.name+' x'+fmt(x.qty)+'\t'+fmt(x.price*x.qty)));
+ b.items.forEach(x=>{L.push(x.name+' x'+fmt(x.qty)+'\t'+fmt(x.price*x.qty));if(PS.billIng)(x.rec||[]).forEach(r=>{const g=ing(r.ing);L.push('    '+(g?g.name:'?')+' '+fmt(r.ml)+'ml')})});
  L.push(LINE());
  if(n.disc||n.sv)L.push('Subtotal\t'+fmt(n.sub));
  if(n.disc)L.push('Discount\t-'+fmt(n.disc));
@@ -1036,6 +1056,8 @@ function prnCard(){
  +'<label class="muted">Shop name on receipt</label><input value="'+(PS.shop||'').replace(/"/g,'&quot;')+'" onchange="pset(\'shop\',this.value)">'
  +'<label class="muted">Receipt footer text</label><input value="'+(PS.foot||'').replace(/"/g,'&quot;')+'" onchange="pset(\'foot\',this.value)">'
  +'<div><label><input type="checkbox" '+(PS.auto?'checked':'')+' onchange="pset(\'auto\',this.checked)"> Print receipt automatically when a bill is paid</label></div>'
+ +'<div><label><input type="checkbox" '+(PS.tixIng!==false?'checked':'')+' onchange="pset(\'tixIng\',this.checked)"> List the ingredients (ml) under each drink on the order ticket</label></div>'
+ +'<div><label><input type="checkbox" '+(PS.billIng?'checked':'')+' onchange="pset(\'billIng\',this.checked)"> Also list the ingredients on the customer bill / receipt (off by default)</label></div>'
  +'<div><label><input type="checkbox" '+(PS.tix?'checked':'')+' onchange="pset(\'tix\',this.checked)"> Print an order ticket (new items only) when an order is saved. Keep OFF until the printer is connected.</label></div>'
  +'<div class="muted">Later: send bar items and kitchen items to different printers (by menu category).</div>'
  +'<div><label><input type="checkbox" '+(PS.drawer?'checked':'')+' onchange="pset(\'drawer\',this.checked)"> Open drawer on cash payment</label></div>'
