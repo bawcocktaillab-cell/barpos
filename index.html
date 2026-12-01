@@ -62,6 +62,7 @@ function net(b){const s=tot(b);const d=b.disc||0;const after=Math.max(0,s-d);con
 const tabs=[['tables','🪑 Tables'],['menu','📋 Menu'],['stock','📦 Stock'],['report','📊 Report'],['more','⚙️ Other']];
 function sweepEmpty(){if(document.querySelector('#mod .modal'))return;Object.keys(S.open).forEach(k=>{const b=S.open[k];if(!b.items.length&&!b.guests&&!b.disc)delete S.open[k]});gc()}
 function render(){
+ if(S.pickAt!==today())S.date=today();
  sweepEmpty();
  $('#nav').innerHTML=tabs.map(t=>`<button class="${S.tab==t[0]?'on':''}" onclick="S.tab='${t[0]}';render()">${t[1]}</button>`).join('');
  $('#hd').textContent=new Date().toLocaleDateString(LOC);
@@ -252,7 +253,7 @@ function dayText(d,D){
  L.push('','Expenses:');D.ex.forEach(x=>L.push('- '+x.name+' '+fmt(x.amt)));return L.join('\n')}
 function vReport(){
  const d=S.date,c=S.closed[d],D=c?c.data:dayCalc(d),lk=!!c;
- $('#m').innerHTML=`<input type="date" value="${d}" onchange="S.date=this.value;render()">
+ $('#m').innerHTML=`<input type="date" value="${d}" onchange="S.date=this.value;S.pickAt=today();render()">
  ${lk?`<div class="card" style="border:1px solid #ffb84d">🔒 Day closed at ${new Date(c.ts).toLocaleString(LOC)}${c.openN?`<div class="warn">${c.openN} bills were still open at close (not counted)</div>`:''}</div>`:''}
  <div class="card"><div class="line"><span>Revenue</span><span class="big">${fmt(D.rev)} ฿</span></div>
  <div class="line"><span>Cash</span><span>${fmt(D.cash)}</span></div>
@@ -421,6 +422,7 @@ function prnCard(){
  +'<div class="muted">Drawer pulse: pin (0/1), on-time t1, off-time t2 (units of 2 ms)</div><div>'+n('pin','Pin',50)+n('t1','t1',60)+n('t2','t2',60)+'</div>'
  +'<button class="btn" onclick="testPrint()">Test print</button><button class="btn g" onclick="openDrawer()">Test drawer</button></div>'}
 
+let _lastDay=today();setInterval(()=>{if(_lastDay!==today()&&!document.querySelector('#mod .modal')){_lastDay=today();render()}},60000);
 render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
