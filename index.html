@@ -239,6 +239,7 @@ function vReport(){
  <div class="line"><span>ค่าใช้จ่ายอื่น/ซื้อของ</span><span>${fmt(D.exs)}</span></div>
  <div class="line"><span>เหลือสุทธิ (รายได้ − ค่าใช้จ่าย)</span><b class="big">${fmt(D.rev-D.exs)}</b></div>
  <div class="muted">${D.sl.length} บิล</div></div>
+ <div class="card"><b>เทียบยอดนับจริง</b>${(()=>{const r=(S.rec||{})[d]||{};const dc=r.cash!=null&&r.cash!==''?r.cash-D.cash:null,dt=r.tr!=null&&r.tr!==''?r.tr-D.tr:null;const f=v=>v==null?'':`<span class="${v===0?'':'warn'}">${v>0?'+':''}${fmt(v)}</span>`;return `<div class="line"><span>เงินสดในระบบ</span><span>${fmt(D.cash)}</span></div><div class="row"><input id="rc" class="fix" type="number" inputmode="decimal" placeholder="นับเงินสดได้ ฿" value="${r.cash??''}" onchange="setRec('cash',this.value)"><span>${f(dc)}</span></div><div class="line"><span>โอนในระบบ</span><span>${fmt(D.tr)}</span></div><div class="row"><input id="rt" class="fix" type="number" inputmode="decimal" placeholder="ยอดโอนที่ได้รับ ฿" value="${r.tr??''}" onchange="setRec('tr',this.value)"><span>${f(dt)}</span></div><div class="muted">ส่วนต่าง = นับจริง − ระบบ</div>`})()}</div>
  <div style="margin-bottom:10px">${lk?`<button class="btn g" onclick="reopenDay()">🔓 เปิดยอดอีกครั้ง</button>`:`<button class="btn" onclick="closeDay()">🔒 ปิดยอดประจำวัน</button>`}<button class="btn g" onclick="copyDay()">📋 คัดลอกสรุป</button></div>
  <div class="card"><b>ค่าใช้จ่าย</b>${D.ex.map(x=>`<div class="line"><span>${x.name}</span><span>${fmt(x.amt)} ${lk?'':`<button class="btn r s" onclick="delExp('${x.id}')">x</button>`}</span></div>`).join('')}
  ${lk?'':`<div class="row"><input id="en" placeholder="รายการ"><input id="ea" class="fix" style="width:100px" type="number" inputmode="decimal" placeholder="฿"><button class="btn fix" onclick="addExp()">เพิ่ม</button></div>`}</div>
@@ -247,6 +248,7 @@ function vReport(){
 }
 function addExp(){const d=S.date;if(locked(d)){alert('วันนี้ปิดยอดแล้ว');return}const n=$('#en').value,a=+$('#ea').value;if(n&&a>0){S.exp.push({id:uid(),date:d,name:n,amt:a});render()}}
 function delExp(id){if(locked(S.date))return;S.exp=S.exp.filter(y=>y.id!=id);render()}
+function setRec(k,v){S.rec=S.rec||{};const r=S.rec[S.date]=S.rec[S.date]||{};r[k]=v===''?null:+v;render()}
 function closeDay(){
  const d=S.date,n=Object.keys(S.open).length;
  let m='ปิดยอดประจำวัน '+d+'?\nหลังปิดแล้วจะเพิ่มบิล/ค่าใช้จ่ายของวันนี้ไม่ได้ (เปิดยอดอีกครั้งได้)';
