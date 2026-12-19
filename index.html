@@ -51,6 +51,15 @@ details.sec>.in{padding-top:10px}
 .tag{display:inline-block;background:var(--panel2);border:1px solid var(--line2);border-radius:6px;padding:2px 7px;font-size:12px;margin:2px}
 .modal{position:fixed;inset:0;background:rgba(4,3,6,.74);z-index:20;overflow:auto;padding:14px;-webkit-overflow-scrolling:touch}
 .modal>div{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;max-width:560px;margin:0 auto 40px}
+.ch{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;z-index:2}
+.ch svg{display:block;overflow:visible;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+.ch .chn{position:absolute;font-size:10px;font-weight:700;line-height:1;color:#f7e6c4;text-shadow:0 1px 2px #000;pointer-events:none}
+.ch:after{content:"";position:absolute;inset:-4px;border-radius:50%}
+.seatstrip{display:flex;gap:6px;overflow-x:auto;margin:0 0 10px;padding-bottom:2px}
+.schip{flex:none;background:#0f0c12;border:1px solid var(--line2);color:var(--muted);border-radius:11px;padding:8px 11px;font-family:inherit;font-size:13px;font-weight:600;display:flex;flex-direction:column;align-items:center;line-height:1.15;min-width:52px}
+.schip i{font-style:normal;font-size:11px;font-weight:500;color:#a99d90;margin-top:2px}
+.schip.on{border-color:var(--gold);color:var(--gold2);box-shadow:inset 0 0 0 1px rgba(216,181,106,.35)}
+.schip.on i{color:#e6cfa0}
 /* ---- view toggle + zone view ---- */
 .seg{display:flex;background:#0f0c12;border:1px solid var(--line2);border-radius:12px;padding:3px;margin:0 0 14px}
 .seg button{flex:1;background:none;border:0;color:var(--muted);font-family:inherit;font-size:14px;font-weight:600;padding:10px 6px;border-radius:9px;margin:0}
@@ -80,7 +89,8 @@ details.sec>.in{padding-top:10px}
 .pt.bar{background:linear-gradient(180deg,#28222f,#100d14);border-color:rgba(216,181,106,.6);box-shadow:inset 0 1px 0 rgba(242,220,170,.18),0 6px 16px rgba(0,0,0,.5)}
 .pt.edit{border-style:dashed;border-color:rgba(216,181,106,.75);touch-action:none}
 .pt.sel{border-style:solid;box-shadow:0 0 0 2px var(--gold),0 8px 20px rgba(0,0,0,.5)}
-.pt .in{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:100%;height:100%}
+.pt{overflow:visible}
+.pt .in{overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:100%;height:100%}
 .rh{position:absolute;right:0;top:0;width:30px;height:30px;border-radius:0 12px 0 12px;background:rgba(242,220,170,.95);display:flex;align-items:center;justify-content:center;font-size:15px;line-height:1;color:#161014;touch-action:none;box-shadow:-2px 2px 8px rgba(0,0,0,.35)}
 .pt.tiny{padding:2px}
 .pt .n.xs{font-size:9.5px;line-height:1.05;white-space:normal;word-break:break-word;max-height:2.3em}
@@ -114,6 +124,15 @@ details.sec>.in{padding-top:10px}
 .bctl{display:flex;gap:6px;align-items:center;flex:none}
 .bctl .btn{width:40px;height:40px;padding:0;margin:0;font-size:17px;display:flex;align-items:center;justify-content:center}
 .bctl .q{min-width:24px;text-align:center;font-size:16px;font-weight:600}
+
+/* --- 3D slab + isometric chairs --- */
+.pt{background:none!important;border:0!important;box-shadow:none!important;overflow:visible}
+.pt.round{border-radius:0}
+.pt .sl{position:absolute;inset:0;pointer-events:none;z-index:0}
+.pt .sl svg{display:block;width:100%;height:100%;overflow:visible}
+.pt .in{position:relative;z-index:1;padding-bottom:7%}
+.pt.sel .sl{filter:drop-shadow(0 0 3px rgba(242,220,170,.5))}
+.pt.edit .sl{opacity:.96}
 </style><style>
 #lock{position:fixed;inset:0;background:#111;z-index:9999;display:none;align-items:center;justify-content:center;text-align:center;overflow:auto}
 .lkb{width:290px;padding:16px}.dots{display:flex;justify-content:center;gap:14px;margin:14px 0 4px}.dots i{width:16px;height:16px;border-radius:50%;border:2px solid #888}.dots i.on{background:#ffb84d;border-color:#ffb84d}
@@ -158,7 +177,7 @@ const tot=b=>b.items.reduce((a,x)=>a+x.price*x.qty,0);
 const bcost=b=>b.items.reduce((a,x)=>a+recCost(x.rec||[])*x.qty,0);
 function net(b){const s=tot(b);const d=b.dt=='p'?Math.min(s,Math.round(s*Math.min(100,Math.max(0,+b.dv||0))/100*100)/100):(b.disc||0);const after=Math.max(0,s-d);const sv=after*(b.svc||0)/100;return{sub:s,disc:d,sv,total:after+sv}}
 const tabs=[['tables','Tables'],['menu','Menu'],['stock','Stock'],['report','Cashier'],['hist','History'],['cash','Cash in/out'],['reports','Reports'],['more','Other']];
-function setDisc(id,t,v){const b=S.open[id];if(!b)return;if(t)b.dt=t=='p'?'p':'a';if(v!==null&&v!==undefined){v=Math.max(0,+v||0);if(b.dt=='p'){v=Math.min(100,v);b.dv=v}else{b.disc=v}}
+function setDisc(id,t,v){const b=sBill(id);if(!b)return;if(t)b.dt=t=='p'?'p':'a';if(v!==null&&v!==undefined){v=Math.max(0,+v||0);if(b.dt=='p'){v=Math.min(100,v);b.dv=v}else{b.disc=v}}
  if(b.dt=='p')b.disc=net(b).disc;else b.dv=0;billView(id)}
 function sweepEmpty(){if(document.querySelector('#mod .modal'))return;Object.keys(S.open).forEach(k=>{const b=S.open[k];if(!b.items.length&&!b.guests&&!b.disc&&(!CLOUD||!b.by||b.by===who()))delete S.open[k]});gc()}
 let TB=[];
@@ -195,7 +214,7 @@ function auditAdd(o){S.audit=S.audit||[];S.audit.push(Object.assign({id:uid(),ts
 async function askPrice(x){const v=await ask('New selling price for '+x.name+' (now '+fmt(x.price)+' ฿)',x.price);if(v===null||v.trim()==='')return null;const p=+v;if(!(p>=0)){tell('Enter a valid price');return null}return p==x.price?null:p}
 async function editLine(id,i){
  if(!CPE()){tell('Only the owner or an executive can change a price');return}
- const b=S.open[id];if(!b)return;const x=b.items[i],p=await askPrice(x);if(p===null)return;
+ const b=sBill(id);if(!b)return;const x=b.items[i],p=await askPrice(x);if(p===null)return;
  auditAdd({kind:'open',date:today(),bill:S.tables.find(t=>t.id==id).name,item:x.name,qty:x.qty,old:x.price,nw:p});x.price=p;billView(id)}
 async function editSale(sid){
  if(!CPE()){tell('Only the owner or an executive can change a price');return}
@@ -467,9 +486,67 @@ function freeSpot(){
   if(!S.tables.some(t=>typeof t.x=='number'&&Math.abs(t.x-x)<17&&Math.abs(t.y-y)<11))return{x,y}}
  return{x:50,y:50};
 }
+const SVGDEFS='<svg width="0" height="0" style="position:absolute;left:-9999px" aria-hidden="true"><defs>'
+ +'<linearGradient id="gf" x1="0" y1="0" x2="0.25" y2="1"><stop offset="0" stop-color="#332a3c"/><stop offset=".55" stop-color="#221b29"/><stop offset="1" stop-color="#141019"/></linearGradient>'
+ +'<linearGradient id="gb" x1="0" y1="0" x2="0.25" y2="1"><stop offset="0" stop-color="#b13346"/><stop offset=".55" stop-color="#8f2436"/><stop offset="1" stop-color="#4d1019"/></linearGradient>'
+ +'<linearGradient id="gbb" x1="0" y1="0" x2="0.25" y2="1"><stop offset="0" stop-color="#3a323f"/><stop offset="1" stop-color="#100d14"/></linearGradient>'
+ +'<linearGradient id="gchF" x1="0" y1="0" x2="0.2" y2="1"><stop offset="0" stop-color="#3d3449"/><stop offset=".7" stop-color="#2a2334"/><stop offset="1" stop-color="#211a2a"/></linearGradient>'
+ +'<linearGradient id="gchT" x1="0" y1="0" x2="0.2" y2="1"><stop offset="0" stop-color="#c04056"/><stop offset="1" stop-color="#6d1826"/></linearGradient>'
+ +'<filter id="softsh" x="-40%" y="-40%" width="180%" height="200%"><feGaussianBlur stdDeviation="2.6"/></filter>'
+ +'</defs></svg>';
+function slabSVG(sh,busy,bar,dash,sel){
+ const d=10, round=sh=='round';
+ const side=busy?'#390c15':(bar?'#150f1c':'#1c1424');
+ const fill=busy?'url(#gb)':(bar?'url(#gbb)':'url(#gf)');
+ const st=sel?'#f2dcaa':(busy?'rgba(242,220,170,.92)':'rgba(216,181,106,.5)');
+ const sw=sel?2.2:1.1, da=dash?' stroke-dasharray="5 4"':'';
+ const rx=bar?9:11;
+ const base=(y,h,fl)=>round
+  ?'<ellipse cx="50" cy="'+(y+h/2).toFixed(1)+'" rx="49" ry="'+(h/2).toFixed(1)+'" fill="'+fl+'"/>'
+  :'<rect x="1" y="'+y.toFixed(1)+'" width="98" height="'+h.toFixed(1)+'" rx="'+rx+'" fill="'+fl+'"/>';
+ const top=(y,h)=>round
+  ?'<ellipse cx="50" cy="'+(y+h/2).toFixed(1)+'" rx="47" ry="'+(h/2).toFixed(1)+'" fill="'+fill+'" stroke="'+st+'" stroke-width="'+sw+'"'+da+'/>'
+  :'<rect x="2.5" y="'+y.toFixed(1)+'" width="95" height="'+h.toFixed(1)+'" rx="'+rx+'" fill="'+fill+'" stroke="'+st+'" stroke-width="'+sw+'"'+da+'/>';
+ let g='<svg viewBox="0 0 100 100" preserveAspectRatio="none">';
+ g+='<ellipse cx="50" cy="'+(round?97:96)+'" rx="'+(round?48:45)+'" ry="'+(round?12:9)+'" fill="rgba(0,0,0,.7)" filter="url(#softsh)"/>';
+ g+=base(d,99-d,side);
+ g+=top(0,99-d);
+ if(!busy){
+  g+=round?'<ellipse cx="50" cy="'+(44-d)+'" rx="38" ry="'+(35-d)+'" fill="rgba(255,255,255,.055)"/>'
+          :'<rect x="7" y="4" width="86" height="'+(84-d)+'" rx="'+(rx-2)+'" fill="rgba(255,255,255,.055)"/>';
+ }
+ g+='</svg>';
+ return g;
+}
+function chairMarks(t,n,tb){
+ const sz=(tWidth(t)<17||(tH(t)&&tH(t)<13))?24:30;
+ const trot=+t.rot||0;
+ let out='';
+ for(let i=0;i<n;i++){
+  const a=-90+(360/n)*i;
+  const rad=a*Math.PI/180;
+  const cx=50+Math.cos(rad)*54,cy=50+Math.sin(rad)*54;
+  const on=!!(tb&&tb.seats&&tb.seats[i+1]&&tb.seats[i+1].items&&tb.seats[i+1].items.length);
+  const rot=a+90;
+  const stroke=on?'#f2dcaa':'#d8b56a';
+  out+='<span class="ch'+(on?' on':'')+'" data-seat="'+(i+1)+'" style="left:'+cx.toFixed(1)+'%;top:'+cy.toFixed(1)+'%;width:'+sz+'px;height:'+sz+'px">'
+   +'<svg viewBox="0 0 24 24" width="'+sz+'" height="'+sz+'" style="transform:rotate('+rot+'deg)" stroke="'+stroke+'" stroke-width="1" stroke-linejoin="round" stroke-linecap="round">'
+   +'<ellipse cx="12" cy="18.9" rx="7.6" ry="2.1" fill="rgba(0,0,0,.5)"/>'
+   +'<rect x="5.4" y="6.2" width="13.2" height="10.6" rx="2" fill="url(#'+(on?'gchT':'gchF')+')" stroke="'+stroke+'" stroke-width=".95"/>'
+   +'<rect x="6.9" y="7.7" width="10.2" height="4.4" rx="1.3" fill="'+(on?'rgba(255,235,210,.14)':'rgba(255,255,255,.09)')+'"/>'
+   +'<rect x="7.6" y="2" width="8.8" height="5.6" rx="1.3" fill="'+(on?'#8f2436':'#1d1724')+'" stroke="'+stroke+'" stroke-width=".95"/>'
+   +'<path d="M7.9 3.3h8.2" stroke="'+stroke+'" stroke-width=".8" opacity=".6"/>'
+   +'</svg>'
+   +(on?'<b class="chn" style="transform:rotate('+(-trot)+'deg)">'+(i+1)+'</b>':'')
+   +'</span>';
+ }
+ return out;
+}
 function planTile(t){
  const b=S.open[t.id],sh=tShape(t),w=tWidth(t),h=tH(t),tiny=(w<17||(h&&h<13)),rot=+t.rot||0;
- const n=b?net(b):null;
+ const n=b?{total:tableTotal(b)}:null;
+ const seatsN=Math.min(12,Math.max(0,+t.seats||0));
+ const busySeats=b?seatAll(b).filter(k=>b.seats[k].items&&b.seats[k].items.length).length:0;
  const mins=b&&b.t?Math.max(0,Math.round((Date.now()-b.t)/60000)):0;
  const nm='<span class="n'+(tiny?' xs':'')+'">'+esc(t.name)+'</span>';
  let inner;
@@ -477,7 +554,8 @@ function planTile(t){
   inner=nm+(b?'<span class="t'+(tiny?' xs':'')+'">'+fmt(n.total)+' ฿</span>'+(tiny?'':'<span class="s">'+(b.guests||0)+' guest'+((b.guests||0)==1?'':'s')+'</span>'):'<span class="s">'+(t.seats?t.seats+' stools':'Free')+'</span>')+(tiny?'':'<span class="stools">'+'<i></i>'.repeat(st)+'</span>');
  }else{
   const showSeats=(+t.seats||0)>1&&!tiny;
-  inner=nm+(b?'<span class="t'+(tiny?' xs':'')+'">'+fmt(n.total)+' ฿</span>'+(tiny?'':'<span class="s">'+(b.guests||0)+(t.seats?'/'+t.seats:'')+' · '+mins+"'</span>"):(showSeats?'<span class="s">'+seatTxt(t.seats)+'</span>':''));
+  const occ=busySeats||(b&&b.guests)||0;
+  inner=nm+(b?'<span class="t'+(tiny?' xs':'')+'">'+fmt(n.total)+' ฿</span>'+(tiny?'':'<span class="s">'+occ+(t.seats?'/'+t.seats:'')+' · '+mins+"'</span>"):(showSeats?'<span class="s">'+seatTxt(t.seats)+'</span>':''));
  }
  const cls='pt '+sh+(b?' busy':'')+(PEDIT?' edit':'')+(PSEL==t.id?' sel':'')+(tiny?' tiny':'');
  const sty='left:'+t.x+'%;top:'+t.y+'%;width:'+w+'%'+(h?';height:'+h+'%':';aspect-ratio:'+tAspect(t))+';transform:translate(-50%,-50%) rotate('+rot+'deg)';
@@ -485,7 +563,8 @@ function planTile(t){
    ?(tiny?'':'<span class="rh" data-rh="'+t.id+'" title="Turn"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#161014" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3.2-6.9"/><path d="M21 4v5h-5"/></svg></span>')+'<span class="rs" data-rs="'+t.id+'"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#161014" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 20 4"/><path d="M14 4h6v6"/><path d="M10 20H4v-6"/></svg></span>'
    :'';
  return '<button class="'+cls+'" data-id="'+t.id+'" style="'+sty+'">'
-  +'<span class="in" style="transform:rotate('+(-rot)+'deg)">'+inner+'</span>'+handles+'</button>';
+  +'<span class="sl">'+slabSVG(sh,!!b,sh=='bar',PEDIT,PSEL==t.id)+'</span>'
+  +'<span class="in" style="transform:rotate('+(-rot)+'deg)">'+inner+'</span>'+(PEDIT?'':chairMarks(t,seatsN,b))+handles+'</button>';
 }
 function editBar(t){
  return '<div class="card esheet"><div class="row"><input value="'+esc(t.name)+'" placeholder="Table name" onchange="tblSet(\''+t.id+'\',\'name\',this.value)"><button class="btn r s fix" onclick="delTable(\''+t.id+'\')">Delete</button></div>'
@@ -502,7 +581,7 @@ function pvSwitch(){
 function tblStat(){
  const list=S.tables.filter(t=>!t.tmp||S.open[t.id]);
  const openN=list.filter(t=>S.open[t.id]&&(S.open[t.id].items.length||S.open[t.id].guests)).length;
- const sum=list.reduce((a,t)=>a+(S.open[t.id]?net(S.open[t.id]).total:0),0);
+ const sum=list.reduce((a,t)=>a+(S.open[t.id]?tableTotal(S.open[t.id]):0),0);
  return{list,openN,sum,line:list.length+' table'+(list.length==1?'':'s')+(openN?' · '+openN+' open · '+fmt(sum)+' ฿':' · all free')};
 }
 function zoneOpts(t){
@@ -520,10 +599,11 @@ async function newZone(){
 }
 function seatTxt(n){n=+n||0;return n+(n==1?' seat':' seats')}
 function zTile(t){
- const b=S.open[t.id],n=b?net(b):null,mins=b&&b.t?Math.max(0,Math.round((Date.now()-b.t)/60000)):0;
+ const b=S.open[t.id],n=b?{total:tableTotal(b)}:null,mins=b&&b.t?Math.max(0,Math.round((Date.now()-b.t)/60000)):0;
+ const busySeats=b?seatAll(b).filter(k=>b.seats[k].items&&b.seats[k].items.length).length:0;
  return '<button class="zt'+(b?' busy':'')+'" onclick="openTable(\''+t.id+'\')">'
   +'<span class="n">'+esc(t.name)+'</span>'
-  +(b?'<span class="t">'+fmt(n.total)+' ฿</span><span class="s">'+(b.guests||0)+(t.seats?'/'+t.seats:'')+' · '+mins+"'</span>"
+  +(b?'<span class="t">'+fmt(n.total)+' ฿</span><span class="s">'+((busySeats||b.guests)||0)+(t.seats?'/'+t.seats:'')+' · '+mins+"'</span>"
      :'<span class="s">'+(t.seats?seatTxt(t.seats):'Free')+'</span>')
   +'</button>';
 }
@@ -562,6 +642,7 @@ function vTables(){
  +pvSwitch()
  +(PEDIT&&sel?editBar(sel):'')
  +'<div class="plan'+(S.planImg?' hasbg':'')+'" id="plan" style="'+bg+'">'
+ +SVGDEFS
  +(list.length?list.map(planTile).join(''):'<div class="pempty"><div>No tables yet</div><div class="small">Add your first table, or load the bar layout.</div><button class="btn s" style="margin-top:12px" onclick="planAdd()">＋ Add table</button></div>')
  +'</div>'
  +(PEDIT?'<div class="row" style="margin-top:12px"><button class="btn s" onclick="planAdd()">＋ Add table</button><button class="btn g s" onclick="planBgSheet()">Background</button><button class="btn g s" onclick="planTemplate()">Bar layout</button></div>'
@@ -621,6 +702,9 @@ function planBind(){
    const up=()=>{h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up);h.removeEventListener('pointercancel',up);save();render()};
    h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up);
   });
+ });
+ P.querySelectorAll('.ch').forEach(c=>{
+  c.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const pt=c.closest('.pt');if(pt)openSeat(pt.dataset.id,+c.dataset.seat)});
  });
  P.querySelectorAll('.rs').forEach(h=>{
   h.addEventListener('click',e=>{e.preventDefault();e.stopPropagation()});
@@ -719,36 +803,58 @@ function planBg(inp){
 }
 function planBgClear(){S.planImg=null;S.planAR=null;save();modal();render()}
 
+let BSEAT=null;
+function seatN(b){return b&&b.seats?Object.keys(b.seats).map(Number).filter(n=>b.seats[n]&&b.seats[n].items&&b.seats[n].items.length).sort((a,c)=>a-c):[]}
+function seatAll(b){return b&&b.seats?Object.keys(b.seats).map(Number).filter(n=>b.seats[n]&&b.seats[n].items&&b.seats[n].items.length).sort((a,c)=>a-c):[]}
+function sBill(id){const b=S.open[id];if(!b)return null;if(BSEAT&&b.seats&&b.seats[BSEAT])return b.seats[BSEAT];return b}
+function tableTotal(b){let t=net(b).total;const S2=b.seats||{};Object.keys(S2).forEach(k=>{t+=net(S2[k]).total});return t}
+function ensureSeat(id,n){const b=S.open[id];if(!b)return null;b.seats=b.seats||{};if(!b.seats[n])b.seats[n]={items:[],guests:1,t:Date.now(),by:who()};return b.seats[n]}
+function openSeat(id,n){
+ if(RO&&!S.open[id]){tell('View only');return}
+ if(!S.open[id]&&needShift())return;
+ if(!S.open[id])S.open[id]={items:[],disc:0,svc:S.svc||0,t:Date.now(),by:who()};
+ ensureSeat(id,n);BSEAT=n;billView(id);
+}
 async function openTable(id){
  if(RO&&!S.open[id]){tell('View only');return}
  if(!S.open[id]&&needShift())return;
  {const o=CLOUD?presOn(id):[];if(o.length&&!(await yes(o.join(', ')+' is taking this table right now. Open anyway?')))return}
  if(!S.open[id])S.open[id]={items:[],disc:0,svc:S.svc||0,t:Date.now(),by:who()};
- billView(id);
+ BSEAT=null;billView(id);
 }
 function setGuests(id,v){if(S.open[id]){S.open[id].guests=Math.max(0,Math.floor(+v||0));save()}}
 function billView(id){
- const b=S.open[id],t=S.tables.find(x=>x.id==id),n=net(b);
- modal(`<div class="row"><h3>${t.name}${b.label?' · '+b.label:''}</h3><button class="btn g s fix" onclick="saveBill('${id}',1)">Close</button></div>
+ const tb=S.open[id];if(!tb)return;
+ const b=sBill(id),t=S.tables.find(x=>x.id==id),n=net(b);
+ const sn=seatAll(tb),isSeat=!!(BSEAT&&tb.seats&&tb.seats[BSEAT]),grand=tableTotal(tb);
+ const strip=sn.length?('<div class="seatstrip"><button class="schip'+(isSeat?'':' on')+'" onclick="BSEAT=null;billView(\''+id+'\')">Table<i>'+fmt(net(tb).total)+'</i></button>'+sn.map(k=>'<button class="schip'+(BSEAT==k?' on':'')+'" onclick="BSEAT='+k+';billView(\''+id+'\')">Seat '+k+'<i>'+fmt(net(tb.seats[k]).total)+'</i></button>').join('')+'</div>'):'';
+ modal(`<div class="row"><h3>${t.name}${isSeat?' · Seat '+BSEAT:''}${b.label?' · '+b.label:''}</h3><button class="btn g s fix" onclick="saveBill('${id}',1)">Close</button></div>
+ ${strip}
  ${b.items.length?b.items.map((x,i)=>`<div class="bitem"><div class="brow1"><b>${x.name}</b><span>${fmt(x.price*x.qty)}</span></div>
  <div class="brow2"><span class="muted">${fmt(x.price)} × ${fmt(x.qty)}${x.custom?' · custom':''}${x.edited?' · edited':''} · cost ${fmt(recCost(x.rec||[]))}</span><div class="bctl">${RO?'':`<button class="btn g s" onclick="editRec('${id}',${i})">🧪</button>`}${CPE()?`<button class="btn g s" onclick="editLine('${id}',${i})">✏️</button>`:''}<button class="btn g s" onclick="qty('${id}',${i},-1)">−</button><span class="q">${fmt(x.qty)}</span><button class="btn g s" onclick="qty('${id}',${i},1)">+</button></div></div>
  ${(x.rec||[]).length?`<div class="muted small" style="margin-top:4px">${(x.rec||[]).map(r=>esc((ing(r.ing)||{}).name||'?')+' '+fmt(r.ml)+'ml').join(' · ')}</div>`:''}</div>`).join(''):'<p class="muted">No items yet</p>'}
  <div class="row" style="margin-top:10px"><button class="btn" onclick="pickMenu('${id}')">Add item</button><button class="btn g" onclick="custom('${id}')">Add custom</button></div>
- <div class="row"><div>Guests${t.seats?' (of '+t.seats+' seats)':''}<input type="number" inputmode="numeric" value="${b.guests||''}" onchange="setGuests('${id}',this.value)"></div></div>
+ ${isSeat?'':'<div class="row"><div>Guests'+(t.seats?' (of '+t.seats+' seats)':'')+'<input type="number" inputmode="numeric" value="'+(b.guests||'')+'" onchange="setGuests(\''+id+'\',this.value)"></div></div>'}
+ ${!isSeat&&t.seats&&!sn.length?'<p class="muted small">Tap a chair on the floor plan to start a seat order, or add items to the table itself.</p>':''}
  <div class="row"><div style="flex:1">Note on ticket<input value="${esc(b.note||'')}" placeholder="e.g. no ice, less sweet" onchange="S.open['${id}'].note=this.value;save()"></div></div>
  <div class="row"><div>Discount<div style="display:flex;gap:6px"><select style="width:90px" onchange="setDisc('${id}',this.value,null)"><option value="a"${b.dt=='p'?'':' selected'}>฿ baht</option><option value="p"${b.dt=='p'?' selected':''}>% percent</option></select><input type="number" inputmode="decimal" placeholder="${b.dt=='p'?'% off':'฿ off'}" value="${(b.dt=='p'?b.dv:b.disc)||''}" onchange="setDisc('${id}',null,this.value)"></div></div>
  <div>Service charge %<input type="number" inputmode="decimal" value="${b.svc||0}" onchange="S.open['${id}'].svc=+this.value;billView('${id}')"></div></div>
- <div class="line"><span>Subtotal</span><span>${fmt(n.sub)}</span></div>
+ ${isSeat
+  ? `<div class="line"><span>Subtotal</span><span>${fmt(n.sub)}</span></div>
  ${n.disc?`<div class="line"><span>Discount${b.dt=='p'?' '+b.dv+'%':''}</span><span>-${fmt(n.disc)}</span></div>`:''}${n.sv?`<div class="line"><span>Service</span><span>${fmt(n.sv)}</span></div>`:''}
- <div class="line"><span>Total</span><span class="big">${fmt(n.total)} ฿</span></div>
- <div style="margin-top:8px"><button class="btn g" onclick="splitView('${id}')">➗ Split bill</button><button class="btn g" onclick="moveTable('${id}')">↔ Move table</button><button class="btn g" onclick="mergeTable('${id}')">⊕ Merge bills</button></div>
+ <div class="line"><span>Seat ${BSEAT} total</span><span class="big">${fmt(n.total)} ฿</span></div>
+ ${sn.length>1?`<div class="line"><span>Whole table</span><span>${fmt(grand)} ฿</span></div>`:''}`
+  : `<div class="line"><span>On the table</span><span>${fmt(net(tb).total)}</span></div>
+ ${sn.length?`<div class="line"><span>On ${sn.length} seat${sn.length==1?'':'s'}</span><span>${fmt(grand-net(tb).total)}</span></div>`:''}
+ <div class="line"><span>Total</span><span class="big">${fmt(grand)} ฿</span></div>`}
+ <div style="margin-top:8px"><button class="btn g" onclick="BSEAT=null;splitView('${id}')">➗ Split bill</button><button class="btn g" onclick="BSEAT=null;moveTable('${id}')">↔ Move table</button><button class="btn g" onclick="BSEAT=null;mergeTable('${id}')">⊕ Merge bills</button></div>
  <div style="margin-top:8px"><button class="btn" style="width:100%;background:#4caf50;color:#fff" onclick="saveBill('${id}')">💾 Save order</button></div>
  <div><button class="btn g s" onclick="printBill('${id}')">🧾 Print bill (with prices)</button><button class="btn g s" onclick="printTicket('${id}',true)">🖨 Print new items</button><button class="btn g s" onclick="reprintTicket('${id}')">🖨 Reprint last ticket</button></div>
  <div style="margin-top:6px"><button class="btn" onclick="payView('${id}','เงินสด')">💵 Pay cash</button><button class="btn" onclick="payView('${id}','โอน')">📱 Pay transfer / card</button><button class="btn r s" onclick="cancelBill('${id}')">Cancel bill</button></div>`);
  save();
 }
-function saveBill(id,quiet){if(!quiet&&PS.tix&&!RO&&S.open[id])printTicket(id,false);{const b=S.open[id];if(b&&!b.items.length&&!b.guests)delete S.open[id]}gc();save();if(CLOUD)try{syncNow()}catch(e){}modal();S.tab='tables';render();}
-function qty(id,i,d){if(needShift())return;const b=S.open[id];b.items[i].qty+=d;if(b.items[i].qty<=0)b.items.splice(i,1);billView(id)}
+function saveBill(id,quiet){if(!quiet&&PS.tix&&!RO&&S.open[id])printTicket(id,false);{const b=S.open[id];if(b&&b.seats)Object.keys(b.seats).forEach(k=>{if(!b.seats[k]||!b.seats[k].items||!b.seats[k].items.length)delete b.seats[k]});if(b&&!b.items.length&&!b.guests&&!seatAll(b).length)delete S.open[id]}gc();save();if(CLOUD)try{syncNow()}catch(e){}modal();S.tab='tables';render();}
+function qty(id,i,d){if(needShift())return;const b=sBill(id);b.items[i].qty+=d;if(b.items[i].qty<=0)b.items.splice(i,1);billView(id)}
 function pickMenu(id){
  MC.c='all';modal(`<h3>Pick from menu</h3><div id="mc"></div><input id="q" placeholder="Search" oninput="listMenu('${id}')"><div id="ml"></div><button class="btn g" onclick="billView('${id}')">Back</button>`);listMenu(id);
 }
@@ -764,7 +870,7 @@ function listMenu(id){
  $('#ml').innerHTML=S.menu.filter(m=>m.name.toLowerCase().includes(q)&&(MC.c=='all'||(m.cat||'').trim()==MC.c)).map(m=>`<div class="line" onclick="addMenu('${id}','${m.id}')"><span>${m.name}<div class="muted">${m.cat||''}</div></span><b>${fmt(m.price)}</b></div>`).join('')||'<p class="muted">No menu items found (add them in the Menu tab)</p>';
 }
 function addMenu(id,mid){if(needShift())return;
- const m=S.menu.find(x=>x.id==mid),b=S.open[id];
+ const m=S.menu.find(x=>x.id==mid),b=sBill(id);
  const e=b.items.find(x=>x.mid==mid&&!x.custom&&!x.edited);
  if(e)e.qty++;else b.items.push({mid:m.id,name:m.name,cat:m.cat||'',price:m.price,qty:1,rec:JSON.parse(JSON.stringify(m.rec||[]))});
  billView(id);
@@ -773,7 +879,7 @@ function addMenu(id,mid){if(needShift())return;
 /* per-line recipe edit (affects only this order line, not the saved menu item) */
 let LE=null;
 async function editRec(id,i){
- if(RO||needShift())return;const b=S.open[id];if(!b)return;const x=b.items[i];
+ if(RO||needShift())return;const b=sBill(id);if(!b)return;const x=b.items[i];
  let one=false;if(x.qty>1)one=!(await yes('This line has '+x.qty+' drinks.\nOK = change all '+x.qty+'\nCancel = change only 1 (it becomes its own line)'));
  LE={id,i,one,name:x.name,rec:JSON.parse(JSON.stringify(x.rec||[]))};editRecView()}
 function editRecView(){
@@ -823,7 +929,7 @@ function mergeTable(id){
 }
 function doMerge(id,from){S.open[id].items.push(...S.open[from].items);S.open[id].guests=(S.open[id].guests||0)+(S.open[from].guests||0);delete S.open[from];gc();billView(id)}
 const CRS=['Customer changed mind','Wrong order / staff mistake','Customer left','Drink not available','Test / entered by mistake'];
-async function cancelBill(id){const b=S.open[id];if(!b)return;if(!b.items.length){if(await yes('Cancel this bill? (No stock deducted, no sale recorded)')){delete S.open[id];gc();modal();render()}return}
+async function cancelBill(id){BSEAT=null;const b=S.open[id];if(!b)return;if(!b.items.length){if(await yes('Cancel this bill? (No stock deducted, no sale recorded)')){delete S.open[id];gc();modal();render()}return}
  window._cid=id;modal(`<h3>Cancel this bill</h3><p class="muted">No stock deducted, no sale recorded. A CANCELLED slip is printed. Pick or type the reason (required).</p>${CRS.map((r,i)=>`<button class="btn g" style="width:100%;text-align:left" data-i="${i}" onclick="$('#cr').value=CRS[+this.dataset.i]">${esc(r)}</button>`).join('')}<input id="cr" placeholder="Reason for cancelling"><button class="btn r" onclick="doCancel()">Confirm cancel</button><button class="btn g" onclick="billView('${id}')">Back</button>`)}
 function cancelLines(o){const L=[];if(logoOK())L.push('\x03LOGO');L.push(T(PS.shop||'Seadation POS'));L.push(T('*** CANCELLED ***'),T('BILL CANCELLED'),new Date(o.ts).toLocaleString(LOC)+(o.by?'  '+o.by:''),o.table+(o.guests?'  ('+o.guests+' guests)':''),LINE());
  o.items.forEach(x=>L.push(x.name+' x'+fmt(x.qty)+'\t'+fmt(x.price*x.qty)));L.push(LINE(),'TOTAL\t'+fmt(o.total),LINE(),'Reason: '+o.reason,LINE(),T('*** CANCELLED ***'));return L}
@@ -839,12 +945,12 @@ const PAYS=s=>s.pay=='เงินสด'?'Cash':(s.method?'Transfer - '+s.metho
 function mbRows(SL){const g={};SL.forEach(x=>{const k=x.pay=='เงินสด'?'Cash':(x.method||'Transfer (no method)'),r=g[k]=g[k]||{k,n:0,t:0};r.n++;r.t+=x.total||0});return Object.values(g).sort((a,b)=>b.t-a.t)}
 function mbHtml(SL){const r=mbRows(SL);return r.length?`<div class="muted" style="margin-top:6px">By payment method</div>`+r.map(x=>`<div class="line"><span>${esc(x.k)} <span class="muted">(${x.n})</span></span><span>${fmt(x.t)}</span></div>`).join(''):''}
 function mbText(SL){const r=mbRows(SL);return r.length?['By payment method:',...r.map(x=>'  '+x.k+' ('+x.n+'): '+fmt(x.t))]:[]}
-function payView(id,pay){if(needShift())return;const b=S.open[id];if(!b||!b.items.length){tell('The bill is empty');return}
+function payView(id,pay){if(needShift())return;const b=sBill(id);if(!b||!b.items.length){tell('The bill is empty');return}
  const T=net(b).total;window._pt=T;
  if(pay=='เงินสด'){const c=new Set([T]);[20,50,100,500,1000].forEach(u=>{const v=Math.ceil(T/u)*u;if(v>=T)c.add(v)});c.add(Math.ceil(T/1000)*1000+500);
   const q=[...c].sort((a,b)=>a-b).slice(0,7);
-  modal(`<h3>💵 Cash</h3><div class="line"><span>Total</span><span class="big">${fmt(T)} ฿</span></div><p class="muted">Amount the customer hands over:</p><div>${q.map(v=>`<button class="btn g" onclick="$('#rv').value=${v};payChg()">${v==T?'Exact ':''}${fmt(v)}</button>`).join('')}</div><input id="rv" type="number" inputmode="decimal" placeholder="Other amount ฿" oninput="payChg()"><div id="chg" class="big" style="margin:8px 0"></div><button class="btn" style="background:#4caf50;color:#fff" onclick="payCash('${id}')">✔ Confirm cash payment</button><button class="btn g" onclick="billView('${id}')">Back</button>`)}
- else{modal(`<h3>📱 Transfer / card</h3><div class="line"><span>Total</span><span class="big">${fmt(T)} ฿</span></div><p class="muted">How did the customer pay?</p>${pmeths().map((m,i)=>`<button class="btn" style="width:100%" data-i="${i}" onclick="payMeth('${id}',+this.dataset.i)">${esc(m)}</button>`).join('')}<button class="btn g" onclick="payMeths('${id}')">✏️ Edit payment methods</button><button class="btn g" onclick="billView('${id}')">Back</button>`)}}
+  modal(`<h3>💵 Cash${BSEAT?' · Seat '+BSEAT:''}</h3><div class="line"><span>Total</span><span class="big">${fmt(T)} ฿</span></div><p class="muted">Amount the customer hands over:</p><div>${q.map(v=>`<button class="btn g" onclick="$('#rv').value=${v};payChg()">${v==T?'Exact ':''}${fmt(v)}</button>`).join('')}</div><input id="rv" type="number" inputmode="decimal" placeholder="Other amount ฿" oninput="payChg()"><div id="chg" class="big" style="margin:8px 0"></div><button class="btn" style="background:#4caf50;color:#fff" onclick="payCash('${id}')">✔ Confirm cash payment</button><button class="btn g" onclick="billView('${id}')">Back</button>`)}
+ else{modal(`<h3>📱 Transfer / card${BSEAT?' · Seat '+BSEAT:''}</h3><div class="line"><span>Total</span><span class="big">${fmt(T)} ฿</span></div><p class="muted">How did the customer pay?</p>${pmeths().map((m,i)=>`<button class="btn" style="width:100%" data-i="${i}" onclick="payMeth('${id}',+this.dataset.i)">${esc(m)}</button>`).join('')}<button class="btn g" onclick="payMeths('${id}')">✏️ Edit payment methods</button><button class="btn g" onclick="billView('${id}')">Back</button>`)}}
 function payChg(){const v=$('#rv').value,T=window._pt;$('#chg').innerHTML=v===''?'':(+v>=T?'Change: '+fmt(+v-T)+' ฿':'<span class="warn">Short by '+fmt(T-+v)+' ฿</span>')}
 function payCash(id){const T=window._pt,v=$('#rv').value,r=v===''?T:+v;if(r<T){tell('The amount received is less than the total');return}closeBill(id,'เงินสด',{recv:r,chg:r-T})}
 function payMeth(id,i){closeBill(id,'โอน',{method:pmeths()[i]})}
@@ -854,11 +960,23 @@ async function pmRen(id,i){const m=[...pmeths()],n=((await ask('New name',m[i]))
 function pmDel(id,i){const m=[...pmeths()];if(m.length<2){tell('Keep at least one method');return}m.splice(i,1);PS.methods=m;psave();payMeths(id)}
 async function closeBill(id,pay,x){if(needShift())return;
  if(locked(today())){tell('Today is closed, so bills cannot be paid.\nGo to Report > Reopen day first.');return}
- const b=S.open[id];if(!b.items.length){tell('The bill is empty');return}
- const n=net(b);if(!x&&!(await yes(`Close bill ${fmt(n.total)} ฿ (${PAYL(pay)}) and deduct stock?`)))return;
- b.items.forEach(x=>(x.rec||[]).forEach(r=>{const i=ing(r.ing);if(i)i.stock-=r.ml*x.qty}));
- S.sales.push({id:uid(),date:today(),ts:Date.now(),by:who(),openedBy:b.by||'',table:S.tables.find(t=>t.id==id).name+(b.label?' ('+b.label+')':''),pay,...(x||{}),guests:b.guests||0,items:b.items,sub:n.sub,disc:n.disc,dp:b.dt=='p'?(+b.dv||0):0,sv:n.sv,total:n.total,cost:bcost(b)});
- delete S.open[id];gc();modal();render();
+ const tb=S.open[id];if(!tb)return;
+ const isSeat=!!(BSEAT&&tb.seats&&tb.seats[BSEAT]);
+ const parts=(isSeat?[tb.seats[BSEAT]]:[tb].concat(seatAll(tb).map(k=>tb.seats[k]))).filter(p=>p&&p.items&&p.items.length);
+ const lines=[];parts.forEach(p=>lines.push(...p.items));
+ if(!lines.length){tell('The bill is empty');return}
+ const tot=parts.reduce((a,p)=>a+net(p).total,0),sub=parts.reduce((a,p)=>a+net(p).sub,0),
+       disc=parts.reduce((a,p)=>a+net(p).disc,0),sv=parts.reduce((a,p)=>a+net(p).sv,0),
+       dp=parts.reduce((a,p)=>a+(p.dt=='p'?(+p.dv||0):0),0);
+ if(!x&&!(await yes(`Close ${isSeat?'seat '+BSEAT:'the whole table'} ${fmt(tot)} ฿ (${PAYL(pay)}) and deduct stock?`)))return;
+ lines.forEach(it=>(it.rec||[]).forEach(r=>{const i=ing(r.ing);if(i)i.stock-=r.ml*it.qty}));
+ const tn=(S.tables.find(t=>t.id==id)||{}).name||'';
+ S.sales.push({id:uid(),date:today(),ts:Date.now(),by:who(),openedBy:tb.by||'',table:tn+(isSeat?' · Seat '+BSEAT:'')+(tb.label?' ('+tb.label+')':''),pay,...(x||{}),guests:isSeat?1:(tb.guests||0),items:lines,sub,disc,dp,sv,total:tot,cost:parts.reduce((a,p)=>a+bcost(p),0)});
+ if(isSeat){
+  delete tb.seats[BSEAT];BSEAT=null;
+  if(!tb.items.length&&!seatAll(tb).length)delete S.open[id];
+ }else delete S.open[id];
+ gc();modal();render();
  const sl=S.sales[S.sales.length-1];
  if(PS.auto)printReceipt(sl,!!PS.drawer);else if(PS.drawer&&PS.conn!='dialog')openDrawer();
 }
@@ -1520,12 +1638,12 @@ function printCashier(){sendJob(cashierLines(S.date),{cut:true})}
 /* order tickets: only NEW items since last print. Routing: item category -> printer id (PS.routes), single printer 'main' for now */
 const routeOf=x=>(PS.routes||{})[x.cat||'']||'main';
 function ticketLines(id,items,note,re){
- const b=S.open[id],t=S.tables.find(x=>x.id==id),L=[T(re?'ORDER (REPRINT)':'ORDER'),T((t?t.name:'')+(b&&b.label?' · '+b.label:'')),
+ const b=S.open[id],t=S.tables.find(x=>x.id==id),L=[T(re?'ORDER (REPRINT)':'ORDER'),T((t?t.name:'')+(BSEAT?' · Seat '+BSEAT:'')+(b&&b.label?' · '+b.label:'')),
   new Date().toLocaleString(LOC)+(who()?'  👤 '+who():''),LINE()];
  items.forEach(x=>{L.push(fmt(x.qty)+' x '+x.name);if(PS.tixIng!==false)(x.rec||[]).forEach(r=>{const g=ing(r.ing);L.push('\x04    '+(g?g.name:'?')+' '+fmt(r.ml)+'ml')})});
  if(note)L.push(LINE(),'NOTE: '+note);L.push(LINE());return L}
 async function printTicket(id,manual){
- const b=S.open[id];if(!b)return;
+ const b=sBill(id);if(!b)return;
  const items=b.items.map(x=>({x,n:x.qty-Math.min(x.pq||0,x.qty)})).filter(o=>o.n>0);
  const note=b.note||'';
  if(!items.length&&!(note&&note!==b.pnote)){if(manual)tell('Nothing new to print');return}
@@ -1534,23 +1652,30 @@ async function printTicket(id,manual){
  let ok=true;
  for(const k in groups){ /* later: pick the connection for printer k; today every group goes to the one printer */
   if(!(await sendJob(ticketLines(id,groups[k],note,false),{cut:true})))ok=false}
- if(ok&&S.open[id]){b.items.forEach(x=>{x.pq=x.qty});b.pnote=note;b.lastTk={ts:Date.now(),items:items.map(o=>({name:o.x.name,qty:o.n,cat:o.x.cat,rec:o.x.rec})),note};save()}}
+ if(ok&&b){b.items.forEach(x=>{x.pq=x.qty});b.pnote=note;b.lastTk={ts:Date.now(),items:items.map(o=>({name:o.x.name,qty:o.n,cat:o.x.cat,rec:o.x.rec})),note};save()}}
 async function reprintTicket(id){
- const b=S.open[id];if(!b||!b.lastTk){tell('No ticket printed yet for this bill');return}
+ const b=sBill(id);if(!b||!b.lastTk){tell('No ticket printed yet for this bill');return}
  const g={};b.lastTk.items.forEach(i=>{const k=routeOf(i);(g[k]=g[k]||[]).push(i)});
  for(const k in g)await sendJob(ticketLines(id,g[k],b.lastTk.note,true),{cut:true})}
 function billLines(id){
- const b=S.open[id],t=S.tables.find(x=>x.id==id),n=net(b),L=[];
+ const tb=S.open[id],t=S.tables.find(x=>x.id==id);
+ const isSeat=!!(BSEAT&&tb.seats&&tb.seats[BSEAT]),b=isSeat?tb.seats[BSEAT]:tb,n=net(b),L=[];
  if(logoOK())L.push('\x03LOGO');L.push(T(PS.shop||'Seadation POS'));L.push(T('BILL (not paid yet)'));
- L.push(new Date().toLocaleString(LOC),(t?t.name:'')+(b.label?' · '+b.label:'')+(b.guests?'  ('+b.guests+' guests)':''),LINE());
- b.items.forEach(x=>{L.push(x.name+' x'+fmt(x.qty)+'\t'+fmt(x.price*x.qty));if(PS.billIng)(x.rec||[]).forEach(r=>{const g=ing(r.ing);L.push('\x04    '+(g?g.name:'?')+' '+fmt(r.ml)+'ml')})});
- L.push(LINE());
- if(n.disc||n.sv)L.push('Subtotal\t'+fmt(n.sub));
- if(n.disc)L.push('Discount'+(b.dt=='p'?' '+b.dv+'%':'')+'\t-'+fmt(n.disc));
- if(n.sv)L.push('Service\t'+fmt(n.sv));
- L.push('TOTAL\t'+fmt(n.total),LINE());
+ L.push(new Date().toLocaleString(LOC),(t?t.name:'')+(isSeat?' · Seat '+BSEAT:'')+(tb.label?' · '+tb.label:'')+(tb.guests?'  ('+tb.guests+' guests)':''),LINE());
+ const push=x=>{L.push(x.name+' x'+fmt(x.qty)+'\t'+fmt(x.price*x.qty));if(PS.billIng)(x.rec||[]).forEach(r=>{const g=ing(r.ing);L.push('\x04    '+(g?g.name:'?')+' '+fmt(r.ml)+'ml')})};
+ if(isSeat){
+  b.items.forEach(push);L.push(LINE());
+  if(n.disc||n.sv)L.push('Subtotal\t'+fmt(n.sub));
+  if(n.disc)L.push('Discount'+(b.dt=='p'?' '+b.dv+'%':'')+'\t-'+fmt(n.disc));
+  if(n.sv)L.push('Service\t'+fmt(n.sv));
+  L.push('SEAT '+BSEAT+' TOTAL\t'+fmt(n.total),LINE());
+ }else{
+  if(tb.items.length)tb.items.forEach(push);
+  seatAll(tb).forEach(k=>{const sb=tb.seats[k];if(!sb.items.length)return;L.push(T('Seat '+k));sb.items.forEach(push);const nn=net(sb);L.push('\x04  seat '+k+'\t'+fmt(nn.total))});
+  L.push(LINE(),'TOTAL\t'+fmt(tableTotal(tb)),LINE());
+ }
  if(PS.foot)L.push(T(PS.foot));return L}
-function printBill(id){const b=S.open[id];if(!b||!b.items.length){tell('The bill is empty');return}sendJob(billLines(id),{cut:true})}
+function printBill(id){const b=sBill(id);if(!b||!b.items.length){tell('The bill is empty');return}sendJob(billLines(id),{cut:true})}
 async function drawerOpen(){if(RO)return;if(!(await yes('Open the cash drawer now (no sale)?')))return;openDrawer();auditAdd({kind:'drawer',date:today()});save()}
 function openDrawer(){sendJob([T('Open drawer')],{drawer:true})}
 function testPrint(){sendJob([T(PS.shop||'Printer test'),T('Test print 123 ฿'),'Thai text: กขค ก้า น้ำ ผู้ ปู่','Item x2\t100.00',LINE(),T('OK')],{cut:true})}
