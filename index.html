@@ -83,7 +83,7 @@ details.sec>.in{padding-top:10px}
 .stools{display:flex;gap:3px;justify-content:center;margin-top:2px}
 .stools i{width:6px;height:6px;border-radius:50%;background:rgba(216,181,106,.5)}
 .pt.busy .stools i{background:rgba(242,220,170,.85)}
-.rs{position:absolute;right:0;bottom:0;width:24px;height:24px;border-radius:10px 0 10px 0;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:12px;color:#161014;touch-action:none}
+.rs{position:absolute;right:0;bottom:0;width:34px;height:34px;border-radius:14px 0 14px 0;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:15px;line-height:1;color:#161014;touch-action:none;box-shadow:-3px -3px 8px rgba(0,0,0,.4)}
 .pempty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:24px;color:var(--muted)}
 .sbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--panel);font-size:13.5px;color:var(--muted)}
 .sbar.on{border-color:rgba(111,191,138,.35);color:#b9d8c4}
@@ -447,6 +447,7 @@ let PEDIT=false,PSEL=null;
 function tShape(t){const s=t.shape;return (s&&SHAPES[s])?s:((+t.seats||0)>=6?'long':'round')}
 function tAspect(t){return ASPECT[tShape(t)]||1}
 function tWidth(t){if(typeof t.w=='number'&&t.w>0)return t.w;const s=tShape(t),n=+t.seats||0;return s=='bar'?90:s=='long'?58:s=='sofa'?36:n<=2?22:n<=4?27:32}
+function tH(t){return (typeof t.h=='number'&&t.h>0)?t.h:null}
 function planEdit(v){PEDIT=!!v;if(!PEDIT)PSEL=null;render()}
 function planFit(){
  const list=S.tables.filter(t=>!t.tmp);
@@ -471,13 +472,14 @@ function planTile(t){
   inner='<span class="n">'+esc(t.name)+'</span>'+(b?'<span class="t">'+fmt(n.total)+' ฿</span><span class="s">'+(b.guests||0)+(t.seats?'/'+t.seats:'')+' · '+mins+"'</span>":'<span class="s">'+(t.seats?seatTxt(t.seats):'Free')+'</span>');
  }
  const cls='pt '+sh+(b?' busy':'')+(PEDIT?' edit':'')+(PSEL==t.id?' sel':'');
- return '<button class="'+cls+'" data-id="'+t.id+'" style="left:'+t.x+'%;top:'+t.y+'%;width:'+w+'%;aspect-ratio:'+tAspect(t)+'">'+inner+(PEDIT&&PSEL==t.id?'<span class="rs" data-rs="'+t.id+'">⤡</span>':'')+'</button>';
+ return '<button class="'+cls+'" data-id="'+t.id+'" style="left:'+t.x+'%;top:'+t.y+'%;width:'+w+'%'+(tH(t)?';height:'+tH(t)+'%':';aspect-ratio:'+tAspect(t))+'">'+inner+(PEDIT&&PSEL==t.id?'<span class="rs" data-rs="'+t.id+'">⤡</span>':'')+'</button>';
 }
 function editBar(t){
  return '<div class="card esheet"><div class="row"><input value="'+esc(t.name)+'" placeholder="Table name" onchange="tblSet(\''+t.id+'\',\'name\',this.value)"><button class="btn r s fix" onclick="delTable(\''+t.id+'\')">Delete</button></div>'
  +'<div class="row" style="margin-top:8px"><button class="btn g s fix" onclick="tblSeats(\''+t.id+'\',-1)">−</button><span class="fix" style="min-width:72px;text-align:center;font-size:14px">'+(+t.seats||0)+' seats</span><button class="btn g s fix" onclick="tblSeats(\''+t.id+'\',1)">+</button>'
  +'<select onchange="tblSet(\''+t.id+'\',\'shape\',this.value)">'+Object.keys(SHAPES).map(k=>'<option value="'+k+'"'+(tShape(t)==k?' selected':'')+'>'+SHAPES[k]+'</option>').join('')+'</select></div>'
- +'<div class="row" style="margin-top:8px"><select onchange="tblSet(\''+t.id+'\',\'zone\',this.value)">'+zoneOpts(t)+'</select><button class="btn g s fix" onclick="newZone()">＋ Zone</button></div></div>';
+ +'<div class="row" style="margin-top:8px"><select onchange="tblSet(\''+t.id+'\',\'zone\',this.value)">'+zoneOpts(t)+'</select><button class="btn g s fix" onclick="newZone()">＋ Zone</button></div>'
+ +'<p class="muted small" style="margin:10px 2px 0">Drag the gold corner to size this table. <button class="lnk" onclick="tblSizeReset(\''+t.id+'\')">Reset size</button></p></div>';
 }
 let PV='plan';
 function setPV(v){PV=(v=='zone'?'zone':'plan');PEDIT=false;PSEL=null;render()}
@@ -547,7 +549,7 @@ function vTables(){
  +(list.length?list.map(planTile).join(''):'<div class="pempty"><div>No tables yet</div><div class="small">Add your first table, or load the bar layout.</div><button class="btn s" style="margin-top:12px" onclick="planAdd()">＋ Add table</button></div>')
  +'</div>'
  +(PEDIT?'<div class="row" style="margin-top:12px"><button class="btn s" onclick="planAdd()">＋ Add table</button><button class="btn g s" onclick="planBgSheet()">Background</button><button class="btn g s" onclick="planTemplate()">Bar layout</button></div>'
-  +'<p class="muted small" style="margin:10px 2px 0">Drag a table to move it. Tap one to rename it, change its seats, size or zone, or delete it.'+(S.planImg?'':' Add a photo of your floor plan as the background, then line the tables up with it.')+'</p>'
+  +'<p class="muted small" style="margin:10px 2px 0">Drag a table anywhere to move it. Tap one to rename it, set seats or zone, or drag its gold corner to change its size. Tap Done when you are finished.'+(S.planImg?'':' Add a photo of your floor plan as the background, then line the tables up with it.')+'</p>'
   :'<div class="pfoot"><button class="btn g s" onclick="newTab()">＋ Open a table by name</button></div>')
  +shiftBar();
  planBind();
@@ -584,16 +586,24 @@ function planBind(){
   h.addEventListener('pointerdown',e=>{
    e.preventDefault();e.stopPropagation();
    const id=h.dataset.rs,t=S.tables.find(x=>x.id==id);if(!t)return;
-   const r=P.getBoundingClientRect(),sx=e.clientX,sw=tWidth(t);
+   const r=P.getBoundingClientRect(),sx=e.clientX,sy=e.clientY;
+   const el=P.querySelector('.pt[data-id="'+id+'"]'),eb=el?el.getBoundingClientRect():null;
+   const sw=eb?eb.width/r.width*100:tWidth(t),sh0=eb?eb.height/r.height*100:20;
    try{h.setPointerCapture(e.pointerId)}catch(_){}
-   const mv=ev=>{const w=Math.max(10,Math.min(96,sw+(ev.clientX-sx)/r.width*100));t.w=+w.toFixed(1);const el=P.querySelector('.pt[data-id="'+id+'"]');if(el)el.style.width=t.w+'%'};
+   const mv=ev=>{
+    const w=Math.max(9,Math.min(100,sw+(ev.clientX-sx)/r.width*100));
+    const hh=Math.max(6,Math.min(100,sh0+(ev.clientY-sy)/r.height*100));
+    t.w=+w.toFixed(1);t.h=+hh.toFixed(1);
+    if(el){el.style.width=t.w+'%';el.style.height=t.h+'%';el.style.aspectRatio='auto'}
+   };
    const up=()=>{h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up);h.removeEventListener('pointercancel',up);save();render()};
    h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up);
   });
  });
 }
 function tblSeats(id,d){const t=S.tables.find(x=>x.id==id);if(!t)return;t.seats=Math.max(0,Math.min(12,(+t.seats||0)+d));save();render()}
-function tblSet(id,k,v){const t=S.tables.find(x=>x.id==id);if(!t)return;if(k=='name'&&!String(v).trim())return;if(k=='shape'){t.shape=v;delete t.w}else if(k=='zone'){if(v)t.zone=v;else delete t.zone}else t[k]=v;save();render()}
+function tblSizeReset(id){const t=S.tables.find(x=>x.id==id);if(!t)return;delete t.w;delete t.h;save();render()}
+function tblSet(id,k,v){const t=S.tables.find(x=>x.id==id);if(!t)return;if(k=='name'&&!String(v).trim())return;if(k=='shape'){t.shape=v;delete t.w;delete t.h}else if(k=='zone'){if(v)t.zone=v;else delete t.zone}else t[k]=v;save();render()}
 function planAdd(){
  const n=S.tables.filter(t=>!t.tmp).length+1;
  modal('<h3>Add a table</h3><div>Name<input id="pn" placeholder="Table '+n+'"></div>'
