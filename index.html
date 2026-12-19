@@ -4,36 +4,85 @@
 <title>Bar POS</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0f1114"><link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAAFiUlEQVR4nO3dUY4TSRBF0ewR/wwSm5mlzApZCtuZJcxHSaZkt8GuyMx4L+Ke/0ZVkbej7DY0H1+/fR/AVX9lXwC8ERBCCAghBIQQAkIIASGEgBBCQAghIIQQEEIICCEEhBACQggBIeRL9gVI+O/HPxe+6u9/f06/EjsfDf8+0LVcXtEwqRYBrSvm9zr0VDmgrG4eFS6pWkA60TxTLKY6Aemnc1YmI/uAvLp55F6ScUDu6Zz5ZmQZUKV0zhwzMguoajpnXhnZBNQhnTOXjDw+C+tWz/C5ZfUN5DLHdcRXkW5ApHMmm5HoI4x67sgORDEg2WHl0hyL1iNMc0ZqpB5nQhuIel4kNSiVgKSGok9nXPmPMJ1ZOEp/nCVvIOoJSh9gZkDpN19D7hjTAqKeiRKHmRMQ9UyXNdKEgKhnkZTB7g6IepbaP96tAVHPBpuHvC8g6tlm56g3BUQ9m20buMpHGTC1IyDWT4o9Y18eEPUk2jD8tQFRT7rVR8BrIIQsDIj1I2LpQawKiHqkrDuOJQFRj6BFh8JrIITMD4j1I2vF0bCBEDI5INaPuOkHNDMg6rEw95jUf1N9+j9bSSf+bTltAy26T/HxraY/VYMX0W0bsrjxOQFZ3CrOZh2ZwQYaLQN1ueUJAe25VZeBTmE0Uo8NdGjSkNdtRgPafLdew9UXn6fTBurA7jvELyC7Eb/O8dZCAWXdsOOg/8h0mH4b6FCsId/buR5Q+j2nX0AZkUm6bqBKrL8TvAOyHv3B/Ra8AxrmB2B98YeLAUndudTFmLo8Q/sNdHBsyPGaHxUJyE6Nesa1gDRvXvOqPqV5qdeuqtQG0jyYOxYX+bpSAY1yx6OvWkBDuyHla7umYECy6tUzLgRkMQXBixS8pEcXLrLsBrI4sALKBjSUGtK5kukqBzQ0Tk7hGtYpHlC62vWMDgElHmH5esa7AZlOxPSyU7w7q/ob6LC/oSbVdglosyb1jFYBbTvUPvWMVgGNZke7R6+AxvqGujXaLqCx8oy71TN6BrRIw3pG24CmH3bPekbbgEbjI5+rb0BjXkOdW2wd0Jhx9p3rGQQU1LyeQUCDCGIIaIyrDVHeIKCbd2ugngMB/fJ6E9RzQ0Bvo56z9wIq/793Ece7R8wGuvf7hijsDgF94lkl1POIgD732Ar1fIqAEEJAT51XDuvnmY+v376/+zUdpvn4ZqTnXf8RGwghBIQQAkIIASHkSkDlP9Do6dqxsoEQQkAIuRgQT7FiLh8oGwghBIQQAkLI9YB4GVRG5CjZQAgJBcQSKiB4iGwghBAQQqIB8RSzFj8+NhBCJgTEEjI15eDYQAiZExBLyM6sI2MDIWRaQCwhIxMPiw2EkJkBsYQszD2myRuIhsRNPyAeYQiZHxBLSNaKo/ky/U8UMX1YwT+w6u9mWPIIYwkJWnQoq14D0ZCUdcex8EU0DYlYehC8C0PI2oBYQulWH8GVX3H3rqpvQPRt+Abe8QhjD6XYM3ZeAyFkU0Asoc22DXzfBqKhbXaOeusjjIY22Dzk3a+BaGip/eNNeBFNQ4ukDDbnXRgNTZc10rS38TQ0UeIwM38ORENT5I4x+QeJNBSUPsAdn4W9gs/L3pWezkHlowyRcbjQGZdKQENpKOKkBqXyCDvjcfaMVDoHoQ10IzgmBZpjUQxoqA4rkexAFB9hZzzOZNM5qAd06JmReDoH0UfYHYtRzuVyyx4b6KbDKnJJ52AW0KFqRl7pHCwDOlTKyDGdg3FAB/eMfNM52Ad041WSezc3dQI66GdUJp1DtYDOdGIqFs1Z5YBuskoq3M1Ni4DurOupQzF3Ogb06FpSDXN5REAI8fgsDLIICCEEhBACQggBIYSAEEJACCEghBAQQggIIQSEEAJCCAEhhIAQ8j9rH8bW5+hMrQAAAABJRU5ErkJggg==">
 <style>
-*{box-sizing:border-box}:root{color-scheme:dark}html{-webkit-text-size-adjust:100%;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}body{margin:0;font-size:16px;line-height:1.4;font-family:var(--ff,Tinos,"Times New Roman",Times,"Liberation Serif","Noto Serif Thai","Noto Serif",serif);background:#16181d;color:#fff;padding-bottom:70px}
-header{padding:10px 14px;background:#0f1114;border-bottom:1px solid #262a33;position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center}
-header b{font-size:19px;font-weight:600}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#0f1114;border-top:1px solid #333;z-index:5}
-nav button{flex:1;padding:13px 2px;background:none;border:0;border-top:3px solid transparent;color:#c3c8d2;font-size:14px;font-weight:500}
-nav button.on{color:#ffc766;font-weight:600;border-top-color:#ffb84d;background:#171a20}
-main{padding:12px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px}
-.tbl{background:#1c2028;border-radius:14px;padding:8px 4px 8px;text-align:center;border:2px solid #5a6374}.tbl b{font-size:18px;font-weight:600;color:#fff}.ts{width:100%;max-height:76px;display:block;margin:0 auto 2px}.tp{fill:#3a404c;stroke:#5a6170;stroke-width:1.5}.ch{fill:#4a5060}.ch.on{fill:#ffb84d}.tbl.busy .tp{fill:#a8620f;stroke:#ffb84d}.card.pres{border-color:#4aa3ff!important}.tbl.pres{border-color:#4aa3ff;box-shadow:0 0 0 2px #4aa3ff55}
-.tbl.busy{background:#2e2417;border-color:#ffb84d}
-.tbl small{display:block;color:#e4e7ee;font-size:14px;margin-top:3px}
-.card{background:#21252d;border:1px solid #2c313b;border-radius:14px;padding:14px;margin-bottom:12px}details.sec{margin-bottom:12px}details.sec>summary{list-style:none;cursor:pointer;font-weight:600;font-size:17px;padding:13px 14px;background:#2a2f39;border-radius:12px;color:#ffb84d}details.sec>summary::-webkit-details-marker{display:none}details.sec[open]>summary{border-radius:12px 12px 0 0}details.sec>.in{padding-top:8px}
-button,select,input{font-size:17px;font-family:inherit}
-.btn{background:#ffb84d;color:#111;border:0;border-radius:10px;padding:12px 16px;font-weight:600;margin:3px 3px 3px 0}
-.btn.g{background:#2b313c;color:#fff;border:1px solid #6b7588}.btn.r{background:#c0392b;color:#fff}.btn.s{padding:7px 11px;font-size:15px}
-input,select{background:#14161b;color:#eee;border:1px solid #6b7588;border-radius:8px;padding:10px;width:100%;margin:3px 0}
-.row{display:flex;gap:6px;align-items:center}.row>*{flex:1}.row>.fix{flex:none}
-.line{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #333;gap:8px}
-.muted{color:#bcc2ce;font-size:14px}.big{font-size:23px;font-weight:600;color:#ffb84d}.warn{color:#ff6b5e}
-h3{margin:4px 0 8px}
-.modal{position:fixed;inset:0;background:#000b;z-index:20;overflow:auto;padding:12px}
-.modal>div{background:#1b1e25;border-radius:16px;padding:16px;max-width:560px;margin:0 auto;border:1px solid #2c313b}
-.tag{display:inline-block;background:#333;border-radius:6px;padding:2px 7px;font-size:12px;margin:2px}
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#0a080b;--panel:#141118;--panel2:#1b1720;--line:#2a232e;--line2:#3b3244;--gold:#d8b56a;--gold2:#f2dcaa;--ox:#6d1a24;--ox2:#9e2b3c;--ink:#f4eee3;--muted:#9b9187;--ok:#6fbf8a;--bad:#d9534f}
+html{-webkit-text-size-adjust:100%;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+body{margin:0;font-size:16px;line-height:1.45;font-family:var(--ff,Tinos,"Times New Roman",Times,"Liberation Serif","Noto Serif Thai","Noto Serif",serif);color:var(--ink);background:radial-gradient(120% 50% at 50% -10%,#26111b 0%,rgba(38,17,27,0) 60%) no-repeat,var(--bg);background-attachment:fixed;padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 16px;background:rgba(10,8,11,.93);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+header b{font-size:13.5px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);white-space:nowrap}
+#hd{display:flex;align-items:center;gap:8px}
+.pill{font-family:inherit;font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:7px 11px;border-radius:999px;border:1px solid var(--line2);color:var(--muted);background:none;line-height:1}
+.pill.on{color:var(--gold2);border-color:rgba(216,181,106,.5);background:rgba(216,181,106,.09)}
+.ico{background:none;border:0;color:var(--ink);font-size:20px;line-height:1;padding:2px 4px 6px;font-family:inherit}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:rgba(10,8,11,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border:0;color:var(--muted);font-family:inherit;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;padding:16px 2px 17px;position:relative;line-height:1}
+nav button.on{color:var(--gold)}
+nav button.on:before{content:"";position:absolute;left:50%;top:0;transform:translateX(-50%);width:28px;height:2px;background:var(--gold)}
+main{padding:14px}
+h2{font-size:21px;font-weight:600;margin:0;line-height:1.2}
+h3{margin:0 0 10px;font-size:19px;font-weight:600}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.muted{color:var(--muted);font-size:14px}
+.small{font-size:12.5px;line-height:1.35}
+.big{font-size:22px;font-weight:600;color:var(--gold2)}
+.warn{color:#e2a877}
+.line{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.line:last-child{border-bottom:0}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1;min-width:0}
+.row>.fix{flex:none}
+button,select,input,textarea{font-size:16px;font-family:inherit}
+.btn{background:var(--gold);color:#161014;border:0;border-radius:12px;padding:13px 16px;font-weight:600;margin:3px 3px 3px 0;line-height:1.2}
+.btn.g{background:transparent;color:var(--ink);border:1px solid var(--line2)}
+.btn.r{background:var(--ox2);color:#fff}
+.btn.s{padding:9px 12px;font-size:14px;border-radius:10px}
+.btn:active{opacity:.85}
+input,select,textarea{background:#0f0c12;color:var(--ink);border:1px solid var(--line2);border-radius:10px;padding:11px;width:100%;margin:4px 0;-webkit-appearance:none;appearance:none}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--gold)}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:32px}
+input[type=checkbox]{width:auto;margin:0 8px 0 0;-webkit-appearance:auto;appearance:auto}
+details.sec{margin-bottom:12px}
+details.sec>summary{list-style:none;cursor:pointer;font-weight:600;font-size:16px;padding:15px 16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;color:var(--gold2)}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec[open]>summary{border-radius:14px 14px 0 0;border-bottom-color:transparent}
+details.sec>.in{padding-top:10px}
+.tag{display:inline-block;background:var(--panel2);border:1px solid var(--line2);border-radius:6px;padding:2px 7px;font-size:12px;margin:2px}
+.modal{position:fixed;inset:0;background:rgba(4,3,6,.74);z-index:20;overflow:auto;padding:14px;-webkit-overflow-scrolling:touch}
+.modal>div{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;max-width:560px;margin:0 auto 40px}
+/* ---- floor plan ---- */
+.phead{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:2px 0 12px}
+.plan{position:relative;width:100%;aspect-ratio:.7576;border-radius:20px;border:1px solid rgba(216,181,106,.3);overflow:hidden;background:#0d0a0f;box-shadow:inset 0 0 70px rgba(0,0,0,.75);touch-action:manipulation;background-repeat:no-repeat;background-size:100% 100%;background-position:center}
+.plan:after{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(216,181,106,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(216,181,106,.06) 1px,transparent 1px);background-size:10% 7.575%}
+.plan.hasbg:after{display:none}
+.pt{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px;margin:0;font-family:inherit;text-align:center;overflow:hidden;background:linear-gradient(180deg,#221c28,#161119);border:1px solid rgba(216,181,106,.4);border-radius:12px;color:var(--ink);box-shadow:0 6px 16px rgba(0,0,0,.45)}
+.pt.round{border-radius:50%}
+.pt.busy{background:linear-gradient(180deg,#8f2436,#4d1019);border-color:rgba(242,220,170,.9);box-shadow:0 0 0 1px rgba(216,181,106,.35),0 8px 20px rgba(0,0,0,.5)}
+.pt .n{font-size:12.5px;line-height:1.15;color:#efe6d6;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pt .t{font-size:15px;font-weight:600;color:var(--gold2);line-height:1.1}
+.pt .s{font-size:10.5px;line-height:1.15;color:#a99d90;white-space:nowrap}
+.pt.busy .s{color:#f0d3ad}
+.pt.edit{border-style:dashed;border-color:rgba(216,181,106,.75);touch-action:none}
+.pt.sel{border-style:solid;box-shadow:0 0 0 2px var(--gold),0 8px 20px rgba(0,0,0,.5)}
+.stools{display:flex;gap:3px;justify-content:center;margin-top:2px}
+.stools i{width:6px;height:6px;border-radius:50%;background:rgba(216,181,106,.5)}
+.pt.busy .stools i{background:rgba(242,220,170,.85)}
+.rs{position:absolute;right:0;bottom:0;width:24px;height:24px;border-radius:10px 0 10px 0;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:12px;color:#161014;touch-action:none}
+.pempty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:24px;color:var(--muted)}
+.sbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--panel);font-size:13.5px;color:var(--muted)}
+.sbar.on{border-color:rgba(111,191,138,.35);color:#b9d8c4}
+.sbar.warn{border-color:rgba(216,181,106,.45);color:var(--gold)}
+.lnk{background:none;border:0;color:var(--gold);font-family:inherit;font-size:13.5px;padding:2px 0;text-decoration:underline}
+.mlist{display:flex;flex-direction:column;gap:10px}
+.mrow{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:17px 16px;color:var(--ink);font-size:16.5px;font-family:inherit;margin:0}
+.mrow .chev{color:var(--muted);font-size:20px;line-height:1}
+.esheet{margin-bottom:12px}
 </style><style>
 #lock{position:fixed;inset:0;background:#111;z-index:9999;display:none;align-items:center;justify-content:center;text-align:center;overflow:auto}
 .lkb{width:290px;padding:16px}.dots{display:flex;justify-content:center;gap:14px;margin:14px 0 4px}.dots i{width:16px;height:16px;border-radius:50%;border:2px solid #888}.dots i.on{background:#ffb84d;border-color:#ffb84d}
 .keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.keys button{font-size:26px;padding:16px 0;border-radius:12px;border:0;background:#2a2a2a;color:#fff}.keys button.cl{font-size:16px;background:#1d1d1d}
 </style></head><body>
 <div id="lock"></div>
-<header><b>🍸 Bar POS</b><span class="muted" id="hd"></span></header>
+<header><b>Bar POS</b><span id="hd"></span></header>
 <main id="m"></main>
 <nav id="nav"></nav>
 <div id="mod"></div>
@@ -70,7 +119,7 @@ const recCost=r=>r.reduce((a,x)=>a+(ing(x.ing)?cpm(ing(x.ing))*x.ml:0),0);
 const tot=b=>b.items.reduce((a,x)=>a+x.price*x.qty,0);
 const bcost=b=>b.items.reduce((a,x)=>a+recCost(x.rec||[])*x.qty,0);
 function net(b){const s=tot(b);const d=b.dt=='p'?Math.min(s,Math.round(s*Math.min(100,Math.max(0,+b.dv||0))/100*100)/100):(b.disc||0);const after=Math.max(0,s-d);const sv=after*(b.svc||0)/100;return{sub:s,disc:d,sv,total:after+sv}}
-const tabs=[['tables','🪑 Tables'],['menu','📋 Menu'],['stock','📦 Stock'],['report','🧾 Cashier report'],['hist','📈 History'],['cash','💵 Cash in/out'],['reports','📑 Reports'],['more','⚙️ Other']];
+const tabs=[['tables','Tables'],['menu','Menu'],['stock','Stock'],['report','Cashier'],['hist','History'],['cash','Cash in/out'],['reports','Reports'],['more','Other']];
 function setDisc(id,t,v){const b=S.open[id];if(!b)return;if(t)b.dt=t=='p'?'p':'a';if(v!==null&&v!==undefined){v=Math.max(0,+v||0);if(b.dt=='p'){v=Math.min(100,v);b.dv=v}else{b.disc=v}}
  if(b.dt=='p')b.disc=net(b).disc;else b.dv=0;billView(id)}
 function sweepEmpty(){if(document.querySelector('#mod .modal'))return;Object.keys(S.open).forEach(k=>{const b=S.open[k];if(!b.items.length&&!b.guests&&!b.disc&&(!CLOUD||!b.by||b.by===who()))delete S.open[k]});gc()}
@@ -79,11 +128,12 @@ function render(){
  if(S.pickAt!==today())S.date=today();
  sweepEmpty();
  lockUI();if(!CUR)return;
- TB=CUR.role=='staff'?[['tables','🪑 Tables'],['rec','🧾 Reconcile']]:CUR.role=='partner'?tabs.filter(t=>t[0]!='more'):tabs;if((!TB.some(t=>t[0]==S.tab)&&S.tab!='hub')||(S.tab=='hub'&&CUR.role=='staff'))S.tab='tables';
- const NB=CUR.role=='staff'?TB:[['tables','🪑 Tables'],['report','🧾 Cashier'],['hub','☰ More']],SUB=['menu','stock','hist','reports','cash','more'];
+ TB=CUR.role=='staff'?[['tables','Tables'],['rec','Reconcile']]:CUR.role=='partner'?tabs.filter(t=>t[0]!='more'):tabs;if((!TB.some(t=>t[0]==S.tab)&&S.tab!='hub')||(S.tab=='hub'&&CUR.role=='staff'))S.tab='tables';
+ const NB=CUR.role=='staff'?TB:[['tables','Tables'],['report','Cashier'],['hub','More']],SUB=['menu','stock','hist','reports','cash','more'];
  if(CUR.role!='staff'&&S.tab!='tables'&&S.tab!='hub'&&!TB.some(t=>t[0]==S.tab))S.tab='tables';
  $('#nav').innerHTML=NB.map(t=>`<button class="${(S.tab==t[0]||(t[0]=='hub'&&SUB.includes(S.tab)))?'on':''}" onclick="S.tab='${t[0]}';render()">${t[1]}</button>`).join('');
- $('#hd').innerHTML=new Date().toLocaleDateString(LOC)+' · '+(CLOUD?syDot():'')+(RO?'':'<span onclick="drawerOpen()" style="cursor:pointer;font-size:18px">🗄 </span>')+(RO?'':'<span onclick="shiftMenu()" style="cursor:pointer;color:'+(shiftOpen()?'#3c8':'#ffb84d')+'">⏱● </span>')+(RO?'(view only) ':'')+'<button class="btn s" onclick="logout()">Logout</button>';
+ const shNow=shiftOpen();
+ $('#hd').innerHTML=(CLOUD?syDot():'')+(RO?'<span class="pill">View only</span>':'<button class="pill '+(shNow?'on':'')+'" onclick="shiftMenu()">'+(shNow?'Shift open':'No shift')+'</button>')+'<button class="ico" onclick="headMenu()">⋮</button>';
  if(S.tab=='hub'&&CUR.role=='staff')S.tab='tables';
  ({rec:vRec,tables:vTables,hub:vHub,menu:vMenu,stock:vStock,report:vReport,hist:vHist,reports:vReps,cash:vCash,more:vMore})[S.tab]();
  if(SUB.includes(S.tab)){const m=$('#m');if(m)m.insertAdjacentHTML('afterbegin','<div style="margin-bottom:8px"><button class="btn g s" onclick="S.tab=\'hub\';render()">‹ More</button></div>')}
@@ -91,8 +141,16 @@ function render(){
 }
 
 function vHub(){
- const it=TB.filter(t=>t[0]!='tables'&&t[0]!='rec'&&t[0]!='report');
- $('#m').innerHTML='<div class="card"><b>☰ More</b></div>'+(RO?'':`<button class="btn" style="display:block;width:100%;text-align:left;font-size:18px;padding:16px;margin:8px 0" onclick="drawerOpen()">🗄 Open cash drawer</button>`)+it.map(t=>`<button class="btn g" style="display:block;width:100%;text-align:left;font-size:18px;padding:16px;margin:8px 0" onclick="S.tab='${t[0]}';render()">${t[1]}</button>`).join('')}
+ const it=TB.filter(t=>t[0]!='tables'&&t[0]!='rec'&&t[0]!='report'&&t[0]!='hub');
+ $('#m').innerHTML='<h2 style="margin:2px 0 14px">More</h2><div class="mlist">'
+ +it.map(t=>`<button class="mrow" onclick="S.tab='${t[0]}';render()"><span>${t[1]}</span><span class="chev">›</span></button>`).join('')
+ +(RO?'':`<button class="mrow" onclick="drawerOpen()"><span>Open cash drawer</span><span class="chev">›</span></button>`)
+ +`<button class="mrow" onclick="logout()"><span>Log out${CUR?' · '+esc(CUR.name):''}</span><span class="chev">›</span></button></div>`}
+function headMenu(){
+ modal(`<div class="row"><h3>Menu</h3><button class="btn g s fix" onclick="modal()">Close</button></div><div class="mlist">
+ ${RO?'':`<button class="mrow" onclick="shiftMenu()"><span>Shift</span><span class="chev">›</span></button>`}
+ ${RO?'':`<button class="mrow" onclick="modal();drawerOpen()"><span>Open cash drawer</span><span class="chev">›</span></button>`}
+ <button class="mrow" onclick="modal();logout()"><span>Log out${CUR?' · '+esc(CUR.name):''}</span><span class="chev">›</span></button></div>`)}
 /* price edits (owner/exec only) with audit log */
 const CPE=()=>!RO&&(!CUR||CUR.role=='owner'||CUR.role=='exec');
 function auditAdd(o){S.audit=S.audit||[];S.audit.push(Object.assign({id:uid(),ts:Date.now(),by:who()},o))}
@@ -216,7 +274,7 @@ function docsOf(){const D={};
  Object.keys(S.closed||{}).forEach(k=>D['closed/'+k]=S.closed[k]);
  Object.keys(S.float||{}).forEach(k=>{if(S.float[k]!=null)D['float/'+k]={v:S.float[k]}});
  Object.keys(S.rec||{}).forEach(k=>D['rec/'+k]=S.rec[k]);
- ['svc','cut','zones'].forEach(k=>{if(S[k]!==undefined)D['meta/'+k]={v:S[k]}});
+ ['svc','cut','zones','planImg','planAR'].forEach(k=>{if(S[k]!==undefined)D['meta/'+k]={v:S[k]}});
  return D}
 function setDoc(c,id,data){
  if(['tables','ing','menu','sales','exp','audit'].includes(c)){S[c]=S[c]||[];const i=S[c].findIndex(x=>String(x.id)===id);if(data===null){if(i>=0)S[c].splice(i,1)}else if(i>=0)S[c][i]=data;else S[c].push(data)}
@@ -224,7 +282,7 @@ function setDoc(c,id,data){
  else if(c=='float'){S.float=S.float||{};if(data===null)delete S.float[id];else S.float[id]=data.v}
  else if(c=='meta'){if(data===null)delete S[id];else S[id]=data.v}}
 function replaceFromDocs(docs){try{dbg('cloud reload ('+docs.length+' docs)')}catch(e){}
- S.tables=[];S.ing=[];S.menu=[];S.sales=[];S.exp=[];S.audit=[];S.open={};S.closed={};S.float={};S.rec={};delete S.svc;delete S.cut;delete S.zones;S.rnd=null;
+ S.tables=[];S.ing=[];S.menu=[];S.sales=[];S.exp=[];S.audit=[];S.open={};S.closed={};S.float={};S.rec={};delete S.svc;delete S.cut;delete S.zones;delete S.planImg;delete S.planAR;S.rnd=null;
  docs.forEach(d=>{if(!d.del)setDoc(d.coll,d.id,d.data)});
  S.sales.sort((a,b)=>(a.ts||0)-(b.ts||0));CUT=cutOf()}
 function applyDocs(docs,force){const D=docsOf();let closedCh=false,sales=false;
@@ -324,53 +382,166 @@ async function cuPin(id){const p=prompt('New 4-digit PIN');if(p==null)return;if(
  try{cuDraw(await rpc('pb_user_save',{tok:CT,p_id:id,p_name:null,p_role:null,p_pin:p}));alert('PIN changed')}catch(e){alert(cerr(e))}}
 async function cuDel(id){if(!confirm('Remove this user? Past bills keep their name.'))return;try{cuDraw(await rpc('pb_user_del',{tok:CT,p_id:id}))}catch(e){alert(cerr(e))}}
 function syncCard(){return'<div class="card"><b>☁️ Cloud sync</b><p class="muted">Status: '+(SST=='ok'?'synced':SST=='pending'?'syncing…':esc(SMSG||'offline'))+'. All phones share the same bills, stock, sales and menu. Changes made offline are sent when the connection returns. Free cloud plan: the project pauses after 1 week with no use, so keep using it or press Backup now and then.</p><button class="btn g s" onclick="syncNow().then(()=>render())">Sync now</button></div>'}
-/* ---------- TABLES ---------- */
-const SHAPES={round:'Round',square:'Square',long:'Long table',bar:'Bar / counter'};
-function tblSvg(t,filled){const n=Math.max(0,Math.min(12,Math.floor(+t.seats||0))),sh=t.shape||(n>4?'long':'round');let body='',pts=[];
- const lin=(k,a,b,y,x)=>{const r=[];for(let j=0;j<k;j++){const v=a+(j+1)*(b-a)/(k+1);r.push(x==null?[v,y]:[x,v])}return r};
- if(sh=='round'){body='<circle cx="50" cy="42" r="21" class="tp"/>';for(let i=0;i<n;i++){const an=(-90+360*i/n)*Math.PI/180;pts.push([50+31*Math.cos(an),42+31*Math.sin(an)])}}
- else if(sh=='square'){body='<rect x="28" y="20" width="44" height="44" rx="6" class="tp"/>';const c=[0,0,0,0];for(let i=0;i<n;i++)c[i%4]++;
-  pts=[...lin(c[0],28,72,9),...lin(c[1],20,64,0,91),...lin(c[2],72,28,75),...lin(c[3],64,20,0,9)]}
- else if(sh=='long'){body='<rect x="12" y="30" width="76" height="24" rx="5" class="tp"/>';const tp=Math.ceil(n/2);pts=[...lin(tp,12,88,19),...lin(n-tp,12,88,65)]}
- else{body='<rect x="8" y="22" width="84" height="16" rx="4" class="tp"/>';pts=lin(n,8,92,52)}
- return '<svg viewBox="0 0 100 84" class="ts">'+body+pts.map((q,i)=>'<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="5.5" class="ch'+(i<filled?' on':'')+'"/>').join('')+'</svg>'}
-function tileHtml(t){const b=S.open[t.id],pr=CLOUD?presOn(t.id):[];return `<div class="tbl ${b?'busy':''} ${pr.length?'pres':''}" onclick="openTable('${t.id}')">${tblSvg(t,b?(b.guests||0):0)}<b>${esc(t.name)}</b><small>${b?fmt(net(b).total)+' ฿':'Free'}</small>${t.seats?`<small>${b&&b.guests?'👥 '+b.guests+'/'+t.seats:t.seats+' seats'}</small>`:(b&&b.guests?`<small>👥 ${b.guests}</small>`:'')}${pbadge(t.id)}</div>`}
-function vMap(){
- const Z=TV=='all'?[]:(S.zones||[]),zid=new Set(Z.map(z=>z.id)),groups=Z.map(z=>({n:z.name,t:S.tables.filter(t=>t.zone==z.id)}));
- const rest=S.tables.filter(t=>!zid.has(t.zone));if(rest.length||!Z.length)groups.push({n:Z.length?'Unassigned':'',t:rest});
- $('#m').innerHTML=tvSwitch()+groups.map(g=>(g.n?`<div class="muted" style="margin:10px 0 4px"><b>${g.n}</b></div>`:'')+`<div class="grid">${g.t.map(tileHtml).join('')}</div>`).join('')+`
- <p class="muted">Orange = occupied. Tap to open the bill</p>
- <button class="btn g s" onclick="manageTables()">⚙ Manage tables & zones</button>${shiftBar()}`;
+/* ---------- TABLES: FLOOR PLAN ---------- */
+const SHAPES={bar:'Counter / bar',sofa:'Sofa',round:'Round',square:'Square',long:'Long table'};
+const ASPECT={bar:6.5,sofa:.62,round:1,square:1,long:3.2};
+let PEDIT=false,PSEL=null;
+function tShape(t){const s=t.shape;return (s&&SHAPES[s])?s:((+t.seats||0)>=6?'long':'round')}
+function tAspect(t){return ASPECT[tShape(t)]||1}
+function tWidth(t){if(typeof t.w=='number'&&t.w>0)return t.w;const s=tShape(t),n=+t.seats||0;return s=='bar'?90:s=='long'?58:s=='sofa'?36:n<=2?22:n<=4?27:32}
+function planEdit(v){PEDIT=!!v;if(!PEDIT)PSEL=null;render()}
+function planFit(){
+ const list=S.tables.filter(t=>!t.tmp);
+ const miss=list.filter(t=>typeof t.x!='number'||typeof t.y!='number');
+ if(!miss.length)return;
+ const n=list.length,cols=n<=2?1:n<=4?2:n<=9?3:4,rows=Math.ceil(n/cols),cw=92/cols,ch=84/rows;
+ list.forEach((t,i)=>{if(typeof t.x=='number'&&typeof t.y=='number')return;
+  t.x=+(8+cw*(i%cols+.5)).toFixed(1);t.y=+(10+ch*(Math.floor(i/cols)+.5)).toFixed(1);if(!t.shape)t.shape=tShape(t)});
 }
-let TV='open';
-const tvSwitch=()=>`<div class="row" style="margin-bottom:10px"><button class="btn ${TV=='open'?'':'g'}" onclick="TV='open';render()">🧾 Open tables</button><button class="btn ${TV=='zone'?'':'g'}" onclick="TV='zone';render()">🗺 Zone view</button><button class="btn ${TV=='all'?'':'g'}" onclick="TV='all';render()">🪑 Table view</button></div><button class="btn" style="width:100%;margin:0 0 10px;background:#4caf50;color:#fff" onclick="newTab()">➕ Open new table (type a name)</button>`;
-function newTab(){if(RO){alert('View only');return}if(needShift())return;
+function freeSpot(){
+ for(let y=16;y<=86;y+=13)for(let x=16;x<=84;x+=14){
+  if(!S.tables.some(t=>typeof t.x=='number'&&Math.abs(t.x-x)<17&&Math.abs(t.y-y)<11))return{x,y}}
+ return{x:50,y:50};
+}
+function planTile(t){
+ const b=S.open[t.id],sh=tShape(t),w=tWidth(t),n=b?net(b):null;
+ const mins=b&&b.t?Math.max(0,Math.round((Date.now()-b.t)/60000)):0;
+ let inner;
+ if(sh=='bar'){const st=Math.min(9,+t.seats||0);
+  inner='<span class="n">'+esc(t.name)+'</span>'+(b?'<span class="t">'+fmt(n.total)+' ฿</span><span class="s">'+(b.guests||0)+' guest'+((b.guests||0)==1?'':'s')+'</span>':'<span class="s">'+(t.seats?t.seats+' stools':'Free')+'</span>')+'<span class="stools">'+'<i></i>'.repeat(st)+'</span>';
+ }else{
+  inner='<span class="n">'+esc(t.name)+'</span>'+(b?'<span class="t">'+fmt(n.total)+' ฿</span><span class="s">'+(b.guests||0)+(t.seats?'/'+t.seats:'')+' · '+mins+"'</span>":'<span class="s">'+(t.seats?t.seats+' seats':'Free')+'</span>');
+ }
+ const cls='pt '+sh+(b?' busy':'')+(PEDIT?' edit':'')+(PSEL==t.id?' sel':'');
+ return '<button class="'+cls+'" data-id="'+t.id+'" style="left:'+t.x+'%;top:'+t.y+'%;width:'+w+'%;aspect-ratio:'+tAspect(t)+'">'+inner+(PEDIT&&PSEL==t.id?'<span class="rs" data-rs="'+t.id+'">⤡</span>':'')+'</button>';
+}
+function editBar(t){
+ return '<div class="card esheet"><div class="row"><input value="'+esc(t.name)+'" placeholder="Table name" onchange="tblSet(\''+t.id+'\',\'name\',this.value)"><button class="btn r s fix" onclick="delTable(\''+t.id+'\')">Delete</button></div>'
+ +'<div class="row" style="margin-top:8px"><button class="btn g s fix" onclick="tblSeats(\''+t.id+'\',-1)">−</button><span class="fix" style="min-width:72px;text-align:center;font-size:14px">'+(+t.seats||0)+' seats</span><button class="btn g s fix" onclick="tblSeats(\''+t.id+'\',1)">+</button>'
+ +'<select onchange="tblSet(\''+t.id+'\',\'shape\',this.value)">'+Object.keys(SHAPES).map(k=>'<option value="'+k+'"'+(tShape(t)==k?' selected':'')+'>'+SHAPES[k]+'</option>').join('')+'</select></div></div>';
+}
+function vTables(){
+ planFit();
+ const list=S.tables.filter(t=>!t.tmp||S.open[t.id]);
+ const openN=list.filter(t=>S.open[t.id]&&(S.open[t.id].items.length||S.open[t.id].guests)).length;
+ const sum=list.reduce((a,t)=>a+(S.open[t.id]?net(S.open[t.id]).total:0),0);
+ const ar=S.planAR||.7576;
+ const bg=S.planImg?"background-image:linear-gradient(rgba(8,6,10,.5),rgba(8,6,10,.5)),url('"+S.planImg+"');aspect-ratio:"+ar+';':'';
+ const sel=PSEL?S.tables.find(t=>t.id==PSEL):null;
+ $('#m').innerHTML=
+ '<div class="phead"><div><h2>Floor plan</h2><div class="muted small">'+list.length+' table'+(list.length==1?'':'s')+(openN?' · '+openN+' open · '+fmt(sum)+' ฿':' · all free')+'</div></div>'
+ +'<button class="btn '+(PEDIT?'':'g ')+'s" onclick="planEdit('+(PEDIT?'false':'true')+')">'+(PEDIT?'Done':'Edit')+'</button></div>'
+ +(PEDIT&&sel?editBar(sel):'')
+ +'<div class="plan'+(S.planImg?' hasbg':'')+'" id="plan" style="'+bg+'">'
+ +(list.length?list.map(planTile).join(''):'<div class="pempty"><div>No tables yet</div><div class="small">Add your first table, or load the bar layout.</div><button class="btn s" style="margin-top:12px" onclick="planAdd()">＋ Add table</button></div>')
+ +'</div>'
+ +(PEDIT?'<div class="row" style="margin-top:12px"><button class="btn s" onclick="planAdd()">＋ Add table</button><button class="btn g s" onclick="planBgSheet()">Background</button><button class="btn g s" onclick="planTemplate()">Bar layout</button></div>'
+  +'<p class="muted small" style="margin:10px 2px 0">Drag a table to move it. Tap one to rename it, change its seats or size, or delete it.'+(S.planImg?'':' Add a photo of your floor plan as the background, then line the tables up with it.')+'</p>'
+  :'<div class="row" style="margin-top:12px"><button class="btn g" onclick="newTab()">＋ Open a table by name</button></div>')
+ +shiftBar();
+ planBind();
+}
+function planBind(){
+ const P=document.getElementById('plan');if(!P)return;
+ P.querySelectorAll('.pt').forEach(el=>{
+  const id=el.dataset.id;
+  el.addEventListener('click',e=>{
+   if(PEDIT){e.preventDefault();PSEL=(PSEL==id?null:id);render();return}
+   openTable(id);
+  });
+  if(!PEDIT)return;
+  el.addEventListener('pointerdown',e=>{
+   if(e.target&&e.target.className&&String(e.target.className).indexOf('rs')>=0)return;
+   const t=S.tables.find(x=>x.id==id);if(!t)return;
+   const r=P.getBoundingClientRect(),sx=e.clientX,sy=e.clientY;let moved=false;
+   try{el.setPointerCapture(e.pointerId)}catch(_){}
+   const mv=ev=>{
+    if(Math.abs(ev.clientX-sx)>6||Math.abs(ev.clientY-sy)>6)moved=true;
+    if(!moved)return;
+    const x=Math.max(5,Math.min(95,(ev.clientX-r.left)/r.width*100));
+    const y=Math.max(5,Math.min(95,(ev.clientY-r.top)/r.height*100));
+    el.style.left=x.toFixed(1)+'%';el.style.top=y.toFixed(1)+'%';t.x=+x.toFixed(1);t.y=+y.toFixed(1);
+   };
+   const up=()=>{
+    el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);
+    if(moved){save();PSEL=id;render()}
+   };
+   el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+  });
+ });
+ P.querySelectorAll('.rs').forEach(h=>{
+  h.addEventListener('pointerdown',e=>{
+   e.preventDefault();e.stopPropagation();
+   const id=h.dataset.rs,t=S.tables.find(x=>x.id==id);if(!t)return;
+   const r=P.getBoundingClientRect(),sx=e.clientX,sw=tWidth(t);
+   try{h.setPointerCapture(e.pointerId)}catch(_){}
+   const mv=ev=>{const w=Math.max(10,Math.min(96,sw+(ev.clientX-sx)/r.width*100));t.w=+w.toFixed(1);const el=P.querySelector('.pt[data-id="'+id+'"]');if(el)el.style.width=t.w+'%'};
+   const up=()=>{h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up);h.removeEventListener('pointercancel',up);save();render()};
+   h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up);
+  });
+ });
+}
+function tblSeats(id,d){const t=S.tables.find(x=>x.id==id);if(!t)return;t.seats=Math.max(0,Math.min(12,(+t.seats||0)+d));save();render()}
+function tblSet(id,k,v){const t=S.tables.find(x=>x.id==id);if(!t)return;if(k=='name'&&!String(v).trim())return;if(k=='shape'){t.shape=v;delete t.w}else t[k]=v;save();render()}
+function planAdd(){
+ const n=S.tables.filter(t=>!t.tmp).length+1;
+ modal('<h3>Add a table</h3><div>Name<input id="pn" placeholder="Table '+n+'"></div>'
+ +'<div class="row"><div>Seats<input id="ps" type="number" inputmode="numeric" value="4"></div><div>Shape<select id="ph">'+Object.keys(SHAPES).map(k=>'<option value="'+k+'"'+(k=='round'?' selected':'')+'>'+SHAPES[k]+'</option>').join('')+'</select></div></div>'
+ +'<div style="margin-top:12px"><button class="btn" onclick="planAddDo()">Add table</button><button class="btn g" onclick="modal();render()">Cancel</button></div>');
+}
+function planAddDo(){
+ const nm=(($('#pn').value||'').trim())||('Table '+(S.tables.filter(t=>!t.tmp).length+1));
+ const seats=Math.max(0,Math.min(12,+($('#ps').value||0)));
+ const shape=$('#ph').value,p=freeSpot();
+ const t={id:'X'+uid(),name:nm,seats,shape,x:p.x,y:p.y};S.tables.push(t);
+ save();PEDIT=true;PSEL=t.id;modal();render();
+}
+function delTable(id){
+ if(S.open[id]){alert('Close or cancel the open bill on this table first');return}
+ if(!confirm('Delete this table?'))return;
+ S.tables=S.tables.filter(t=>t.id!=id);if(PSEL==id)PSEL=null;save();render();
+}
+function newTab(){
+ if(RO){alert('View only');return}if(needShift())return;
  const nm=prompt('Name for the new table (e.g. Mike, walk-in 3)','');if(nm===null)return;
  const n=nm.trim().replace(/\s+/g,' ')||('Walk-in '+(S.tables.filter(t=>t.tmp).length+1));
- const id='W'+uid();S.tables.push({id,name:n,tmp:true});openTable(id)}
-function itemsSum(b){const m={};b.items.forEach(x=>{m[x.name]=(m[x.name]||0)+x.qty});const a=Object.entries(m);return a.slice(0,5).map(([k,v])=>esc(k)+' ×'+v).join(', ')+(a.length>5?' +'+(a.length-5)+' more':'')}
-function vTables(){
- if(TV=='zone'||TV=='all')return vMap();
- const occ=S.tables.filter(t=>S.open[t.id]&&(S.open[t.id].items.length||S.open[t.id].guests)).sort((a,b)=>(S.open[a.id].t||0)-(S.open[b.id].t||0)),free=S.tables.filter(t=>!S.open[t.id]&&!t.tmp);
- const card=t=>{const b=S.open[t.id],n=net(b),pr=CLOUD?presOn(t.id):[],mins=b.t?Math.max(0,Math.round((Date.now()-b.t)/60000)):0;
-  return `<div class="card oc ${pr.length?'pres':''}" onclick="openTable('${t.id}')" style="cursor:pointer;border-left:4px solid #ffb84d"><div class="line" style="border:0;padding:0"><b style="font-size:18px">${esc(t.name)}${b.label?' · '+esc(b.label):''}</b><span class="big">${fmt(n.total)} ฿</span></div><div class="muted">👥 ${b.guests||0} guests${t.seats?' / '+t.seats+' seats':''} · ⏱ ${mins}'${b.by?' · 👤 '+esc(b.by):''}</div>${b.items.length?`<div style="margin-top:6px;font-size:14px">${itemsSum(b)}</div>`:'<div class="muted" style="margin-top:6px">No items yet</div>'}${pbadge(t.id)}<div style="margin-top:8px"><span class="btn s">Open bill / checkout ›</span></div></div>`};
- $('#m').innerHTML=tvSwitch()+`<div class="muted" style="margin:0 0 6px"><b>Occupied (${occ.length})</b></div>`+(occ.length?occ.map(card).join(''):'<div class="card muted">No open bills. Tap a free table below to start one.</div>')
- +`<div class="muted" style="margin:14px 0 6px"><b>Free tables (${free.length})</b></div><div style="display:flex;flex-wrap:wrap;gap:8px">${free.map(t=>`<button class="btn g" onclick="openTable('${t.id}')">${esc(t.name)}${t.seats?' <span class="muted">'+t.seats+'</span>':''}</button>`).join('')}</div>
- <p><button class="btn g s" onclick="manageTables()">⚙ Manage tables & zones</button></p>${shiftBar()}`}
-function manageTables(){
- const Z=S.zones||[];
- modal(`<div class="row"><h3>Manage tables & zones</h3><button class="btn g s fix" onclick="modal();render()">Close</button></div>
- <div class="card"><b>Zones</b>${Z.map(z=>`<div class="row"><input value="${z.name.replace(/"/g,'&quot;')}" onchange="renZone('${z.id}',this.value)"><button class="btn r s fix" onclick="delZone('${z.id}')">Delete</button></div>`).join('')}
- <div class="row"><input id="nz" placeholder="Zone name"><button class="btn fix" onclick="addZone()">Add zone</button></div></div>
- <div class="card"><b>Tables</b>${S.tables.filter(t=>!t.tmp).map(t=>`<div style="border-bottom:1px solid #333;padding:6px 0"><div class="row"><input value="${t.name.replace(/"/g,'&quot;')}" placeholder="Table name" onchange="tblSet('${t.id}','name',this.value)"><button class="btn r s fix" onclick="delTable('${t.id}')">Delete</button></div>
- <div class="row"><input class="fix" style="width:80px" type="number" inputmode="numeric" placeholder="Seats" value="${t.seats||''}" onchange="tblSet('${t.id}','seats',+this.value||0)"><select class="fix" style="width:auto" onchange="tblSet('${t.id}','shape',this.value)">${Object.entries(SHAPES).map(([k,v])=>`<option value="${k}"${(t.shape||((+t.seats||0)>4?'long':'round'))==k?' selected':''}>${v}</option>`).join('')}</select><select onchange="tblSet('${t.id}','zone',this.value)"><option value="">No zone</option>${Z.map(z=>`<option value="${z.id}"${t.zone==z.id?' selected':''}>${z.name}</option>`).join('')}</select></div></div>`).join('')}
- <button class="btn" onclick="addTable()">+ Add table</button></div>`)}
-function addZone(){const n=$('#nz').value.trim();if(!n)return;S.zones=S.zones||[];S.zones.push({id:'z'+uid(),name:n});save();manageTables()}
-function renZone(id,v){const z=(S.zones||[]).find(x=>x.id==id);if(z&&v.trim()){z.name=v.trim();save()}}
-function delZone(id){if(!confirm('Delete this zone? Tables in it become unassigned.'))return;S.zones=(S.zones||[]).filter(z=>z.id!=id);S.tables.forEach(t=>{if(t.zone==id)delete t.zone});save();manageTables()}
-function tblSet(id,k,v){const t=S.tables.find(x=>x.id==id);if(!t)return;if(k=='name'&&!String(v).trim())return;if(k=='zone'&&!v)delete t.zone;else t[k]=v;save()}
-function addTable(){const n=S.tables.filter(t=>!t.tmp).length+1;S.tables.push({id:'X'+uid(),name:'Table '+n,seats:2,shape:'round'});save();manageTables()}
-function delTable(id){if(S.open[id]){alert('Close or cancel the open bill on this table first');return}if(!confirm('Delete this table?'))return;S.tables=S.tables.filter(t=>t.id!=id);save();manageTables()}
+ const id='W'+uid(),p=freeSpot();S.tables.push({id,name:n,tmp:true,seats:0,shape:'round',x:p.x,y:p.y});openTable(id);
+}
+function planTemplate(){
+ if(!confirm('Start from a bar layout?\n\nA counter with 3 stools and 3 sofa tables (4 seats each). Your current table list is replaced.'))return;
+ if(S.tables.some(t=>!t.tmp&&S.open[t.id])){alert('There are open bills on your tables. Close them first.');return}
+ S.tables=[{id:'C1',name:'Counter',seats:3,shape:'bar',x:50,y:11},
+  {id:'S1',name:'Sofa 1',seats:4,shape:'sofa',x:27,y:40},
+  {id:'S2',name:'Sofa 2',seats:4,shape:'sofa',x:73,y:40},
+  {id:'S3',name:'Sofa 3',seats:4,shape:'sofa',x:50,y:72}];
+ PSEL=null;PEDIT=false;save();render();
+}
+function planBgSheet(){
+ modal('<h3>Floor plan background</h3><p class="muted">Take a photo of your drawing (or pick a picture). It is saved with the layout and shows behind the tables on every device.</p>'
+ +'<input type="file" accept="image/*" onchange="planBg(this)">'
+ +(S.planImg?'<button class="btn g" style="margin-top:12px" onclick="planBgClear()">Remove background</button>':'')
+ +'<div style="margin-top:12px"><button class="btn g" onclick="modal();render()">Close</button></div>');
+}
+function planBg(inp){
+ const f=inp.files&&inp.files[0];if(!f)return;
+ const rd=new FileReader();
+ rd.onload=()=>{
+  const img=new Image();
+  img.onload=()=>{
+   const max=1300,sc=Math.min(1,max/Math.max(img.width,img.height));
+   const w=Math.max(1,Math.round(img.width*sc)),h=Math.max(1,Math.round(img.height*sc));
+   const c=document.createElement('canvas');c.width=w;c.height=h;
+   const g=c.getContext('2d');g.fillStyle='#0a080b';g.fillRect(0,0,w,h);g.drawImage(img,0,0,w,h);
+   S.planImg=c.toDataURL('image/jpeg',.7);S.planAR=+(w/h).toFixed(3);
+   save();modal();PEDIT=true;render();
+  };
+  img.onerror=()=>alert('Could not read that picture');
+  img.src=rd.result;
+ };
+ rd.readAsDataURL(f);
+}
+function planBgClear(){S.planImg=null;S.planAR=null;save();modal();render()}
+
 function openTable(id){
  if(RO&&!S.open[id]){alert('View only');return}
  if(!S.open[id]&&needShift())return;
@@ -398,7 +569,7 @@ function billView(id){
  <div style="margin-top:6px"><button class="btn" onclick="payView('${id}','เงินสด')">💵 Pay cash</button><button class="btn" onclick="payView('${id}','โอน')">📱 Pay transfer / card</button><button class="btn r s" onclick="cancelBill('${id}')">Cancel bill</button></div>`);
  save();
 }
-function saveBill(id,quiet){if(!quiet&&PS.tix&&!RO&&S.open[id])printTicket(id,false);{const b=S.open[id];if(b&&!b.items.length&&!b.guests)delete S.open[id]}gc();save();if(CLOUD)try{syncNow()}catch(e){}modal();S.tab='tables';TV='open';render();}
+function saveBill(id,quiet){if(!quiet&&PS.tix&&!RO&&S.open[id])printTicket(id,false);{const b=S.open[id];if(b&&!b.items.length&&!b.guests)delete S.open[id]}gc();save();if(CLOUD)try{syncNow()}catch(e){}modal();S.tab='tables';render();}
 function qty(id,i,d){if(needShift())return;const b=S.open[id];b.items[i].qty+=d;if(b.items[i].qty<=0)b.items.splice(i,1);billView(id)}
 function pickMenu(id){
  MC.c='all';modal(`<h3>Pick from menu</h3><div id="mc"></div><input id="q" placeholder="Search" oninput="listMenu('${id}')"><div id="ml"></div><button class="btn g" onclick="billView('${id}')">Back</button>`);listMenu(id);
@@ -710,9 +881,9 @@ const canClose=()=>!RO&&!(CUR&&CUR.role=='staff');
 const hm=t=>new Date(t).toLocaleString(LOC,{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
 function shiftBar(){
  if(RO)return '';const d=today(),r=(S.rec||{})[d]||{};
- if(!r.openTs&&shiftInferred())return `<div class="card" style="border:1px solid #3a7"><b>✅ Shift running</b> <span class="muted">No opening record found, but this round already has sales. Tap to enter the opening cash.</span><div style="margin-top:6px"><button class="btn" onclick="openShiftView()">▶ Enter opening cash</button>${canClose()?`<button class="btn g" onclick="closeShiftView()">⏹ Close shift</button>`:''}</div></div>`;
- if(r.openTs)return `<div class="card" style="border:1px solid #3a7"><b>✅ Shift open</b> <span class="muted">since ${hm(r.openTs)}${r.openBy?' · 👤 '+esc(r.openBy):''} · opening cash ${fmt(floatFor(d))} ฿</span><div style="margin-top:6px">${canClose()?`<button class="btn" onclick="closeShiftView()">⏹ Close shift</button>`:''}<button class="btn g s" onclick="openShiftView()">Change opening cash</button></div></div>`;
- return `<div class="card" style="border:1px solid #ffb84d"><b>⚠ Shift not opened</b> <span class="muted">Enter the cash in the drawer to start</span><div style="margin-top:6px"><button class="btn" onclick="openShiftView()">▶ Open shift</button></div></div>`}
+ if(r.openTs)return '<div class="sbar on"><span>Shift open since '+hm(r.openTs)+(r.openBy?' · '+esc(r.openBy):'')+'</span>'+(canClose()?'<button class="lnk" onclick="closeShiftView()">Close shift</button>':'')+'</div>';
+ if(shiftInferred())return '<div class="sbar warn"><span>Shift running · opening cash not entered</span><button class="lnk" onclick="openShiftView()">Enter</button></div>';
+ return '<div class="sbar warn"><span>Shift not opened</span><button class="lnk" onclick="openShiftView()">Open shift</button></div>'}
 function shiftMenu(){
  const d=today(),r=(S.rec||{})[d]||{};
  modal(`<div class="row"><h3>⏱ Shift</h3><button class="btn g s fix" onclick="modal();render()">Close</button></div>
@@ -893,7 +1064,7 @@ function saveSettings(){
  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
  setTimeout(()=>{psave();save();if(CLOUD)try{syncNow()}catch(e){}
   const d=document.createElement('div');d.id='sv-toast';d.style.cssText='position:fixed;left:50%;top:40%;transform:translateX(-50%);background:#2d8a5a;color:#fff;font-size:20px;font-weight:700;padding:18px 28px;border-radius:14px;z-index:99';d.textContent='✅ Saved';document.body.appendChild(d);
-  setTimeout(()=>{d.remove();S.tab='tables';TV='open';render()},900)},120)}
+  setTimeout(()=>{d.remove();S.tab='tables';render()},900)},120)}
 function exp(){$('#bk').value=JSON.stringify(S);$('#bk').select();try{document.execCommand('copy');alert('Copied. Save it in a note or chat.')}catch(e){}}
 function imp(){try{const o=JSON.parse($('#bk').value);if(o.tables&&o.ing){S=o;S.closed=S.closed||{};CUT=cutOf();render();alert('Imported')}else alert('Invalid data')}catch(e){alert('Invalid data')}}
 const LANGS={en:"English",th:"ไทย"};
