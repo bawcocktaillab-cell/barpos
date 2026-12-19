@@ -125,6 +125,12 @@ details.sec>.in{padding-top:10px}
 .bctl .btn{width:40px;height:40px;padding:0;margin:0;font-size:17px;display:flex;align-items:center;justify-content:center}
 .bctl .q{min-width:24px;text-align:center;font-size:16px;font-weight:600}
 
+/* --- merge drag + origin labels --- */
+.pt.lift{z-index:9;filter:drop-shadow(0 20px 28px rgba(0,0,0,.9));opacity:.98}
+.pt.lift .sl{transform:scale(1.06)}
+.pt.dropt{outline:2px dashed var(--gold);outline-offset:7px;border-radius:14px}
+.pt .frm{color:#e6cfa0;font-weight:600}
+.schip.from{border-color:rgba(242,220,170,.55);background:#1a1016}
 /* --- 3D slab + isometric chairs --- */
 .pt{background:none!important;border:0!important;box-shadow:none!important;overflow:visible}
 .pt.round{border-radius:0}
@@ -624,6 +630,7 @@ function vZone(){
  +pvSwitch()
  +(shown.length?body:'<div class="card" style="text-align:center;padding:26px 14px"><div>No tables yet</div><div class="muted small" style="margin-top:4px">Switch to the floor plan to add your first table.</div></div>')
  +'<div class="pfoot"><button class="btn g s" onclick="newTab()">＋ Open a table by name</button></div>'
+ +'<p class="muted small" style="margin:10px 2px 0">Tap a table to open its bill. Hold a table for a moment, then drag it onto another table to merge the two bills.</p>'
  +shiftBar();
 }
 function vTables(){
@@ -651,15 +658,63 @@ function vTables(){
  +shiftBar();
  planBind();
 }
+let LIFTED=false;
+function dropTarget(cx,cy,skip){
+ const P=document.getElementById('plan');if(!P)return null;
+ let hit=null;
+ P.querySelectorAll('.pt').forEach(o=>{if(o.dataset.id===skip)return;const r=o.getBoundingClientRect();if(cx>=r.left&&cx<=r.right&&cy>=r.top&&cy<=r.bottom)hit=o.dataset.id});
+ return hit;
+}
+function mergeDrag(el,id,P){
+ el.addEventListener('pointerdown',e=>{
+  if(e.button&&e.button!==0)return;
+  const sx=e.clientX,sy=e.clientY,l0=el.style.left,t0=el.style.top;
+  let moved=false,lift=false,timer=null;
+  const stop=()=>{if(timer){clearTimeout(timer);timer=null}};
+  timer=setTimeout(()=>{
+   timer=null;if(moved||!document.body.contains(el))return;
+   if(!S.open[id]){tell('Open a bill on this table first. Then hold it for a moment and drag it onto another table to merge the two bills.');return}
+   lift=true;LIFTED=true;el.classList.add('lift');
+   const tt=S.tables.find(x=>x.id==id);
+   el.style.transform='translate(-50%,-50%) rotate('+(+((tt&&tt.rot)||0))+'deg) scale(1.09)';
+   try{if(navigator.vibrate)navigator.vibrate(12)}catch(_){}
+  },450);
+  try{el.setPointerCapture(e.pointerId)}catch(_){}
+  const mv=ev=>{
+   if(!lift){if(Math.abs(ev.clientX-sx)>8||Math.abs(ev.clientY-sy)>8){moved=true;stop()}return}
+   ev.preventDefault();
+   const r=P.getBoundingClientRect();
+   const x=Math.max(3,Math.min(97,(ev.clientX-r.left)/r.width*100));
+   const y=Math.max(3,Math.min(97,(ev.clientY-r.top)/r.height*100));
+   el.style.left=x.toFixed(1)+'%';el.style.top=y.toFixed(1)+'%';
+   const tgt=dropTarget(ev.clientX,ev.clientY,id);
+   P.querySelectorAll('.pt').forEach(o=>{o.classList.toggle('dropt',!!tgt&&o.dataset.id===tgt)});
+  };
+  const clean=()=>{el.classList.remove('lift');el.style.left=l0;el.style.top=t0;el.style.transform='';P.querySelectorAll('.pt').forEach(o=>o.classList.remove('dropt'));setTimeout(()=>{LIFTED=false},80)};
+  const up=async ev=>{
+   stop();
+   el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',cancel);
+   if(!lift)return;
+   const tgt=dropTarget(ev.clientX,ev.clientY,id);
+   clean();
+   if(!tgt)return;
+   const ok=await mergeBills(tgt,id,true);
+   if(ok&&S.open[tgt])billView(tgt);
+  };
+  const cancel=()=>{stop();el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',cancel);if(lift)clean()};
+  el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',cancel);
+ });
+}
 function planBind(){
  const P=document.getElementById('plan');if(!P)return;
  P.querySelectorAll('.pt').forEach(el=>{
   const id=el.dataset.id;
   el.addEventListener('click',e=>{
+   if(LIFTED){e.preventDefault();e.stopPropagation();return}
    if(PEDIT){e.preventDefault();PSEL=(PSEL==id?null:id);render();return}
    openTable(id);
   });
-  if(!PEDIT)return;
+  if(!PEDIT){mergeDrag(el,id,P);return}
   el.addEventListener('pointerdown',e=>{
    if(e.target&&e.target.className&&String(e.target.className).indexOf('rs')>=0)return;
    const t=S.tables.find(x=>x.id==id);if(!t)return;
@@ -806,8 +861,19 @@ function planBgClear(){S.planImg=null;S.planAR=null;save();modal();render()}
 let BSEAT=null;
 function seatN(b){return b&&b.seats?Object.keys(b.seats).map(Number).filter(n=>b.seats[n]&&b.seats[n].items&&b.seats[n].items.length).sort((a,c)=>a-c):[]}
 function seatAll(b){return b&&b.seats?Object.keys(b.seats).map(Number).filter(n=>b.seats[n]&&b.seats[n].items&&b.seats[n].items.length).sort((a,c)=>a-c):[]}
-function sBill(id){const b=S.open[id];if(!b)return null;if(BSEAT&&b.seats&&b.seats[BSEAT])return b.seats[BSEAT];return b}
-function tableTotal(b){let t=net(b).total;const S2=b.seats||{};Object.keys(S2).forEach(k=>{t+=net(S2[k]).total});return t}
+function sBill(id){const b=S.open[id];if(!b)return null;if(BSEAT){const sc=scopeOf(b,BSEAT);if(sc)return sc}return b}
+function extAll(b){return (b&&b.ext?b.ext:[]).filter(e=>e&&e.items&&e.items.length)}
+function scopeOf(b,key){
+ if(key===null||key===undefined||key==='')return b;
+ if(typeof key==='string')return (b&&b.ext?b.ext:[]).find(e=>('x:'+e.id)===key)||null;
+ return b&&b.seats?b.seats[key]||null:null;
+}
+function scopeName(b,key){
+ if(typeof key==='string'){const e=scopeOf(b,key);if(e)return e.fromName+(e.seat?' · Seat '+e.seat:'')}
+ return 'Seat '+key;
+}
+function scopeKeys(b){const a=seatAll(b).slice();extAll(b).forEach(e=>a.push('x:'+e.id));return a}
+function tableTotal(b){let t=net(b).total;const S2=b.seats||{};Object.keys(S2).forEach(k=>{t+=net(S2[k]).total});extAll(b).forEach(e=>{t+=net(e).total});return t}
 function ensureSeat(id,n){const b=S.open[id];if(!b)return null;b.seats=b.seats||{};if(!b.seats[n])b.seats[n]={items:[],guests:1,t:Date.now(),by:who()};return b.seats[n]}
 function openSeat(id,n){
  if(RO&&!S.open[id]){tell('View only');return}
@@ -826,12 +892,13 @@ function setGuests(id,v){if(S.open[id]){S.open[id].guests=Math.max(0,Math.floor(
 function billView(id){
  const tb=S.open[id];if(!tb)return;
  const b=sBill(id),t=S.tables.find(x=>x.id==id),n=net(b);
- const sn=seatAll(tb),isSeat=!!(BSEAT&&tb.seats&&tb.seats[BSEAT]),grand=tableTotal(tb);
- const strip=sn.length?('<div class="seatstrip"><button class="schip'+(isSeat?'':' on')+'" onclick="BSEAT=null;billView(\''+id+'\')">Table<i>'+fmt(net(tb).total)+'</i></button>'+sn.map(k=>'<button class="schip'+(BSEAT==k?' on':'')+'" onclick="BSEAT='+k+';billView(\''+id+'\')">Seat '+k+'<i>'+fmt(net(tb.seats[k]).total)+'</i></button>').join('')+'</div>'):'';
- modal(`<div class="row"><h3>${t.name}${isSeat?' · Seat '+BSEAT:''}${b.label?' · '+b.label:''}</h3><button class="btn g s fix" onclick="saveBill('${id}',1)">Close</button></div>
+ const sn=scopeKeys(tb),isSeat=!!(BSEAT&&scopeOf(tb,BSEAT)),grand=tableTotal(tb);
+ const strip=sn.length?('<div class="seatstrip"><button class="schip'+(isSeat?'':' on')+'" onclick="BSEAT=null;billView(\''+id+'\')">Table<i>'+fmt(net(tb).total)+'</i></button>'+sn.map(k=>{const sc=scopeOf(tb,k),on=(String(BSEAT)===String(k)),ex=(typeof k==='string');const fr=!!(sc&&sc.from);return '<button class="schip'+(on?' on':'')+(ex||fr?' from':'')+'" title="'+(fr?'from '+esc(sc.from.t)+' · Seat '+sc.from.s:'')+'" onclick="BSEAT='+(ex?"'"+k+"'":k)+';billView(\''+id+'\')">'+esc(scopeName(tb,k))+'<i>'+fmt(net(sc).total)+'</i></button>'}).join('')+'</div>'):'';
+ modal(`<div class="row"><h3>${t.name}${isSeat?' · '+scopeName(tb,BSEAT):''}${b.label?' · '+b.label:''}</h3><button class="btn g s fix" onclick="saveBill('${id}',1)">Close</button></div>
  ${strip}
+ ${(isSeat&&b.from)?`<p class="muted small" style="margin:-4px 0 8px">This seat came from <b>${esc(b.from.t)} · Seat ${b.from.s}</b></p>`:''}
  ${b.items.length?b.items.map((x,i)=>`<div class="bitem"><div class="brow1"><b>${x.name}</b><span>${fmt(x.price*x.qty)}</span></div>
- <div class="brow2"><span class="muted">${fmt(x.price)} × ${fmt(x.qty)}${x.custom?' · custom':''}${x.edited?' · edited':''} · cost ${fmt(recCost(x.rec||[]))}</span><div class="bctl">${RO?'':`<button class="btn g s" onclick="editRec('${id}',${i})">🧪</button>`}${CPE()?`<button class="btn g s" onclick="editLine('${id}',${i})">✏️</button>`:''}<button class="btn g s" onclick="qty('${id}',${i},-1)">−</button><span class="q">${fmt(x.qty)}</span><button class="btn g s" onclick="qty('${id}',${i},1)">+</button></div></div>
+ <div class="brow2"><span class="muted">${fmt(x.price)} × ${fmt(x.qty)}${x.custom?' · custom':''}${x.edited?' · edited':''} · cost ${fmt(recCost(x.rec||[]))}${x.from?`<br><b class="frm">from ${esc(x.from.t)}${x.from.s?' · Seat '+x.from.s:''}</b>`:''}</span><div class="bctl">${RO?'':`<button class="btn g s" onclick="editRec('${id}',${i})">🧪</button>`}${CPE()?`<button class="btn g s" onclick="editLine('${id}',${i})">✏️</button>`:''}<button class="btn g s" onclick="qty('${id}',${i},-1)">−</button><span class="q">${fmt(x.qty)}</span><button class="btn g s" onclick="qty('${id}',${i},1)">+</button></div></div>
  ${(x.rec||[]).length?`<div class="muted small" style="margin-top:4px">${(x.rec||[]).map(r=>esc((ing(r.ing)||{}).name||'?')+' '+fmt(r.ml)+'ml').join(' · ')}</div>`:''}</div>`).join(''):'<p class="muted">No items yet</p>'}
  <div class="row" style="margin-top:10px"><button class="btn" onclick="pickMenu('${id}')">Add item</button><button class="btn g" onclick="custom('${id}')">Add custom</button></div>
  ${isSeat?'':'<div class="row"><div>Guests'+(t.seats?' (of '+t.seats+' seats)':'')+'<input type="number" inputmode="numeric" value="'+(b.guests||'')+'" onchange="setGuests(\''+id+'\',this.value)"></div></div>'}
@@ -848,6 +915,7 @@ function billView(id){
  ${sn.length?`<div class="line"><span>On ${sn.length} seat${sn.length==1?'':'s'}</span><span>${fmt(grand-net(tb).total)}</span></div>`:''}
  <div class="line"><span>Total</span><span class="big">${fmt(grand)} ฿</span></div>`}
  <div style="margin-top:8px"><button class="btn g" onclick="BSEAT=null;splitView('${id}')">➗ Split bill</button><button class="btn g" onclick="BSEAT=null;moveTable('${id}')">↔ Move table</button><button class="btn g" onclick="BSEAT=null;mergeTable('${id}')">⊕ Merge bills</button></div>
+ ${(tb.merges&&tb.merges.length)?`<div style="margin-top:8px">${tb.merges.map(m=>`<button class="btn g" onclick="unmerge('${id}','${m.id}')">↩ Unmerge ${esc(m.name)}</button>`).join(' ')}</div>`:''}
  <div style="margin-top:8px"><button class="btn" style="width:100%;background:#4caf50;color:#fff" onclick="saveBill('${id}')">💾 Save order</button></div>
  <div><button class="btn g s" onclick="printBill('${id}')">🧾 Print bill (with prices)</button><button class="btn g s" onclick="printTicket('${id}',true)">🖨 Print new items</button><button class="btn g s" onclick="reprintTicket('${id}')">🖨 Reprint last ticket</button></div>
  <div style="margin-top:6px"><button class="btn" onclick="payView('${id}','เงินสด')">💵 Pay cash</button><button class="btn" onclick="payView('${id}','โอน')">📱 Pay transfer / card</button><button class="btn r s" onclick="cancelBill('${id}')">Cancel bill</button></div>`);
@@ -927,7 +995,50 @@ function mergeTable(id){
  const o=S.tables.filter(t=>S.open[t.id]&&t.id!=id);
  modal(`<h3>Merge bill from</h3>${o.map(t=>`<div class="line" onclick="doMerge('${id}','${t.id}')"><span>${t.name}</span><b>${fmt(net(S.open[t.id]).total)}</b></div>`).join('')||'<p class="muted">No other open tables</p>'}<button class="btn g" onclick="billView('${id}')">Back</button>`);
 }
-function doMerge(id,from){S.open[id].items.push(...S.open[from].items);S.open[id].guests=(S.open[id].guests||0)+(S.open[from].guests||0);delete S.open[from];gc();billView(id)}
+function tblName(id){const t=S.tables.find(x=>x.id==id);return t?t.name:'Table'}
+function billCount(b){if(!b)return 0;const q=p=>((p&&p.items)||[]).reduce((a,x)=>a+(+x.qty||0),0);return q(b)+seatAll(b).reduce((a,k)=>a+q(b.seats[k]),0)+extAll(b).reduce((a,e)=>a+q(e),0)}
+async function mergeBills(dstId,srcId,askFirst){
+ const a=S.open[dstId],b=S.open[srcId];
+ if(!a||!b||a===b)return false;
+ if(!billCount(b)){tell(tblName(srcId)+' has nothing on its bill to merge');return false}
+ const nm=tblName(srcId),dn=tblName(dstId),n=billCount(b),tot=tableTotal(b);
+ if(askFirst!==false&&!(await yes('Merge '+nm+' into '+dn+'? '+n+' item'+(n==1?'':'s')+', '+fmt(tot)+' ฿ moves to '+dn+'. Each line keeps where it came from, and you can unmerge it from the bill.','Merge tables')))return false;
+ const mg=uid(),dt=S.tables.find(x=>x.id==dstId),st=S.tables.find(x=>x.id==srcId);
+ const dSeats=+((dt&&dt.seats)||0),sSeats=+((st&&st.seats)||0);
+ a.seats=a.seats||{};
+ let next=Math.max(dSeats,...Object.keys(a.seats).map(Number),0);
+ const map=[];
+ seatAll(b).forEach(k=>{next++;map.push([k,next]);
+  a.seats[next]=Object.assign({},b.seats[k],{items:b.seats[k].items.map(x=>Object.assign({},x,{from:{t:nm,s:k,mg:mg}})),from:{t:nm,s:k,mg:mg}})});
+ b.items.forEach(x=>a.items.push(Object.assign({},x,{from:{t:nm,s:null,mg:mg}})));
+ a.merges=a.merges||[];
+ a.merges.push({id:mg,from:srcId,name:nm,ts:Date.now(),guests:b.guests||0,seats:map,dSeats:dSeats,sSeats:sSeats});
+ if(dt)dt.seats=dSeats+sSeats;
+ a.guests=(a.guests||0)+(b.guests||0);
+ delete S.open[srcId];
+ BSEAT=null;save();gc();render();
+ return true;
+}
+async function doMerge(id,from){await mergeBills(id,from,true);if(S.open[id])billView(id)}
+async function unmerge(dstId,mg){
+ const a=S.open[dstId];if(!a)return;
+ const m=(a.merges||[]).find(x=>x.id===mg);if(!m)return;
+ if(!(await yes('Unmerge '+m.name+' back to its own table? Its lines and seats go back to '+m.name+'.','Unmerge')))return;
+ const strip=x=>{const y=Object.assign({},x);delete y.from;return y};
+ const back={items:[],seats:{},disc:0,svc:S.svc||0,t:Date.now(),by:who(),guests:m.guests||0};
+ a.items=(a.items||[]).filter(x=>{if(x.from&&x.from.mg===mg){back.items.push(strip(x));return false}return true});
+ (m.seats||[]).forEach(([oldK,newK])=>{const sc=a.seats&&a.seats[newK];if(!sc)return;
+  const o=Object.assign({},sc);o.items=(sc.items||[]).map(strip);delete o.from;
+  back.seats[oldK]=o;delete a.seats[newK]});
+ const ex=S.open[m.from];
+ if(ex){ex.items=(ex.items||[]).concat(back.items);ex.seats=Object.assign(ex.seats||{},back.seats);ex.guests=(ex.guests||0)+back.guests}
+ else S.open[m.from]=back;
+ const dt=S.tables.find(x=>x.id==dstId);
+ if(dt)dt.seats=Math.max(0,+((dt.seats)||0)-(m.sSeats||0));
+ a.merges=(a.merges||[]).filter(x=>x.id!==mg);
+ a.guests=Math.max(0,(a.guests||0)-(m.guests||0));
+ BSEAT=null;save();gc();render();billView(dstId);
+}
 const CRS=['Customer changed mind','Wrong order / staff mistake','Customer left','Drink not available','Test / entered by mistake'];
 async function cancelBill(id){BSEAT=null;const b=S.open[id];if(!b)return;if(!b.items.length){if(await yes('Cancel this bill? (No stock deducted, no sale recorded)')){delete S.open[id];gc();modal();render()}return}
  window._cid=id;modal(`<h3>Cancel this bill</h3><p class="muted">No stock deducted, no sale recorded. A CANCELLED slip is printed. Pick or type the reason (required).</p>${CRS.map((r,i)=>`<button class="btn g" style="width:100%;text-align:left" data-i="${i}" onclick="$('#cr').value=CRS[+this.dataset.i]">${esc(r)}</button>`).join('')}<input id="cr" placeholder="Reason for cancelling"><button class="btn r" onclick="doCancel()">Confirm cancel</button><button class="btn g" onclick="billView('${id}')">Back</button>`)}
@@ -961,20 +1072,22 @@ function pmDel(id,i){const m=[...pmeths()];if(m.length<2){tell('Keep at least on
 async function closeBill(id,pay,x){if(needShift())return;
  if(locked(today())){tell('Today is closed, so bills cannot be paid.\nGo to Report > Reopen day first.');return}
  const tb=S.open[id];if(!tb)return;
- const isSeat=!!(BSEAT&&tb.seats&&tb.seats[BSEAT]);
- const parts=(isSeat?[tb.seats[BSEAT]]:[tb].concat(seatAll(tb).map(k=>tb.seats[k]))).filter(p=>p&&p.items&&p.items.length);
+ const isSeat=!!(BSEAT&&scopeOf(tb,BSEAT));
+ const parts=(isSeat?[scopeOf(tb,BSEAT)]:[tb].concat(scopeKeys(tb).map(k=>scopeOf(tb,k)))).filter(p=>p&&p.items&&p.items.length);
  const lines=[];parts.forEach(p=>lines.push(...p.items));
  if(!lines.length){tell('The bill is empty');return}
  const tot=parts.reduce((a,p)=>a+net(p).total,0),sub=parts.reduce((a,p)=>a+net(p).sub,0),
        disc=parts.reduce((a,p)=>a+net(p).disc,0),sv=parts.reduce((a,p)=>a+net(p).sv,0),
        dp=parts.reduce((a,p)=>a+(p.dt=='p'?(+p.dv||0):0),0);
- if(!x&&!(await yes(`Close ${isSeat?'seat '+BSEAT:'the whole table'} ${fmt(tot)} ฿ (${PAYL(pay)}) and deduct stock?`)))return;
+ if(!x&&!(await yes(`Close ${isSeat?scopeName(tb,BSEAT):'the whole table'} ${fmt(tot)} ฿ (${PAYL(pay)}) and deduct stock?`)))return;
  lines.forEach(it=>(it.rec||[]).forEach(r=>{const i=ing(r.ing);if(i)i.stock-=r.ml*it.qty}));
  const tn=(S.tables.find(t=>t.id==id)||{}).name||'';
- S.sales.push({id:uid(),date:today(),ts:Date.now(),by:who(),openedBy:tb.by||'',table:tn+(isSeat?' · Seat '+BSEAT:'')+(tb.label?' ('+tb.label+')':''),pay,...(x||{}),guests:isSeat?1:(tb.guests||0),items:lines,sub,disc,dp,sv,total:tot,cost:parts.reduce((a,p)=>a+bcost(p),0)});
+ S.sales.push({id:uid(),date:today(),ts:Date.now(),by:who(),openedBy:tb.by||'',table:tn+(isSeat?' · '+scopeName(tb,BSEAT):'')+(tb.label?' ('+tb.label+')':''),pay,...(x||{}),guests:isSeat?1:(tb.guests||0),items:lines,sub,disc,dp,sv,total:tot,cost:parts.reduce((a,p)=>a+bcost(p),0)});
  if(isSeat){
-  delete tb.seats[BSEAT];BSEAT=null;
-  if(!tb.items.length&&!seatAll(tb).length)delete S.open[id];
+  if(typeof BSEAT==='string'&&tb.ext)tb.ext=tb.ext.filter(e=>('x:'+e.id)!==BSEAT);
+  else delete tb.seats[BSEAT];
+  BSEAT=null;
+  if(!tb.items.length&&!seatAll(tb).length&&!extAll(tb).length)delete S.open[id];
  }else delete S.open[id];
  gc();modal();render();
  const sl=S.sales[S.sales.length-1];
@@ -1593,7 +1706,7 @@ const T=s=>'\x01'+s,LINE=()=>'-'.repeat(COLS());
 function receiptLines(s){
  const L=[];if(logoOK())L.push('\x03LOGO');L.push(T(PS.shop||'Seadation POS'));L.push(T('RECEIPT'));
  L.push(new Date(s.ts).toLocaleString(LOC),s.table+(s.guests?'  ('+s.guests+' guests)':''),LINE());
- s.items.forEach(x=>{L.push(x.name+' x'+fmt(x.qty)+'\t'+fmt(x.price*x.qty));if(PS.billIng)(x.rec||[]).forEach(r=>{const g=ing(r.ing);L.push('\x04    '+(g?g.name:'?')+' '+fmt(r.ml)+'ml')})});
+ s.items.forEach(x=>{L.push(x.name+' x'+fmt(x.qty)+'\t'+fmt(x.price*x.qty));if(x.from)L.push('\x04  from '+x.from.t+(x.from.s?' · Seat '+x.from.s:''));if(PS.billIng)(x.rec||[]).forEach(r=>{const g=ing(r.ing);L.push('\x04    '+(g?g.name:'?')+' '+fmt(r.ml)+'ml')})});
  L.push(LINE());
  if(s.disc||s.sv)L.push('Subtotal\t'+fmt(s.sub));
  if(s.disc)L.push('Discount'+(s.dp?' '+s.dp+'%':'')+'\t-'+fmt(s.disc));
@@ -1659,19 +1772,20 @@ async function reprintTicket(id){
  for(const k in g)await sendJob(ticketLines(id,g[k],b.lastTk.note,true),{cut:true})}
 function billLines(id){
  const tb=S.open[id],t=S.tables.find(x=>x.id==id);
- const isSeat=!!(BSEAT&&tb.seats&&tb.seats[BSEAT]),b=isSeat?tb.seats[BSEAT]:tb,n=net(b),L=[];
+ const isSeat=!!(BSEAT&&scopeOf(tb,BSEAT)),b=isSeat?scopeOf(tb,BSEAT):tb,n=net(b),L=[];
  if(logoOK())L.push('\x03LOGO');L.push(T(PS.shop||'Seadation POS'));L.push(T('BILL (not paid yet)'));
- L.push(new Date().toLocaleString(LOC),(t?t.name:'')+(isSeat?' · Seat '+BSEAT:'')+(tb.label?' · '+tb.label:'')+(tb.guests?'  ('+tb.guests+' guests)':''),LINE());
- const push=x=>{L.push(x.name+' x'+fmt(x.qty)+'\t'+fmt(x.price*x.qty));if(PS.billIng)(x.rec||[]).forEach(r=>{const g=ing(r.ing);L.push('\x04    '+(g?g.name:'?')+' '+fmt(r.ml)+'ml')})};
+ L.push(new Date().toLocaleString(LOC),(t?t.name:'')+(isSeat?' · '+scopeName(tb,BSEAT):'')+(tb.label?' · '+tb.label:'')+(tb.guests?'  ('+tb.guests+' guests)':''),LINE());
+ const push=x=>{L.push(x.name+' x'+fmt(x.qty)+'\t'+fmt(x.price*x.qty));if(x.from)L.push('\x04  from '+x.from.t+(x.from.s?' · Seat '+x.from.s:''));if(PS.billIng)(x.rec||[]).forEach(r=>{const g=ing(r.ing);L.push('\x04    '+(g?g.name:'?')+' '+fmt(r.ml)+'ml')})};
  if(isSeat){
   b.items.forEach(push);L.push(LINE());
   if(n.disc||n.sv)L.push('Subtotal\t'+fmt(n.sub));
   if(n.disc)L.push('Discount'+(b.dt=='p'?' '+b.dv+'%':'')+'\t-'+fmt(n.disc));
   if(n.sv)L.push('Service\t'+fmt(n.sv));
-  L.push('SEAT '+BSEAT+' TOTAL\t'+fmt(n.total),LINE());
+  L.push(scopeName(tb,BSEAT).toUpperCase()+' TOTAL\t'+fmt(n.total),LINE());
  }else{
   if(tb.items.length)tb.items.forEach(push);
   seatAll(tb).forEach(k=>{const sb=tb.seats[k];if(!sb.items.length)return;L.push(T('Seat '+k));sb.items.forEach(push);const nn=net(sb);L.push('\x04  seat '+k+'\t'+fmt(nn.total))});
+  extAll(tb).forEach(e=>{L.push(T('FROM '+e.fromName+(e.seat?' · Seat '+e.seat:'')));e.items.forEach(push);L.push('\x04  '+(e.fromName+(e.seat?' · Seat '+e.seat:''))+'\t'+fmt(net(e).total))});
   L.push(LINE(),'TOTAL\t'+fmt(tableTotal(tb)),LINE());
  }
  if(PS.foot)L.push(T(PS.foot));return L}
