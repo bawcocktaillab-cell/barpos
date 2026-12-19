@@ -80,6 +80,11 @@ details.sec>.in{padding-top:10px}
 .pt.bar{background:linear-gradient(180deg,#28222f,#100d14);border-color:rgba(216,181,106,.6);box-shadow:inset 0 1px 0 rgba(242,220,170,.18),0 6px 16px rgba(0,0,0,.5)}
 .pt.edit{border-style:dashed;border-color:rgba(216,181,106,.75);touch-action:none}
 .pt.sel{border-style:solid;box-shadow:0 0 0 2px var(--gold),0 8px 20px rgba(0,0,0,.5)}
+.pt .in{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:100%;height:100%}
+.rh{position:absolute;right:0;top:0;width:30px;height:30px;border-radius:0 12px 0 12px;background:rgba(242,220,170,.95);display:flex;align-items:center;justify-content:center;font-size:15px;line-height:1;color:#161014;touch-action:none;box-shadow:-2px 2px 8px rgba(0,0,0,.35)}
+.pt.tiny{padding:2px}
+.pt .n.xs{font-size:9.5px;line-height:1.05;white-space:normal;word-break:break-word;max-height:2.3em}
+.pt .t.xs{font-size:11.5px}
 .stools{display:flex;gap:3px;justify-content:center;margin-top:2px}
 .stools i{width:6px;height:6px;border-radius:50%;background:rgba(216,181,106,.5)}
 .pt.busy .stools i{background:rgba(242,220,170,.85)}
@@ -463,23 +468,31 @@ function freeSpot(){
  return{x:50,y:50};
 }
 function planTile(t){
- const b=S.open[t.id],sh=tShape(t),w=tWidth(t),n=b?net(b):null;
+ const b=S.open[t.id],sh=tShape(t),w=tWidth(t),h=tH(t),tiny=(w<17||(h&&h<13)),rot=+t.rot||0;
+ const n=b?net(b):null;
  const mins=b&&b.t?Math.max(0,Math.round((Date.now()-b.t)/60000)):0;
+ const nm='<span class="n'+(tiny?' xs':'')+'">'+esc(t.name)+'</span>';
  let inner;
  if(sh=='bar'){const st=Math.min(9,+t.seats||0);
-  inner='<span class="n">'+esc(t.name)+'</span>'+(b?'<span class="t">'+fmt(n.total)+' ฿</span><span class="s">'+(b.guests||0)+' guest'+((b.guests||0)==1?'':'s')+'</span>':'<span class="s">'+(t.seats?t.seats+' stools':'Free')+'</span>')+'<span class="stools">'+'<i></i>'.repeat(st)+'</span>';
+  inner=nm+(b?'<span class="t'+(tiny?' xs':'')+'">'+fmt(n.total)+' ฿</span>'+(tiny?'':'<span class="s">'+(b.guests||0)+' guest'+((b.guests||0)==1?'':'s')+'</span>'):'<span class="s">'+(t.seats?t.seats+' stools':'Free')+'</span>')+(tiny?'':'<span class="stools">'+'<i></i>'.repeat(st)+'</span>');
  }else{
-  inner='<span class="n">'+esc(t.name)+'</span>'+(b?'<span class="t">'+fmt(n.total)+' ฿</span><span class="s">'+(b.guests||0)+(t.seats?'/'+t.seats:'')+' · '+mins+"'</span>":'<span class="s">'+(t.seats?seatTxt(t.seats):'Free')+'</span>');
+  const showSeats=(+t.seats||0)>1&&!tiny;
+  inner=nm+(b?'<span class="t'+(tiny?' xs':'')+'">'+fmt(n.total)+' ฿</span>'+(tiny?'':'<span class="s">'+(b.guests||0)+(t.seats?'/'+t.seats:'')+' · '+mins+"'</span>"):(showSeats?'<span class="s">'+seatTxt(t.seats)+'</span>':''));
  }
- const cls='pt '+sh+(b?' busy':'')+(PEDIT?' edit':'')+(PSEL==t.id?' sel':'');
- return '<button class="'+cls+'" data-id="'+t.id+'" style="left:'+t.x+'%;top:'+t.y+'%;width:'+w+'%'+(tH(t)?';height:'+tH(t)+'%':';aspect-ratio:'+tAspect(t))+'">'+inner+(PEDIT&&PSEL==t.id?'<span class="rs" data-rs="'+t.id+'">⤡</span>':'')+'</button>';
+ const cls='pt '+sh+(b?' busy':'')+(PEDIT?' edit':'')+(PSEL==t.id?' sel':'')+(tiny?' tiny':'');
+ const sty='left:'+t.x+'%;top:'+t.y+'%;width:'+w+'%'+(h?';height:'+h+'%':';aspect-ratio:'+tAspect(t))+';transform:translate(-50%,-50%) rotate('+rot+'deg)';
+ const handles=PEDIT&&PSEL==t.id
+   ?(tiny?'':'<span class="rh" data-rh="'+t.id+'" title="Turn"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#161014" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3.2-6.9"/><path d="M21 4v5h-5"/></svg></span>')+'<span class="rs" data-rs="'+t.id+'"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#161014" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 20 4"/><path d="M14 4h6v6"/><path d="M10 20H4v-6"/></svg></span>'
+   :'';
+ return '<button class="'+cls+'" data-id="'+t.id+'" style="'+sty+'">'
+  +'<span class="in" style="transform:rotate('+(-rot)+'deg)">'+inner+'</span>'+handles+'</button>';
 }
 function editBar(t){
  return '<div class="card esheet"><div class="row"><input value="'+esc(t.name)+'" placeholder="Table name" onchange="tblSet(\''+t.id+'\',\'name\',this.value)"><button class="btn r s fix" onclick="delTable(\''+t.id+'\')">Delete</button></div>'
  +'<div class="row" style="margin-top:8px"><button class="btn g s fix" onclick="tblSeats(\''+t.id+'\',-1)">−</button><span class="fix" style="min-width:72px;text-align:center;font-size:14px">'+(+t.seats||0)+' seats</span><button class="btn g s fix" onclick="tblSeats(\''+t.id+'\',1)">+</button>'
  +'<select onchange="tblSet(\''+t.id+'\',\'shape\',this.value)">'+Object.keys(SHAPES).map(k=>'<option value="'+k+'"'+(tShape(t)==k?' selected':'')+'>'+SHAPES[k]+'</option>').join('')+'</select></div>'
  +'<div class="row" style="margin-top:8px"><select onchange="tblSet(\''+t.id+'\',\'zone\',this.value)">'+zoneOpts(t)+'</select><button class="btn g s fix" onclick="newZone()">＋ Zone</button></div>'
- +'<p class="muted small" style="margin:10px 2px 0">Drag the gold corner to size this table. <button class="lnk" onclick="tblSizeReset(\''+t.id+'\')">Reset size</button></p></div>';
+ +'<p class="muted small" style="margin:10px 2px 0">Drag the corner to size it, the round handle to turn it'+(t.rot?' (now '+t.rot+'°)':'')+'. <button class="lnk" onclick="tblChair(\''+t.id+'\')">Chair size</button> · '+(t.rot?'<button class="lnk" onclick="tblRotReset(\''+t.id+'\')">Reset angle</button> · ':'')+'<button class="lnk" onclick="tblSizeReset(\''+t.id+'\')">Reset size</button></p></div>';
 }
 let PV='plan';
 function setPV(v){PV=(v=='zone'?'zone':'plan');PEDIT=false;PSEL=null;render()}
@@ -538,7 +551,10 @@ function vTables(){
  planFit();
  const st=tblStat(),list=st.list;
  const ar=S.planAR||.7576;
- const bg=S.planImg?"background-image:linear-gradient(rgba(10,7,11,.46),rgba(10,7,11,.58)),url('"+S.planImg+"');aspect-ratio:"+ar+';':'';
+ const vh=(window.visualViewport?window.visualViewport.height:window.innerHeight)||800;
+ const cap=Math.max(280,Math.round((vh-250)*ar));
+ const fit='max-width:min(100%,'+cap+'px);margin:0 auto;';
+ const bg=(S.planImg?"background-image:linear-gradient(rgba(10,7,11,.46),rgba(10,7,11,.58)),url('"+S.planImg+"');aspect-ratio:"+ar+';':'')+fit;
  const sel=PSEL?S.tables.find(t=>t.id==PSEL):null;
  $('#m').innerHTML=
  '<div class="phead"><div><h2>Floor plan</h2><div class="muted small">'+st.line+'</div></div>'
@@ -582,7 +598,32 @@ function planBind(){
    el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
   });
  });
+ P.querySelectorAll('.rh').forEach(h=>{
+  h.addEventListener('click',e=>{e.preventDefault();e.stopPropagation()});
+  h.addEventListener('pointerdown',e=>{
+   e.preventDefault();e.stopPropagation();
+   const id=h.dataset.rh,t=S.tables.find(x=>x.id==id);if(!t)return;
+   const el=P.querySelector('.pt[data-id="'+id+'"]');if(!el)return;
+   const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+   const a0=Math.atan2(e.clientY-cy,e.clientX-cx)*180/Math.PI,rot0=+t.rot||0;
+   try{h.setPointerCapture(e.pointerId)}catch(_){}
+   const inn=el.querySelector('.in');
+   const mv=ev=>{
+    const a=Math.atan2(ev.clientY-cy,ev.clientX-cx)*180/Math.PI;
+    let val=((rot0+(a-a0))%360+360)%360;
+    const near=Math.round(val/45)*45;
+    let snap=Math.round(val/5)*5;
+    if(Math.abs(val-near)<=6)snap=near%360;
+    t.rot=snap;
+    el.style.transform='translate(-50%,-50%) rotate('+snap+'deg)';
+    if(inn)inn.style.transform='rotate('+(-snap)+'deg)';
+   };
+   const up=()=>{h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up);h.removeEventListener('pointercancel',up);save();render()};
+   h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up);
+  });
+ });
  P.querySelectorAll('.rs').forEach(h=>{
+  h.addEventListener('click',e=>{e.preventDefault();e.stopPropagation()});
   h.addEventListener('pointerdown',e=>{
    e.preventDefault();e.stopPropagation();
    const id=h.dataset.rs,t=S.tables.find(x=>x.id==id);if(!t)return;
@@ -590,9 +631,13 @@ function planBind(){
    const el=P.querySelector('.pt[data-id="'+id+'"]'),eb=el?el.getBoundingClientRect():null;
    const sw=eb?eb.width/r.width*100:tWidth(t),sh0=eb?eb.height/r.height*100:20;
    try{h.setPointerCapture(e.pointerId)}catch(_){}
+   const rad=-((+t.rot||0)*Math.PI/180);
    const mv=ev=>{
-    const w=Math.max(9,Math.min(100,sw+(ev.clientX-sx)/r.width*100));
-    const hh=Math.max(6,Math.min(100,sh0+(ev.clientY-sy)/r.height*100));
+    const dxs=ev.clientX-sx,dys=ev.clientY-sy;
+    const dx=dxs*Math.cos(rad)-dys*Math.sin(rad);
+    const dy=dxs*Math.sin(rad)+dys*Math.cos(rad);
+    const w=Math.max(12,Math.min(100,sw+dx/r.width*100));
+    const hh=Math.max(9,Math.min(100,sh0+dy/r.height*100));
     t.w=+w.toFixed(1);t.h=+hh.toFixed(1);
     if(el){el.style.width=t.w+'%';el.style.height=t.h+'%';el.style.aspectRatio='auto'}
    };
@@ -602,7 +647,9 @@ function planBind(){
  });
 }
 function tblSeats(id,d){const t=S.tables.find(x=>x.id==id);if(!t)return;t.seats=Math.max(0,Math.min(12,(+t.seats||0)+d));save();render()}
-function tblSizeReset(id){const t=S.tables.find(x=>x.id==id);if(!t)return;delete t.w;delete t.h;save();render()}
+function tblChair(id){const t=S.tables.find(x=>x.id==id);if(!t)return;t.w=15;t.h=12;save();render()}
+function tblSizeReset(id){const t=S.tables.find(x=>x.id==id);if(!t)return;delete t.w;delete t.h;delete t.rot;save();render()}
+function tblRotReset(id){const t=S.tables.find(x=>x.id==id);if(!t)return;delete t.rot;save();render()}
 function tblSet(id,k,v){const t=S.tables.find(x=>x.id==id);if(!t)return;if(k=='name'&&!String(v).trim())return;if(k=='shape'){t.shape=v;delete t.w;delete t.h}else if(k=='zone'){if(v)t.zone=v;else delete t.zone}else t[k]=v;save();render()}
 function planAdd(){
  const n=S.tables.filter(t=>!t.tmp).length+1;
