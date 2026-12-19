@@ -4,36 +4,118 @@
 <title>Seadation POS</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0f1114"><link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAAFiUlEQVR4nO3dUY4TSRBF0ewR/wwSm5mlzApZCtuZJcxHSaZkt8GuyMx4L+Ke/0ZVkbej7DY0H1+/fR/AVX9lXwC8ERBCCAghBIQQAkIIASGEgBBCQAghIIQQEEIICCEEhBACQggBIeRL9gVI+O/HPxe+6u9/f06/EjsfDf8+0LVcXtEwqRYBrSvm9zr0VDmgrG4eFS6pWkA60TxTLKY6Aemnc1YmI/uAvLp55F6ScUDu6Zz5ZmQZUKV0zhwzMguoajpnXhnZBNQhnTOXjDw+C+tWz/C5ZfUN5DLHdcRXkW5ApHMmm5HoI4x67sgORDEg2WHl0hyL1iNMc0ZqpB5nQhuIel4kNSiVgKSGok9nXPmPMJ1ZOEp/nCVvIOoJSh9gZkDpN19D7hjTAqKeiRKHmRMQ9UyXNdKEgKhnkZTB7g6IepbaP96tAVHPBpuHvC8g6tlm56g3BUQ9m20buMpHGTC1IyDWT4o9Y18eEPUk2jD8tQFRT7rVR8BrIIQsDIj1I2LpQawKiHqkrDuOJQFRj6BFh8JrIITMD4j1I2vF0bCBEDI5INaPuOkHNDMg6rEw95jUf1N9+j9bSSf+bTltAy26T/HxraY/VYMX0W0bsrjxOQFZ3CrOZh2ZwQYaLQN1ueUJAe25VZeBTmE0Uo8NdGjSkNdtRgPafLdew9UXn6fTBurA7jvELyC7Eb/O8dZCAWXdsOOg/8h0mH4b6FCsId/buR5Q+j2nX0AZkUm6bqBKrL8TvAOyHv3B/Ra8AxrmB2B98YeLAUndudTFmLo8Q/sNdHBsyPGaHxUJyE6Nesa1gDRvXvOqPqV5qdeuqtQG0jyYOxYX+bpSAY1yx6OvWkBDuyHla7umYECy6tUzLgRkMQXBixS8pEcXLrLsBrI4sALKBjSUGtK5kukqBzQ0Tk7hGtYpHlC62vWMDgElHmH5esa7AZlOxPSyU7w7q/ob6LC/oSbVdglosyb1jFYBbTvUPvWMVgGNZke7R6+AxvqGujXaLqCx8oy71TN6BrRIw3pG24CmH3bPekbbgEbjI5+rb0BjXkOdW2wd0Jhx9p3rGQQU1LyeQUCDCGIIaIyrDVHeIKCbd2ugngMB/fJ6E9RzQ0Bvo56z9wIq/793Ece7R8wGuvf7hijsDgF94lkl1POIgD732Ar1fIqAEEJAT51XDuvnmY+v376/+zUdpvn4ZqTnXf8RGwghBIQQAkIIASHkSkDlP9Do6dqxsoEQQkAIuRgQT7FiLh8oGwghBIQQAkLI9YB4GVRG5CjZQAgJBcQSKiB4iGwghBAQQqIB8RSzFj8+NhBCJgTEEjI15eDYQAiZExBLyM6sI2MDIWRaQCwhIxMPiw2EkJkBsYQszD2myRuIhsRNPyAeYQiZHxBLSNaKo/ky/U8UMX1YwT+w6u9mWPIIYwkJWnQoq14D0ZCUdcex8EU0DYlYehC8C0PI2oBYQulWH8GVX3H3rqpvQPRt+Abe8QhjD6XYM3ZeAyFkU0Asoc22DXzfBqKhbXaOeusjjIY22Dzk3a+BaGip/eNNeBFNQ4ukDDbnXRgNTZc10rS38TQ0UeIwM38ORENT5I4x+QeJNBSUPsAdn4W9gs/L3pWezkHlowyRcbjQGZdKQENpKOKkBqXyCDvjcfaMVDoHoQ10IzgmBZpjUQxoqA4rkexAFB9hZzzOZNM5qAd06JmReDoH0UfYHYtRzuVyyx4b6KbDKnJJ52AW0KFqRl7pHCwDOlTKyDGdg3FAB/eMfNM52Ad041WSezc3dQI66GdUJp1DtYDOdGIqFs1Z5YBuskoq3M1Ni4DurOupQzF3Ogb06FpSDXN5REAI8fgsDLIICCEEhBACQggBIYSAEEJACCEghBAQQggIIQSEEAJCCAEhhIAQ8j9rH8bW5+hMrQAAAABJRU5ErkJggg==">
 <style>
-*{box-sizing:border-box}:root{color-scheme:dark}html{-webkit-text-size-adjust:100%;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}body{margin:0;font-size:16px;line-height:1.4;font-family:var(--ff,Tinos,"Times New Roman",Times,"Liberation Serif","Noto Serif Thai","Noto Serif",serif);background:#16181d;color:#fff;padding-bottom:70px}
-header{padding:10px 14px;background:#0f1114;border-bottom:1px solid #262a33;position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center}
-header b{font-size:19px;font-weight:600}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#0f1114;border-top:1px solid #333;z-index:5}
-nav button{flex:1;padding:13px 2px;background:none;border:0;border-top:3px solid transparent;color:#c3c8d2;font-size:14px;font-weight:500}
-nav button.on{color:#ffc766;font-weight:600;border-top-color:#ffb84d;background:#171a20}
-main{padding:12px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px}
-.tbl{background:#1c2028;border-radius:14px;padding:8px 4px 8px;text-align:center;border:2px solid #5a6374}.tbl b{font-size:18px;font-weight:600;color:#fff}.ts{width:100%;max-height:76px;display:block;margin:0 auto 2px}.tp{fill:#3a404c;stroke:#5a6170;stroke-width:1.5}.ch{fill:#4a5060}.ch.on{fill:#ffb84d}.tbl.busy .tp{fill:#a8620f;stroke:#ffb84d}.card.pres{border-color:#4aa3ff!important}.tbl.pres{border-color:#4aa3ff;box-shadow:0 0 0 2px #4aa3ff55}
-.tbl.busy{background:#2e2417;border-color:#ffb84d}
-.tbl small{display:block;color:#e4e7ee;font-size:14px;margin-top:3px}
-.card{background:#21252d;border:1px solid #2c313b;border-radius:14px;padding:14px;margin-bottom:12px}details.sec{margin-bottom:12px}details.sec>summary{list-style:none;cursor:pointer;font-weight:600;font-size:17px;padding:13px 14px;background:#2a2f39;border-radius:12px;color:#ffb84d}details.sec>summary::-webkit-details-marker{display:none}details.sec[open]>summary{border-radius:12px 12px 0 0}details.sec>.in{padding-top:8px}
-button,select,input{font-size:17px;font-family:inherit}
-.btn{background:#ffb84d;color:#111;border:0;border-radius:10px;padding:12px 16px;font-weight:600;margin:3px 3px 3px 0}
-.btn.g{background:#2b313c;color:#fff;border:1px solid #6b7588}.btn.r{background:#c0392b;color:#fff}.btn.s{padding:7px 11px;font-size:15px}
-input,select{background:#14161b;color:#eee;border:1px solid #6b7588;border-radius:8px;padding:10px;width:100%;margin:3px 0}
-.row{display:flex;gap:6px;align-items:center}.row>*{flex:1}.row>.fix{flex:none}
-.line{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #333;gap:8px}
-.muted{color:#bcc2ce;font-size:14px}.big{font-size:23px;font-weight:600;color:#ffb84d}.warn{color:#ff6b5e}
-h3{margin:4px 0 8px}
-.modal{position:fixed;inset:0;background:#000b;z-index:20;overflow:auto;padding:12px}
-.modal>div{background:#1b1e25;border-radius:16px;padding:16px;max-width:560px;margin:0 auto;border:1px solid #2c313b}
-.tag{display:inline-block;background:#333;border-radius:6px;padding:2px 7px;font-size:12px;margin:2px}
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#0a080b;--panel:#141118;--panel2:#1b1720;--line:#2a232e;--line2:#3b3244;--gold:#d8b56a;--gold2:#f2dcaa;--ox:#6d1a24;--ox2:#9e2b3c;--ink:#f4eee3;--muted:#9b9187;--ok:#6fbf8a;--bad:#d9534f}
+html{-webkit-text-size-adjust:100%;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+body{margin:0;font-size:16px;line-height:1.45;font-family:var(--ff,Tinos,"Times New Roman",Times,"Liberation Serif","Noto Serif Thai","Noto Serif",serif);color:var(--ink);background:radial-gradient(120% 50% at 50% -10%,#26111b 0%,rgba(38,17,27,0) 60%) no-repeat,var(--bg);background-attachment:fixed;padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 16px;background:rgba(10,8,11,.93);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+header b{font-size:13.5px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);white-space:nowrap}
+#hd{display:flex;align-items:center;gap:8px}
+.pill{font-family:inherit;font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:7px 11px;border-radius:999px;border:1px solid var(--line2);color:var(--muted);background:none;line-height:1}
+.pill.on{color:var(--gold2);border-color:rgba(216,181,106,.5);background:rgba(216,181,106,.09)}
+.ico{background:none;border:0;color:var(--ink);font-size:20px;line-height:1;padding:2px 4px 6px;font-family:inherit}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:rgba(10,8,11,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border:0;color:var(--muted);font-family:inherit;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;padding:16px 2px 17px;position:relative;line-height:1}
+nav button.on{color:var(--gold)}
+nav button.on:before{content:"";position:absolute;left:50%;top:0;transform:translateX(-50%);width:28px;height:2px;background:var(--gold)}
+main{padding:14px}
+h2{font-size:21px;font-weight:600;margin:0;line-height:1.2}
+h3{margin:0 0 10px;font-size:19px;font-weight:600}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.muted{color:var(--muted);font-size:14px}
+.small{font-size:12.5px;line-height:1.35}
+.big{font-size:22px;font-weight:600;color:var(--gold2)}
+.warn{color:#e2a877}
+.line{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.line:last-child{border-bottom:0}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1;min-width:0}
+.row>.fix{flex:none}
+button,select,input,textarea{font-size:16px;font-family:inherit}
+.btn{background:var(--gold);color:#161014;border:0;border-radius:12px;padding:13px 16px;font-weight:600;margin:3px 3px 3px 0;line-height:1.2}
+.btn.g{background:transparent;color:var(--ink);border:1px solid var(--line2)}
+.btn.r{background:var(--ox2);color:#fff}
+.btn.s{padding:9px 12px;font-size:14px;border-radius:10px}
+.btn:active{opacity:.85}
+input,select,textarea{background:#0f0c12;color:var(--ink);border:1px solid var(--line2);border-radius:10px;padding:11px;width:100%;margin:4px 0;-webkit-appearance:none;appearance:none}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--gold)}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:32px}
+input[type=checkbox]{width:auto;margin:0 8px 0 0;-webkit-appearance:auto;appearance:auto}
+input[type=file]{padding:10px;font-size:14px;background:#0f0c12}
+input[type=file]::file-selector-button{background:var(--gold);color:#161014;border:0;border-radius:9px;padding:10px 14px;margin-right:12px;font-family:inherit;font-weight:600;font-size:14px}
+details.sec{margin-bottom:12px}
+details.sec>summary{list-style:none;cursor:pointer;font-weight:600;font-size:16px;padding:15px 16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;color:var(--gold2)}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec[open]>summary{border-radius:14px 14px 0 0;border-bottom-color:transparent}
+details.sec>.in{padding-top:10px}
+.tag{display:inline-block;background:var(--panel2);border:1px solid var(--line2);border-radius:6px;padding:2px 7px;font-size:12px;margin:2px}
+.modal{position:fixed;inset:0;background:rgba(4,3,6,.74);z-index:20;overflow:auto;padding:14px;-webkit-overflow-scrolling:touch}
+.modal>div{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;max-width:560px;margin:0 auto 40px}
+/* ---- view toggle + zone view ---- */
+.seg{display:flex;background:#0f0c12;border:1px solid var(--line2);border-radius:12px;padding:3px;margin:0 0 14px}
+.seg button{flex:1;background:none;border:0;color:var(--muted);font-family:inherit;font-size:14px;font-weight:600;padding:10px 6px;border-radius:9px;margin:0}
+.seg button.on{background:var(--panel2);color:var(--gold2);box-shadow:inset 0 0 0 1px rgba(216,181,106,.4)}
+.zhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:16px 2px 8px}
+.zhead b{font-size:15px;color:var(--gold2)}
+.zgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.zt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:14px 8px;min-height:92px;background:linear-gradient(180deg,#221c28,#161119);border:1px solid rgba(216,181,106,.4);border-radius:14px;color:var(--ink);font-family:inherit;margin:0;text-align:center;overflow:hidden}
+.zt.busy{background:linear-gradient(180deg,#8f2436,#4d1019);border-color:rgba(242,220,170,.9);box-shadow:0 0 0 1px rgba(216,181,106,.35)}
+.zt .n{font-size:14px;font-weight:600;color:#efe6d6;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zt .t{font-size:17px;font-weight:600;color:var(--gold2);line-height:1.1}
+.zt .s{font-size:11.5px;color:#a99d90;white-space:nowrap}
+.zt.busy .s{color:#f0d3ad}
+.pfoot{display:flex;margin-top:12px}
+/* ---- floor plan ---- */
+.phead{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:2px 0 12px}
+.plan{position:relative;width:100%;aspect-ratio:.7576;border-radius:20px;border:1px solid rgba(216,181,106,.3);overflow:hidden;background:#0d0a0f;box-shadow:inset 0 0 70px rgba(0,0,0,.75);touch-action:manipulation;background-repeat:no-repeat;background-size:100% 100%;background-position:center}
+.plan:after{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(216,181,106,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(216,181,106,.06) 1px,transparent 1px);background-size:10% 7.575%}
+.plan.hasbg:after{display:none}
+.pt{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px;margin:0;font-family:inherit;text-align:center;overflow:hidden;background:linear-gradient(180deg,#221c28,#161119);border:1px solid rgba(216,181,106,.4);border-radius:12px;color:var(--ink);box-shadow:0 6px 16px rgba(0,0,0,.45)}
+.pt.round{border-radius:50%}
+.pt.busy{background:linear-gradient(180deg,#8f2436,#4d1019);border-color:rgba(242,220,170,.9);box-shadow:0 0 0 1px rgba(216,181,106,.35),0 8px 20px rgba(0,0,0,.5)}
+.pt .n{font-size:13px;line-height:1.15;color:#efe6d6;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pt .t{font-size:16px;font-weight:600;color:var(--gold2);line-height:1.1}
+.pt .s{font-size:10.5px;line-height:1.15;color:#a99d90;white-space:nowrap}
+.pt.busy .s{color:#f0d3ad}
+.pt.bar{background:linear-gradient(180deg,#28222f,#100d14);border-color:rgba(216,181,106,.6);box-shadow:inset 0 1px 0 rgba(242,220,170,.18),0 6px 16px rgba(0,0,0,.5)}
+.pt.edit{border-style:dashed;border-color:rgba(216,181,106,.75);touch-action:none}
+.pt.sel{border-style:solid;box-shadow:0 0 0 2px var(--gold),0 8px 20px rgba(0,0,0,.5)}
+.stools{display:flex;gap:3px;justify-content:center;margin-top:2px}
+.stools i{width:6px;height:6px;border-radius:50%;background:rgba(216,181,106,.5)}
+.pt.busy .stools i{background:rgba(242,220,170,.85)}
+.rs{position:absolute;right:0;bottom:0;width:24px;height:24px;border-radius:10px 0 10px 0;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:12px;color:#161014;touch-action:none}
+.pempty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:24px;color:var(--muted)}
+.sbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--panel);font-size:13.5px;color:var(--muted)}
+.sbar.on{border-color:rgba(111,191,138,.35);color:#b9d8c4}
+.sbar.warn{border-color:rgba(216,181,106,.45);color:var(--gold)}
+.lnk{background:none;border:0;color:var(--gold);font-family:inherit;font-size:13.5px;padding:2px 0;text-decoration:underline}
+.mlist{display:flex;flex-direction:column;gap:10px}
+.mrow{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:17px 16px;color:var(--ink);font-size:16.5px;font-family:inherit;margin:0}
+.mrow .chev{color:var(--muted);font-size:20px;line-height:1}
+.esheet{margin-bottom:12px}
+.dlgw{position:fixed;inset:0;z-index:60;background:rgba(4,3,6,.82);display:flex;align-items:center;justify-content:center;padding:18px}
+.dlg{width:100%;max-width:400px;background:var(--panel);border:1px solid var(--line2);border-radius:20px;padding:18px;box-shadow:0 24px 70px rgba(0,0,0,.65)}
+.dlg h3{margin:0 0 8px;font-size:19px;line-height:1.25}
+.dlg p{margin:0 0 14px;font-size:15px;color:var(--ink);white-space:pre-wrap;line-height:1.45}
+.dlg input{margin:0 0 14px}
+.dlgbtns{display:flex;gap:10px}
+.dlgbtns .btn{margin:0;flex:1}
+.bitem{padding:11px 0;border-bottom:1px solid var(--line)}
+.bitem:last-child{border-bottom:0}
+.brow1{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.brow1 b{font-weight:600;font-size:16.5px;line-height:1.2}
+.brow1 span{font-weight:600;color:var(--gold2);white-space:nowrap}
+.brow2{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:7px}
+.bctl{display:flex;gap:6px;align-items:center;flex:none}
+.bctl .btn{width:40px;height:40px;padding:0;margin:0;font-size:17px;display:flex;align-items:center;justify-content:center}
+.bctl .q{min-width:24px;text-align:center;font-size:16px;font-weight:600}
 </style><style>
 #lock{position:fixed;inset:0;background:#111;z-index:9999;display:none;align-items:center;justify-content:center;text-align:center;overflow:auto}
 .lkb{width:290px;padding:16px}.dots{display:flex;justify-content:center;gap:14px;margin:14px 0 4px}.dots i{width:16px;height:16px;border-radius:50%;border:2px solid #888}.dots i.on{background:#ffb84d;border-color:#ffb84d}
 .keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.keys button{font-size:26px;padding:16px 0;border-radius:12px;border:0;background:#2a2a2a;color:#fff}.keys button.cl{font-size:16px;background:#1d1d1d}
 </style></head><body>
 <div id="lock"></div>
-<header><b>🍸 Seadation POS</b><span class="muted" id="hd"></span></header>
+<header><b>Seadation POS</b><span id="hd"></span></header>
 <main id="m"></main>
 <nav id="nav"></nav>
 <div id="mod"></div>
@@ -63,14 +145,14 @@ function seed(){
 }
 let S=JSON.parse(localStorage.getItem(KEY)||'null')||seed();
 S.closed=S.closed||{};CUT=cutOf();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){alert('Could not save: '+e)}if(window.syncKick)syncKick()};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){tell('Could not save: '+e)}if(window.syncKick)syncKick()};
 const ing=id=>S.ing.find(x=>x.id==id);
 const cpm=i=>i.size?i.buy/i.size:0;
 const recCost=r=>r.reduce((a,x)=>a+(ing(x.ing)?cpm(ing(x.ing))*x.ml:0),0);
 const tot=b=>b.items.reduce((a,x)=>a+x.price*x.qty,0);
 const bcost=b=>b.items.reduce((a,x)=>a+recCost(x.rec||[])*x.qty,0);
 function net(b){const s=tot(b);const d=b.dt=='p'?Math.min(s,Math.round(s*Math.min(100,Math.max(0,+b.dv||0))/100*100)/100):(b.disc||0);const after=Math.max(0,s-d);const sv=after*(b.svc||0)/100;return{sub:s,disc:d,sv,total:after+sv}}
-const tabs=[['tables','🪑 Tables'],['menu','📋 Menu'],['stock','📦 Stock'],['report','🧾 Cashier report'],['hist','📈 History'],['cash','💵 Cash in/out'],['reports','📑 Reports'],['more','⚙️ Other']];
+const tabs=[['tables','Tables'],['menu','Menu'],['stock','Stock'],['report','Cashier'],['hist','History'],['cash','Cash in/out'],['reports','Reports'],['more','Other']];
 function setDisc(id,t,v){const b=S.open[id];if(!b)return;if(t)b.dt=t=='p'?'p':'a';if(v!==null&&v!==undefined){v=Math.max(0,+v||0);if(b.dt=='p'){v=Math.min(100,v);b.dv=v}else{b.disc=v}}
  if(b.dt=='p')b.disc=net(b).disc;else b.dv=0;billView(id)}
 function sweepEmpty(){if(document.querySelector('#mod .modal'))return;Object.keys(S.open).forEach(k=>{const b=S.open[k];if(!b.items.length&&!b.guests&&!b.disc&&(!CLOUD||!b.by||b.by===who()))delete S.open[k]});gc()}
@@ -79,11 +161,12 @@ function render(){
  if(S.pickAt!==today())S.date=today();
  sweepEmpty();
  lockUI();if(!CUR)return;
- TB=CUR.role=='staff'?[['tables','🪑 Tables'],['rec','🧾 Reconcile']]:CUR.role=='partner'?tabs.filter(t=>t[0]!='more'):tabs;if((!TB.some(t=>t[0]==S.tab)&&S.tab!='hub')||(S.tab=='hub'&&CUR.role=='staff'))S.tab='tables';
- const NB=CUR.role=='staff'?TB:[['tables','🪑 Tables'],['report','🧾 Cashier'],['hub','☰ More']],SUB=['menu','stock','hist','reports','cash','more'];
+ TB=CUR.role=='staff'?[['tables','Tables'],['rec','Reconcile']]:CUR.role=='partner'?tabs.filter(t=>t[0]!='more'):tabs;if((!TB.some(t=>t[0]==S.tab)&&S.tab!='hub')||(S.tab=='hub'&&CUR.role=='staff'))S.tab='tables';
+ const NB=CUR.role=='staff'?TB:[['tables','Tables'],['report','Cashier'],['hub','More']],SUB=['menu','stock','hist','reports','cash','more'];
  if(CUR.role!='staff'&&S.tab!='tables'&&S.tab!='hub'&&!TB.some(t=>t[0]==S.tab))S.tab='tables';
  $('#nav').innerHTML=NB.map(t=>`<button class="${(S.tab==t[0]||(t[0]=='hub'&&SUB.includes(S.tab)))?'on':''}" onclick="S.tab='${t[0]}';render()">${t[1]}</button>`).join('');
- $('#hd').innerHTML=new Date().toLocaleDateString(LOC)+' · '+(CLOUD?syDot():'')+(RO?'':'<span onclick="drawerOpen()" style="cursor:pointer;font-size:18px">🗄 </span>')+(RO?'':'<span onclick="shiftMenu()" style="cursor:pointer;color:'+(shiftOpen()?'#3c8':'#ffb84d')+'">⏱● </span>')+(RO?'(view only) ':'')+'<button class="btn s" onclick="logout()">Logout</button>';
+ const shNow=shiftOpen();
+ $('#hd').innerHTML=(CLOUD?syDot():'')+(RO?'<span class="pill">View only</span>':'<button class="pill '+(shNow?'on':'')+'" onclick="shiftMenu()">'+(shNow?'Shift open':'No shift')+'</button>')+'<button class="ico" onclick="headMenu()">⋮</button>';
  if(S.tab=='hub'&&CUR.role=='staff')S.tab='tables';
  ({rec:vRec,tables:vTables,hub:vHub,menu:vMenu,stock:vStock,report:vReport,hist:vHist,reports:vReps,cash:vCash,more:vMore})[S.tab]();
  if(SUB.includes(S.tab)){const m=$('#m');if(m)m.insertAdjacentHTML('afterbegin','<div style="margin-bottom:8px"><button class="btn g s" onclick="S.tab=\'hub\';render()">‹ More</button></div>')}
@@ -91,26 +174,34 @@ function render(){
 }
 
 function vHub(){
- const it=TB.filter(t=>t[0]!='tables'&&t[0]!='rec'&&t[0]!='report');
- $('#m').innerHTML='<div class="card"><b>☰ More</b></div>'+(RO?'':`<button class="btn" style="display:block;width:100%;text-align:left;font-size:18px;padding:16px;margin:8px 0" onclick="drawerOpen()">🗄 Open cash drawer</button>`)+it.map(t=>`<button class="btn g" style="display:block;width:100%;text-align:left;font-size:18px;padding:16px;margin:8px 0" onclick="S.tab='${t[0]}';render()">${t[1]}</button>`).join('')}
+ const it=TB.filter(t=>t[0]!='tables'&&t[0]!='rec'&&t[0]!='report'&&t[0]!='hub');
+ $('#m').innerHTML='<h2 style="margin:2px 0 14px">More</h2><div class="mlist">'
+ +it.map(t=>`<button class="mrow" onclick="S.tab='${t[0]}';render()"><span>${t[1]}</span><span class="chev">›</span></button>`).join('')
+ +(RO?'':`<button class="mrow" onclick="drawerOpen()"><span>Open cash drawer</span><span class="chev">›</span></button>`)
+ +`<button class="mrow" onclick="logout()"><span>Log out${CUR?' · '+esc(CUR.name):''}</span><span class="chev">›</span></button></div>`}
+function headMenu(){
+ modal(`<div class="row"><h3>Menu</h3><button class="btn g s fix" onclick="modal()">Close</button></div><div class="mlist">
+ ${RO?'':`<button class="mrow" onclick="shiftMenu()"><span>Shift</span><span class="chev">›</span></button>`}
+ ${RO?'':`<button class="mrow" onclick="modal();drawerOpen()"><span>Open cash drawer</span><span class="chev">›</span></button>`}
+ <button class="mrow" onclick="modal();logout()"><span>Log out${CUR?' · '+esc(CUR.name):''}</span><span class="chev">›</span></button></div>`)}
 /* price edits (owner/exec only) with audit log */
 const CPE=()=>!RO&&(!CUR||CUR.role=='owner'||CUR.role=='exec');
 function auditAdd(o){S.audit=S.audit||[];S.audit.push(Object.assign({id:uid(),ts:Date.now(),by:who()},o))}
-function askPrice(x){const v=prompt('New selling price for '+x.name+' (now '+fmt(x.price)+' ฿)',x.price);if(v===null||v.trim()==='')return null;const p=+v;if(!(p>=0)){alert('Enter a valid price');return null}return p==x.price?null:p}
-function editLine(id,i){
- if(!CPE()){alert('Only the owner or an executive can change a price');return}
- const b=S.open[id];if(!b)return;const x=b.items[i],p=askPrice(x);if(p===null)return;
+async function askPrice(x){const v=await ask('New selling price for '+x.name+' (now '+fmt(x.price)+' ฿)',x.price);if(v===null||v.trim()==='')return null;const p=+v;if(!(p>=0)){tell('Enter a valid price');return null}return p==x.price?null:p}
+async function editLine(id,i){
+ if(!CPE()){tell('Only the owner or an executive can change a price');return}
+ const b=S.open[id];if(!b)return;const x=b.items[i],p=await askPrice(x);if(p===null)return;
  auditAdd({kind:'open',date:today(),bill:S.tables.find(t=>t.id==id).name,item:x.name,qty:x.qty,old:x.price,nw:p});x.price=p;billView(id)}
-function editSale(sid){
- if(!CPE()){alert('Only the owner or an executive can change a price');return}
+async function editSale(sid){
+ if(!CPE()){tell('Only the owner or an executive can change a price');return}
  const s=S.sales.find(x=>x.id==sid);if(!s)return;
  modal(`<div class="row"><h3>Edit prices: ${esc(s.table)}</h3><button class="btn g s fix" onclick="modal();render()">Close</button></div><p class="muted">${s.date}${locked(s.date)?' · ⚠ this day is already closed':''}</p>
  ${s.items.map((x,i)=>`<div class="line"><span>${esc(x.name)} ×${fmt(x.qty)}</span><span>@${fmt(x.price)} <button class="btn g s" onclick="editSaleLine('${sid}',${i})">✏️ Change price</button></span></div>`).join('')}
  <div class="line"><span>Total</span><b>${fmt(s.total)} ฿</b></div>`)}
-function editSaleLine(sid,i){
- if(!CPE())return;const s=S.sales.find(x=>x.id==sid);if(!s)return;const x=s.items[i],p=askPrice(x);if(p===null)return;
+async function editSaleLine(sid,i){
+ if(!CPE())return;const s=S.sales.find(x=>x.id==sid);if(!s)return;const x=s.items[i],p=await askPrice(x);if(p===null)return;
  const cl=locked(s.date);
- if(cl&&!confirm('The day '+s.date+' is already closed. The closed report keeps its old numbers until the day is reopened and closed again. This edit will be logged as a closed-day edit. Continue?'))return;
+ if(cl&&!(await yes('The day '+s.date+' is already closed. The closed report keeps its old numbers until the day is reopened and closed again. This edit will be logged as a closed-day edit. Continue?')))return;
  const oa=Math.max(0,s.sub-s.disc),rate=oa>0?s.sv/oa:0,ot=s.total,old=x.price;
  x.price=p;s.sub=tot(s);const a=Math.max(0,s.sub-s.disc);s.sv=a*rate;s.total=a+s.sv;s.edited=true;
  auditAdd({kind:'paid',sale:sid,date:s.date,bill:s.table,item:x.name,qty:x.qty,old,nw:p,oldTotal:ot,newTotal:s.total,closedDay:cl});
@@ -121,6 +212,31 @@ function auditCard(){
  (L.length?L.map(a=>a.kind=='cancel'?`<div style="border-bottom:1px solid #333;padding:6px 0"><div class="line" style="border:0;padding:0"><span>${new Date(a.ts).toLocaleString(LOC,{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})} · 👤 ${esc(a.by||'?')}</span><b class="warn">❌ Bill cancelled ${fmt(a.total||0)}</b></div><div class="muted">${esc(a.bill||'')} · ${(a.items||[]).map(x=>esc(x.name)+' ×'+fmt(x.qty)).join(', ')} · Reason: ${esc(a.reason||'')}</div></div>`:a.kind=='drawer'?`<div style="border-bottom:1px solid #333;padding:6px 0"><div class="line" style="border:0;padding:0"><span>${new Date(a.ts).toLocaleString(LOC,{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})} · 👤 ${esc(a.by||'?')}</span><b>🗄 Drawer opened</b></div></div>`:`<div style="border-bottom:1px solid #333;padding:6px 0"><div class="line" style="border:0;padding:0"><span>${new Date(a.ts).toLocaleString(LOC,{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})} · 👤 ${esc(a.by||'?')}</span><b>${fmt(a.old)} → ${fmt(a.nw)}</b></div><div class="muted">${esc(a.item)} ×${fmt(a.qty)} · ${esc(a.bill||'')} · ${a.kind=='paid'?'paid bill '+a.date+(a.newTotal!=null?' (total '+fmt(a.oldTotal)+' → '+fmt(a.newTotal)+')':''):'open bill'}${a.closedDay?' · ⚠ closed day':''}</div></div>`).join(''):'<p class="muted">No price edits yet.</p>')+`</div>`}
 function modal(h){$('#mod').innerHTML=h?`<div class="modal"><div>${h}</div></div>`:''}
 /* ---------- LOGIN (device-local lock) ---------- */
+/* ---------- in-app dialogs (no browser prompt/confirm/alert) ---------- */
+function dlgOpen(o){
+ return new Promise(res=>{
+  const w=document.createElement('div');w.className='dlgw';
+  const inp=o.input?'<input id="dlgi" value="'+esc(o.def==null?'':o.def)+'"'+(o.num?' inputmode="numeric"':'')+'>':'';
+  w.innerHTML='<div class="dlg">'+(o.title?'<h3>'+esc(o.title)+'</h3>':'')+(o.msg?'<p>'+esc(o.msg)+'</p>':'')+inp
+   +'<div class="dlgbtns">'+(o.cancel===false?'':'<button class="btn g" data-a="c">'+esc(o.cancel||'Cancel')+'</button>')
+   +'<button class="btn '+(o.danger?'r':'')+'" data-a="o">'+esc(o.ok||'OK')+'</button></div></div>';
+  document.body.appendChild(w);
+  const f=w.querySelector('#dlgi');
+  const close=v=>{try{document.removeEventListener('keydown',key)}catch(_){}w.remove();res(v)};
+  const key=e=>{if(e.key=='Escape'){e.preventDefault();close(o.input?null:false)}else if(e.key=='Enter'&&f){e.preventDefault();close(f.value)}};
+  document.addEventListener('keydown',key);
+  w.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-a]');if(!b)return;
+   if(b.dataset.a=='o')close(f?f.value:true);else close(f?null:false)});
+  setTimeout(()=>{if(f){f.focus();try{f.select()}catch(_){}}else{const b=w.querySelector('[data-a="o"]');if(b)b.focus()}},40);
+ });
+}
+const tell=(msg,title)=>dlgOpen({title:title||'',msg:String(msg),ok:'OK',cancel:false});
+const yes=(msg,title,okLabel)=>dlgOpen({title:title||'',msg:String(msg),ok:okLabel||'Yes'});
+const ask=(msg,def)=>dlgOpen({title:String(msg),input:true,def:def==null?'':String(def),ok:'OK'});
+async function newCat(sel,cur){
+ const n=await ask('New category name','');
+ if(n&&n.trim()){sel.add(new Option(n.trim(),n.trim(),true,true))}else{sel.value=cur||''}
+}
 function sha256(s){const K=[],H=[];let p=0;const rr=(x,n)=>(x>>>n)|(x<<(32-n));
  for(let c=2;p<64;c++){let pr=1;for(let d=2;d*d<=c;d++)if(c%d==0){pr=0;break}if(pr){K[p]=(Math.pow(c,1/3)*4294967296)|0;if(p<8)H[p]=(Math.pow(c,.5)*4294967296)|0;p++}}
  const b=Array.from(unescape(encodeURIComponent(s)),c=>c.charCodeAt(0)),l=b.length*8;b.push(128);while(b.length%64!=56)b.push(0);
@@ -167,12 +283,12 @@ function pk(d){const m=(CLOUD?LK.so===false:!AU.users.length)?'setup':LK.mode,L=
   if(p!=LK.p1){LK.err='PINs did not match. Start again';LK.step=0;lockUI();return}
   const rc=String(Math.floor(Math.random()*1e8)).padStart(8,'0'),salt=uid()+uid();
   AU.users.push({id:'u'+uid(),name:LK.name,role:'owner',salt,h:hp(p,salt)});AU.rec=sha256('rc:'+rc);asave();LK={mode:'login'};
-  alert('Owner created.\n\nRECOVERY CODE: '+rc+'\n\nWrite it down and keep it safe. It is the only way to reset the owner PIN if forgotten. It is shown only once.');
+  tell('Owner created.\n\nRECOVERY CODE: '+rc+'\n\nWrite it down and keep it safe. It is the only way to reset the owner PIN if forgotten. It is shown only once.');
   const u=AU.users[0];CUR=u;try{sessionStorage.setItem('barpos.sess',u.id)}catch(e){}render();return}
  if(m=='rec'){if(!LK.step){if(sha256('rc:'+p)!=AU.rec){LK.err='Wrong code';lockUI();return}LK.step=1;lockUI();return}
   if(LK.step==1){if(AU.users.some(u=>u.role!='owner'&&hp(p,u.salt)==u.h)){LK.err='That PIN is used by someone else';lockUI();return}LK.p1=p;LK.step=2;lockUI();return}
   if(p!=LK.p1){LK.err='PINs did not match';LK.step=1;lockUI();return}
-  const o=AU.users.find(u=>u.role=='owner');o.salt=uid()+uid();o.h=hp(p,o.salt);AU.fails=0;AU.lock=0;asave();LK={mode:'login'};alert('Owner PIN changed');lockUI()}}
+  const o=AU.users.find(u=>u.role=='owner');o.salt=uid()+uid();o.h=hp(p,o.salt);AU.fails=0;AU.lock=0;asave();LK={mode:'login'};tell('Owner PIN changed');lockUI()}}
 function logout(){if(CLOUD&&CT){const t=CT;rpc('pb_logout',{tok:t}).catch(()=>{});CT=null;RO=false;try{sessionStorage.removeItem(CSK)}catch(e){}rtStop();CUR=null;PIN='';LK={mode:'login',so:LK.so===undefined?undefined:true};$('#mod').innerHTML='';cInit();lockUI();return}CUR=null;PIN='';LK={mode:'login'};try{sessionStorage.removeItem('barpos.sess')}catch(e){}$('#mod').innerHTML='';lockUI();render()}
 function usersCard(){
  if(CLOUD)return cUsersCard()+syncCard();
@@ -182,11 +298,11 @@ function usersCard(){
  <div class="row"><input id="un" placeholder="Name"><select id="ur" class="fix">${CUR.role=='owner'?'<option value="exec">Executive</option>':''}<option value="staff">Staff</option></select></div><div class="row"><input id="up" type="tel" inputmode="numeric" maxlength="4" placeholder="4-digit PIN"><button class="btn" onclick="addUser()">Add</button></div></div>`}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function pinFree(p,except){return!AU.users.some(u=>u.id!=except&&hp(p,u.salt)==u.h)}
-function addUser(){const n=$('#un').value.trim(),p=$('#up').value.trim(),r=$('#ur').value;if(!n||!/^\d{4}$/.test(p)){alert('Enter a name and a 4-digit PIN');return}
- if(!pinFree(p)){alert('This PIN is already used. Choose another');return}
+function addUser(){const n=$('#un').value.trim(),p=$('#up').value.trim(),r=$('#ur').value;if(!n||!/^\d{4}$/.test(p)){tell('Enter a name and a 4-digit PIN');return}
+ if(!pinFree(p)){tell('This PIN is already used. Choose another');return}
  const salt=uid()+uid();AU.users.push({id:'u'+uid(),name:n,role:r,salt,h:hp(p,salt)});asave();render()}
-function setUserPin(id){const u=AU.users.find(x=>x.id==id),p=prompt('New 4-digit PIN for '+u.name);if(p==null)return;if(!/^\d{4}$/.test(p)){alert('Must be 4 digits');return}if(!pinFree(p,id)){alert('This PIN is already used');return}u.salt=uid()+uid();u.h=hp(p,u.salt);asave();alert('PIN changed')}
-function delUser(id){const u=AU.users.find(x=>x.id==id);if(!confirm('Remove '+u.name+'? Past bills keep their name.'))return;AU.users=AU.users.filter(x=>x.id!=id);asave();render()}
+async function setUserPin(id){const u=AU.users.find(x=>x.id==id),p=await ask('New 4-digit PIN for '+u.name);if(p==null)return;if(!/^\d{4}$/.test(p)){tell('Must be 4 digits');return}if(!pinFree(p,id)){tell('This PIN is already used');return}u.salt=uid()+uid();u.h=hp(p,u.salt);asave();tell('PIN changed')}
+async function delUser(id){const u=AU.users.find(x=>x.id==id);if(!(await yes('Remove '+u.name+'? Past bills keep their name.')))return;AU.users=AU.users.filter(x=>x.id!=id);asave();render()}
 function vRec(){const d=S.date,c=S.closed[d],D=c?c.data:dayCalc(d);$('#m').innerHTML=`<div class="card"><b>Reconciliation for ${keyLabel(d)}</b><div class="line"><span>Cash sales</span><span>${fmt(D.cash)}</span></div><div class="line"><span>Transfer sales</span><span>${fmt(D.tr)}</span></div></div>`+recCard(d,D)}
 /* ---------- CLOUD SYNC (Supabase) ---------- */
 const CFG=window.POS_CFG||{};const CLOUD=!!(CFG.url&&CFG.key);
@@ -216,7 +332,7 @@ function docsOf(){const D={};
  Object.keys(S.closed||{}).forEach(k=>D['closed/'+k]=S.closed[k]);
  Object.keys(S.float||{}).forEach(k=>{if(S.float[k]!=null)D['float/'+k]={v:S.float[k]}});
  Object.keys(S.rec||{}).forEach(k=>D['rec/'+k]=S.rec[k]);
- ['svc','cut','zones'].forEach(k=>{if(S[k]!==undefined)D['meta/'+k]={v:S[k]}});
+ ['svc','cut','zones','planImg','planAR'].forEach(k=>{if(S[k]!==undefined)D['meta/'+k]={v:S[k]}});
  return D}
 function setDoc(c,id,data){
  if(['tables','ing','menu','sales','exp','audit'].includes(c)){S[c]=S[c]||[];const i=S[c].findIndex(x=>String(x.id)===id);if(data===null){if(i>=0)S[c].splice(i,1)}else if(i>=0)S[c][i]=data;else S[c].push(data)}
@@ -224,7 +340,7 @@ function setDoc(c,id,data){
  else if(c=='float'){S.float=S.float||{};if(data===null)delete S.float[id];else S.float[id]=data.v}
  else if(c=='meta'){if(data===null)delete S[id];else S[id]=data.v}}
 function replaceFromDocs(docs){try{dbg('cloud reload ('+docs.length+' docs)')}catch(e){}
- S.tables=[];S.ing=[];S.menu=[];S.sales=[];S.exp=[];S.audit=[];S.open={};S.closed={};S.float={};S.rec={};delete S.svc;delete S.cut;delete S.zones;S.rnd=null;
+ S.tables=[];S.ing=[];S.menu=[];S.sales=[];S.exp=[];S.audit=[];S.open={};S.closed={};S.float={};S.rec={};delete S.svc;delete S.cut;delete S.zones;delete S.planImg;delete S.planAR;S.rnd=null;
  docs.forEach(d=>{if(!d.del)setDoc(d.coll,d.id,d.data)});
  S.sales.sort((a,b)=>(a.ts||0)-(b.ts||0));CUT=cutOf()}
 function applyDocs(docs,force){const D=docsOf();let closedCh=false,sales=false;
@@ -257,7 +373,7 @@ async function doPull(force){if(!CT||!SY.ready)return;let changed=false,more=tru
   if(r.docs.length){applyDocs(r.docs,force);changed=true}SY.since=r.max;more=r.more&&r.docs.length>0}
  sysave();if(SST=='off')setSS('ok');if(changed)softRender()}
 function syncKick(){if(!CLOUD||!CT)return;clearTimeout(kt);kt=setTimeout(()=>qrun(async()=>{
- if(RO){if(SY.ready&&diffNow().length){SY.since=0;await doPull(true);alert('View only: changes are not saved.')}return}
+ if(RO){if(SY.ready&&diffNow().length){SY.since=0;await doPull(true);tell('View only: changes are not saved.')}return}
  await doPush()}),500)}
 const syncNow=()=>qrun(async()=>{await doPull();await doPush()});
 function softRender(){if(document.querySelector('#mod .modal')){pendRender=true;return}const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.closest&&a.closest('#m')){pendRender=true;return}render()}
@@ -268,7 +384,7 @@ async function uploadLocal(){
  const D=docsOf(),ks=Object.keys(D);
  for(let i=0;i<ks.length;i+=100){await rpc('pb_push',{tok:CT,changes:ks.slice(i,i+100).map(k=>{const [c,id]=splitk(k);return{coll:c,id,op:'set',data:D[k]}})})}
  SY={since:0,snap:{},ready:true,url:CFG.url};ks.forEach(k=>{SY.snap[k]=sig(splitk(k)[0],D[k])});sysave();
- await doPull(true);bcast();alert('Uploaded '+ks.length+' records to the cloud.')}
+ await doPull(true);bcast();tell('Uploaded '+ks.length+' records to the cloud.')}
 async function initialSync(){
  if(SY.url!==CFG.url)SY={since:0,snap:{},ready:false,url:CFG.url};
  if(SY.ready){setSS('pending');await doPull();await doPush();setSS('ok');return}
@@ -278,7 +394,7 @@ async function initialSync(){
   try{localStorage.setItem(KEY+'.localcopy',JSON.stringify(S))}catch(e){}
   replaceFromDocs(all);SY={since,snap:{},ready:true,url:CFG.url};all.forEach(d=>{if(!d.del)SY.snap[d.coll+'/'+d.id]=sig(d.coll,d.data)});sysave();setSS('ok');render()}
  else if(isMgr()&&!RO){
-  if(confirm('The cloud is empty.\n\nUpload the data on this phone (menu, stock, tables, bills, sales) to the cloud now?\nA backup file is saved on this phone first.'))await uploadLocal();
+  if(await yes('The cloud is empty.\n\nUpload the data on this phone (menu, stock, tables, bills, sales) to the cloud now?\nA backup file is saved on this phone first.'))await uploadLocal();
   else{setSS('off','Cloud is empty. Not uploaded.')}}
  else{setSS('off','The cloud is empty. The owner must upload first.')}}
 async function startSync(){if(!CLOUD||!CT)return;setSS('pending');await qrun(initialSync);rtStart();clearInterval(window._poll);window._poll=setInterval(()=>{if(!document.hidden&&CT)qrun(async()=>{await doPull();await doPush()})},6000)}
@@ -303,13 +419,13 @@ async function cpk(m,p){if(LK.busy)return;LK.busy=true;
    if(!LK.step){const n=LK.name;if(!n||!n.trim()){LK.err='Enter the owner name first';lockUI();return}LK.p1=p;LK.step=2;lockUI();return}
    if(p!=LK.p1){LK.err='PINs did not match. Start again';LK.step=0;lockUI();return}
    const r=await rpc('pb_setup',{p_name:LK.name.trim(),p_pin:p});
-   alert('Owner created.\n\nRECOVERY CODE: '+r.recovery+'\n\nWrite it down and keep it safe. It is the only way to reset the owner PIN if forgotten. It is shown only once.');
+   tell('Owner created.\n\nRECOVERY CODE: '+r.recovery+'\n\nWrite it down and keep it safe. It is the only way to reset the owner PIN if forgotten. It is shown only once.');
    cEnter(r)}
   else if(m=='rec'){
    if(!LK.step){LK.code=p;LK.step=1;lockUI();return}
    if(LK.step==1){LK.p1=p;LK.step=2;lockUI();return}
    if(p!=LK.p1){LK.err='PINs did not match';LK.step=1;lockUI();return}
-   {const r=await rpc('pb_recover',{p_code:LK.code,p_pin:p});if(r.err)throw{code:'ERR:wrong'}}alert('Owner PIN changed');LK={mode:'login',so:true};lockUI()}
+   {const r=await rpc('pb_recover',{p_code:LK.code,p_pin:p});if(r.err)throw{code:'ERR:wrong'}}tell('Owner PIN changed');LK={mode:'login',so:true};lockUI()}
  }catch(e){LK.err=cerr(e);if(m=='rec'&&/wrong/.test(String(e.code)))LK.step=0;if(m=='setup')LK.step=0;lockUI()}
  finally{LK.busy=false}}
 function cUsersCard(){if(!isMgr())return'';setTimeout(cLoadUsers,30);return'<div class="card" id="cu"><b>👤 Users and PINs</b><div class="muted">Loading…</div></div>'}
@@ -318,63 +434,238 @@ function cuDraw(l){const c=document.getElementById('cu');if(!c)return;const own=
  c.innerHTML='<b>👤 Users and PINs</b><p class="muted">Logged in: '+esc(CUR.name)+' ('+ROLEL[CUR.role]+'). Owner/Executive = everything. Partner = sees everything, view only. Staff = takes orders and sees the reconciliation only. PINs are checked on the server and stored hashed.</p>'
  +l.map(u=>'<div class="line"><span>'+esc(u.name)+' <span class="muted">('+ROLEL[u.role]+')</span></span><span>'+((u.id==CUR.id||(u.role!='owner'&&(own||u.role!='exec')))?'<button class="btn s" onclick="cuPin(\''+u.id+'\')">New PIN</button> ':'')+(u.role!='owner'&&u.id!=CUR.id&&(own||u.role!='exec')?'<button class="btn r s" onclick="cuDel(\''+u.id+'\')">✕</button>':'')+'</span></div>').join('')
  +'<div class="row"><input id="un" placeholder="Name"><select id="ur" class="fix"><option value="staff">Staff</option><option value="partner">Partner (view only)</option>'+(own?'<option value="exec">Executive</option>':'')+'</select></div><div class="row"><input id="up" type="tel" inputmode="numeric" maxlength="4" placeholder="4-digit PIN"><button class="btn" onclick="cuAdd()">Add</button></div>'}
-async function cuAdd(){const n=$('#un').value.trim(),p=$('#up').value.trim(),r=$('#ur').value;if(!n||!/^\d{4}$/.test(p)){alert('Enter a name and a 4-digit PIN');return}
- try{cuDraw(await rpc('pb_user_save',{tok:CT,p_id:null,p_name:n,p_role:r,p_pin:p}))}catch(e){alert(cerr(e))}}
-async function cuPin(id){const p=prompt('New 4-digit PIN');if(p==null)return;if(!/^\d{4}$/.test(p)){alert('Must be 4 digits');return}
- try{cuDraw(await rpc('pb_user_save',{tok:CT,p_id:id,p_name:null,p_role:null,p_pin:p}));alert('PIN changed')}catch(e){alert(cerr(e))}}
-async function cuDel(id){if(!confirm('Remove this user? Past bills keep their name.'))return;try{cuDraw(await rpc('pb_user_del',{tok:CT,p_id:id}))}catch(e){alert(cerr(e))}}
+async function cuAdd(){const n=$('#un').value.trim(),p=$('#up').value.trim(),r=$('#ur').value;if(!n||!/^\d{4}$/.test(p)){tell('Enter a name and a 4-digit PIN');return}
+ try{cuDraw(await rpc('pb_user_save',{tok:CT,p_id:null,p_name:n,p_role:r,p_pin:p}))}catch(e){tell(cerr(e))}}
+async function cuPin(id){const p=await ask('New 4-digit PIN');if(p==null)return;if(!/^\d{4}$/.test(p)){tell('Must be 4 digits');return}
+ try{cuDraw(await rpc('pb_user_save',{tok:CT,p_id:id,p_name:null,p_role:null,p_pin:p}));tell('PIN changed')}catch(e){tell(cerr(e))}}
+async function cuDel(id){if(!(await yes('Remove this user? Past bills keep their name.')))return;try{cuDraw(await rpc('pb_user_del',{tok:CT,p_id:id}))}catch(e){tell(cerr(e))}}
 function syncCard(){return'<div class="card"><b>☁️ Cloud sync</b><p class="muted">Status: '+(SST=='ok'?'synced':SST=='pending'?'syncing…':esc(SMSG||'offline'))+'. All phones share the same bills, stock, sales and menu. Changes made offline are sent when the connection returns. Free cloud plan: the project pauses after 1 week with no use, so keep using it or press Backup now and then.</p><button class="btn g s" onclick="syncNow().then(()=>render())">Sync now</button></div>'}
-/* ---------- TABLES ---------- */
-const SHAPES={round:'Round',square:'Square',long:'Long table',bar:'Bar / counter'};
-function tblSvg(t,filled){const n=Math.max(0,Math.min(12,Math.floor(+t.seats||0))),sh=t.shape||(n>4?'long':'round');let body='',pts=[];
- const lin=(k,a,b,y,x)=>{const r=[];for(let j=0;j<k;j++){const v=a+(j+1)*(b-a)/(k+1);r.push(x==null?[v,y]:[x,v])}return r};
- if(sh=='round'){body='<circle cx="50" cy="42" r="21" class="tp"/>';for(let i=0;i<n;i++){const an=(-90+360*i/n)*Math.PI/180;pts.push([50+31*Math.cos(an),42+31*Math.sin(an)])}}
- else if(sh=='square'){body='<rect x="28" y="20" width="44" height="44" rx="6" class="tp"/>';const c=[0,0,0,0];for(let i=0;i<n;i++)c[i%4]++;
-  pts=[...lin(c[0],28,72,9),...lin(c[1],20,64,0,91),...lin(c[2],72,28,75),...lin(c[3],64,20,0,9)]}
- else if(sh=='long'){body='<rect x="12" y="30" width="76" height="24" rx="5" class="tp"/>';const tp=Math.ceil(n/2);pts=[...lin(tp,12,88,19),...lin(n-tp,12,88,65)]}
- else{body='<rect x="8" y="22" width="84" height="16" rx="4" class="tp"/>';pts=lin(n,8,92,52)}
- return '<svg viewBox="0 0 100 84" class="ts">'+body+pts.map((q,i)=>'<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="5.5" class="ch'+(i<filled?' on':'')+'"/>').join('')+'</svg>'}
-function tileHtml(t){const b=S.open[t.id],pr=CLOUD?presOn(t.id):[];return `<div class="tbl ${b?'busy':''} ${pr.length?'pres':''}" onclick="openTable('${t.id}')">${tblSvg(t,b?(b.guests||0):0)}<b>${esc(t.name)}</b><small>${b?fmt(net(b).total)+' ฿':'Free'}</small>${t.seats?`<small>${b&&b.guests?'👥 '+b.guests+'/'+t.seats:t.seats+' seats'}</small>`:(b&&b.guests?`<small>👥 ${b.guests}</small>`:'')}${pbadge(t.id)}</div>`}
-function vMap(){
- const Z=TV=='all'?[]:(S.zones||[]),zid=new Set(Z.map(z=>z.id)),groups=Z.map(z=>({n:z.name,t:S.tables.filter(t=>t.zone==z.id)}));
- const rest=S.tables.filter(t=>!zid.has(t.zone));if(rest.length||!Z.length)groups.push({n:Z.length?'Unassigned':'',t:rest});
- $('#m').innerHTML=tvSwitch()+groups.map(g=>(g.n?`<div class="muted" style="margin:10px 0 4px"><b>${g.n}</b></div>`:'')+`<div class="grid">${g.t.map(tileHtml).join('')}</div>`).join('')+`
- <p class="muted">Orange = occupied. Tap to open the bill</p>
- <button class="btn g s" onclick="manageTables()">⚙ Manage tables & zones</button>${shiftBar()}`;
+/* ---------- TABLES: FLOOR PLAN ---------- */
+const SHAPES={bar:'Counter / bar',sofa:'Sofa',round:'Round',square:'Square',long:'Long table'};
+const ASPECT={bar:5.5,sofa:1.5,round:1,square:1,long:3.2};
+let PEDIT=false,PSEL=null;
+function tShape(t){const s=t.shape;return (s&&SHAPES[s])?s:((+t.seats||0)>=6?'long':'round')}
+function tAspect(t){return ASPECT[tShape(t)]||1}
+function tWidth(t){if(typeof t.w=='number'&&t.w>0)return t.w;const s=tShape(t),n=+t.seats||0;return s=='bar'?90:s=='long'?58:s=='sofa'?36:n<=2?22:n<=4?27:32}
+function planEdit(v){PEDIT=!!v;if(!PEDIT)PSEL=null;render()}
+function planFit(){
+ const list=S.tables.filter(t=>!t.tmp);
+ const miss=list.filter(t=>typeof t.x!='number'||typeof t.y!='number');
+ if(!miss.length)return;
+ const n=list.length,cols=n<=2?1:n<=4?2:n<=9?3:4,rows=Math.ceil(n/cols),cw=92/cols,ch=84/rows;
+ list.forEach((t,i)=>{if(typeof t.x=='number'&&typeof t.y=='number')return;
+  t.x=+(8+cw*(i%cols+.5)).toFixed(1);t.y=+(10+ch*(Math.floor(i/cols)+.5)).toFixed(1);if(!t.shape)t.shape=tShape(t)});
 }
-let TV='open';
-const tvSwitch=()=>`<div class="row" style="margin-bottom:10px"><button class="btn ${TV=='open'?'':'g'}" onclick="TV='open';render()">🧾 Open tables</button><button class="btn ${TV=='zone'?'':'g'}" onclick="TV='zone';render()">🗺 Zone view</button><button class="btn ${TV=='all'?'':'g'}" onclick="TV='all';render()">🪑 Table view</button></div><button class="btn" style="width:100%;margin:0 0 10px;background:#4caf50;color:#fff" onclick="newTab()">➕ Open new table (type a name)</button>`;
-function newTab(){if(RO){alert('View only');return}if(needShift())return;
- const nm=prompt('Name for the new table (e.g. Mike, walk-in 3)','');if(nm===null)return;
- const n=nm.trim().replace(/\s+/g,' ')||('Walk-in '+(S.tables.filter(t=>t.tmp).length+1));
- const id='W'+uid();S.tables.push({id,name:n,tmp:true});openTable(id)}
-function itemsSum(b){const m={};b.items.forEach(x=>{m[x.name]=(m[x.name]||0)+x.qty});const a=Object.entries(m);return a.slice(0,5).map(([k,v])=>esc(k)+' ×'+v).join(', ')+(a.length>5?' +'+(a.length-5)+' more':'')}
-function vTables(){
- if(TV=='zone'||TV=='all')return vMap();
- const occ=S.tables.filter(t=>S.open[t.id]&&(S.open[t.id].items.length||S.open[t.id].guests)).sort((a,b)=>(S.open[a.id].t||0)-(S.open[b.id].t||0)),free=S.tables.filter(t=>!S.open[t.id]&&!t.tmp);
- const card=t=>{const b=S.open[t.id],n=net(b),pr=CLOUD?presOn(t.id):[],mins=b.t?Math.max(0,Math.round((Date.now()-b.t)/60000)):0;
-  return `<div class="card oc ${pr.length?'pres':''}" onclick="openTable('${t.id}')" style="cursor:pointer;border-left:4px solid #ffb84d"><div class="line" style="border:0;padding:0"><b style="font-size:18px">${esc(t.name)}${b.label?' · '+esc(b.label):''}</b><span class="big">${fmt(n.total)} ฿</span></div><div class="muted">👥 ${b.guests||0} guests${t.seats?' / '+t.seats+' seats':''} · ⏱ ${mins}'${b.by?' · 👤 '+esc(b.by):''}</div>${b.items.length?`<div style="margin-top:6px;font-size:14px">${itemsSum(b)}</div>`:'<div class="muted" style="margin-top:6px">No items yet</div>'}${pbadge(t.id)}<div style="margin-top:8px"><span class="btn s">Open bill / checkout ›</span></div></div>`};
- $('#m').innerHTML=tvSwitch()+`<div class="muted" style="margin:0 0 6px"><b>Occupied (${occ.length})</b></div>`+(occ.length?occ.map(card).join(''):'<div class="card muted">No open bills. Tap a free table below to start one.</div>')
- +`<div class="muted" style="margin:14px 0 6px"><b>Free tables (${free.length})</b></div><div style="display:flex;flex-wrap:wrap;gap:8px">${free.map(t=>`<button class="btn g" onclick="openTable('${t.id}')">${esc(t.name)}${t.seats?' <span class="muted">'+t.seats+'</span>':''}</button>`).join('')}</div>
- <p><button class="btn g s" onclick="manageTables()">⚙ Manage tables & zones</button></p>${shiftBar()}`}
-function manageTables(){
+function freeSpot(){
+ for(let y=16;y<=86;y+=13)for(let x=16;x<=84;x+=14){
+  if(!S.tables.some(t=>typeof t.x=='number'&&Math.abs(t.x-x)<17&&Math.abs(t.y-y)<11))return{x,y}}
+ return{x:50,y:50};
+}
+function planTile(t){
+ const b=S.open[t.id],sh=tShape(t),w=tWidth(t),n=b?net(b):null;
+ const mins=b&&b.t?Math.max(0,Math.round((Date.now()-b.t)/60000)):0;
+ let inner;
+ if(sh=='bar'){const st=Math.min(9,+t.seats||0);
+  inner='<span class="n">'+esc(t.name)+'</span>'+(b?'<span class="t">'+fmt(n.total)+' ฿</span><span class="s">'+(b.guests||0)+' guest'+((b.guests||0)==1?'':'s')+'</span>':'<span class="s">'+(t.seats?t.seats+' stools':'Free')+'</span>')+'<span class="stools">'+'<i></i>'.repeat(st)+'</span>';
+ }else{
+  inner='<span class="n">'+esc(t.name)+'</span>'+(b?'<span class="t">'+fmt(n.total)+' ฿</span><span class="s">'+(b.guests||0)+(t.seats?'/'+t.seats:'')+' · '+mins+"'</span>":'<span class="s">'+(t.seats?seatTxt(t.seats):'Free')+'</span>');
+ }
+ const cls='pt '+sh+(b?' busy':'')+(PEDIT?' edit':'')+(PSEL==t.id?' sel':'');
+ return '<button class="'+cls+'" data-id="'+t.id+'" style="left:'+t.x+'%;top:'+t.y+'%;width:'+w+'%;aspect-ratio:'+tAspect(t)+'">'+inner+(PEDIT&&PSEL==t.id?'<span class="rs" data-rs="'+t.id+'">⤡</span>':'')+'</button>';
+}
+function editBar(t){
+ return '<div class="card esheet"><div class="row"><input value="'+esc(t.name)+'" placeholder="Table name" onchange="tblSet(\''+t.id+'\',\'name\',this.value)"><button class="btn r s fix" onclick="delTable(\''+t.id+'\')">Delete</button></div>'
+ +'<div class="row" style="margin-top:8px"><button class="btn g s fix" onclick="tblSeats(\''+t.id+'\',-1)">−</button><span class="fix" style="min-width:72px;text-align:center;font-size:14px">'+(+t.seats||0)+' seats</span><button class="btn g s fix" onclick="tblSeats(\''+t.id+'\',1)">+</button>'
+ +'<select onchange="tblSet(\''+t.id+'\',\'shape\',this.value)">'+Object.keys(SHAPES).map(k=>'<option value="'+k+'"'+(tShape(t)==k?' selected':'')+'>'+SHAPES[k]+'</option>').join('')+'</select></div>'
+ +'<div class="row" style="margin-top:8px"><select onchange="tblSet(\''+t.id+'\',\'zone\',this.value)">'+zoneOpts(t)+'</select><button class="btn g s fix" onclick="newZone()">＋ Zone</button></div></div>';
+}
+let PV='plan';
+function setPV(v){PV=(v=='zone'?'zone':'plan');PEDIT=false;PSEL=null;render()}
+function pvSwitch(){
+ return '<div class="seg"><button class="'+(PV=='plan'?'on':'')+'" onclick="setPV(\'plan\')">Floor plan</button><button class="'+(PV=='zone'?'on':'')+'" onclick="setPV(\'zone\')">Zone view</button></div>';
+}
+function tblStat(){
+ const list=S.tables.filter(t=>!t.tmp||S.open[t.id]);
+ const openN=list.filter(t=>S.open[t.id]&&(S.open[t.id].items.length||S.open[t.id].guests)).length;
+ const sum=list.reduce((a,t)=>a+(S.open[t.id]?net(S.open[t.id]).total:0),0);
+ return{list,openN,sum,line:list.length+' table'+(list.length==1?'':'s')+(openN?' · '+openN+' open · '+fmt(sum)+' ฿':' · all free')};
+}
+function zoneOpts(t){
  const Z=S.zones||[];
- modal(`<div class="row"><h3>Manage tables & zones</h3><button class="btn g s fix" onclick="modal();render()">Close</button></div>
- <div class="card"><b>Zones</b>${Z.map(z=>`<div class="row"><input value="${z.name.replace(/"/g,'&quot;')}" onchange="renZone('${z.id}',this.value)"><button class="btn r s fix" onclick="delZone('${z.id}')">Delete</button></div>`).join('')}
- <div class="row"><input id="nz" placeholder="Zone name"><button class="btn fix" onclick="addZone()">Add zone</button></div></div>
- <div class="card"><b>Tables</b>${S.tables.filter(t=>!t.tmp).map(t=>`<div style="border-bottom:1px solid #333;padding:6px 0"><div class="row"><input value="${t.name.replace(/"/g,'&quot;')}" placeholder="Table name" onchange="tblSet('${t.id}','name',this.value)"><button class="btn r s fix" onclick="delTable('${t.id}')">Delete</button></div>
- <div class="row"><input class="fix" style="width:80px" type="number" inputmode="numeric" placeholder="Seats" value="${t.seats||''}" onchange="tblSet('${t.id}','seats',+this.value||0)"><select class="fix" style="width:auto" onchange="tblSet('${t.id}','shape',this.value)">${Object.entries(SHAPES).map(([k,v])=>`<option value="${k}"${(t.shape||((+t.seats||0)>4?'long':'round'))==k?' selected':''}>${v}</option>`).join('')}</select><select onchange="tblSet('${t.id}','zone',this.value)"><option value="">No zone</option>${Z.map(z=>`<option value="${z.id}"${t.zone==z.id?' selected':''}>${z.name}</option>`).join('')}</select></div></div>`).join('')}
- <button class="btn" onclick="addTable()">+ Add table</button></div>`)}
-function addZone(){const n=$('#nz').value.trim();if(!n)return;S.zones=S.zones||[];S.zones.push({id:'z'+uid(),name:n});save();manageTables()}
-function renZone(id,v){const z=(S.zones||[]).find(x=>x.id==id);if(z&&v.trim()){z.name=v.trim();save()}}
-function delZone(id){if(!confirm('Delete this zone? Tables in it become unassigned.'))return;S.zones=(S.zones||[]).filter(z=>z.id!=id);S.tables.forEach(t=>{if(t.zone==id)delete t.zone});save();manageTables()}
-function tblSet(id,k,v){const t=S.tables.find(x=>x.id==id);if(!t)return;if(k=='name'&&!String(v).trim())return;if(k=='zone'&&!v)delete t.zone;else t[k]=v;save()}
-function addTable(){const n=S.tables.filter(t=>!t.tmp).length+1;S.tables.push({id:'X'+uid(),name:'Table '+n,seats:2,shape:'round'});save();manageTables()}
-function delTable(id){if(S.open[id]){alert('Close or cancel the open bill on this table first');return}if(!confirm('Delete this table?'))return;S.tables=S.tables.filter(t=>t.id!=id);save();manageTables()}
-function openTable(id){
- if(RO&&!S.open[id]){alert('View only');return}
+ return '<option value="">No zone</option>'+Z.map(z=>'<option value="'+z.id+'"'+(t.zone==z.id?' selected':'')+'>'+esc(z.name)+'</option>').join('');
+}
+async function newZone(){
+ const nm=await ask('Name for the new zone (for example Main, Bar, Terrace)','');
+ if(nm===null)return;
+ const n=nm.trim().replace(/\s+/g,' ');
+ if(!n)return;
+ S.zones=S.zones||[];
+ if(S.zones.some(z=>z.name.toLowerCase()==n.toLowerCase())){tell('That zone already exists.');return}
+ S.zones.push({id:'Z'+uid(),name:n});save();render();
+}
+function seatTxt(n){n=+n||0;return n+(n==1?' seat':' seats')}
+function zTile(t){
+ const b=S.open[t.id],n=b?net(b):null,mins=b&&b.t?Math.max(0,Math.round((Date.now()-b.t)/60000)):0;
+ return '<button class="zt'+(b?' busy':'')+'" onclick="openTable(\''+t.id+'\')">'
+  +'<span class="n">'+esc(t.name)+'</span>'
+  +(b?'<span class="t">'+fmt(n.total)+' ฿</span><span class="s">'+(b.guests||0)+(t.seats?'/'+t.seats:'')+' · '+mins+"'</span>"
+     :'<span class="s">'+(t.seats?seatTxt(t.seats):'Free')+'</span>')
+  +'</button>';
+}
+function vZone(){
+ const st=tblStat();
+ const Z=(S.zones||[]).slice(),zid=new Set(Z.map(z=>z.id));
+ const groups=Z.map(z=>({n:z.name,t:st.list.filter(t=>t.zone==z.id)}));
+ const rest=st.list.filter(t=>!zid.has(t.zone));
+ if(rest.length||!Z.length)groups.push({n:Z.length?'Unassigned':'All tables',t:rest});
+ const shown=groups.filter(g=>g.t.length);
+ const body=shown.map(g=>{
+   const on=g.t.filter(t=>S.open[t.id]).length;
+   return '<div class="zhead"><b>'+esc(g.n)+'</b><span class="muted small">'+g.t.length+' table'+(g.t.length==1?'':'s')+(on?' · '+on+' open':'')+'</span></div>'
+    +'<div class="zgrid">'+g.t.map(zTile).join('')+'</div>';
+ }).join('');
+ $('#m').innerHTML=
+ '<div class="phead"><div><h2>Zone view</h2><div class="muted small">'+st.line+'</div></div></div>'
+ +pvSwitch()
+ +(shown.length?body:'<div class="card" style="text-align:center;padding:26px 14px"><div>No tables yet</div><div class="muted small" style="margin-top:4px">Switch to the floor plan to add your first table.</div></div>')
+ +'<div class="pfoot"><button class="btn g s" onclick="newTab()">＋ Open a table by name</button></div>'
+ +shiftBar();
+}
+function vTables(){
+ if(PV=='zone')return vZone();
+ planFit();
+ const st=tblStat(),list=st.list;
+ const ar=S.planAR||.7576;
+ const bg=S.planImg?"background-image:linear-gradient(rgba(10,7,11,.46),rgba(10,7,11,.58)),url('"+S.planImg+"');aspect-ratio:"+ar+';':'';
+ const sel=PSEL?S.tables.find(t=>t.id==PSEL):null;
+ $('#m').innerHTML=
+ '<div class="phead"><div><h2>Floor plan</h2><div class="muted small">'+st.line+'</div></div>'
+ +'<button class="btn '+(PEDIT?'':'g ')+'s" onclick="planEdit('+(PEDIT?'false':'true')+')">'+(PEDIT?'Done':'Edit')+'</button></div>'
+ +pvSwitch()
+ +(PEDIT&&sel?editBar(sel):'')
+ +'<div class="plan'+(S.planImg?' hasbg':'')+'" id="plan" style="'+bg+'">'
+ +(list.length?list.map(planTile).join(''):'<div class="pempty"><div>No tables yet</div><div class="small">Add your first table, or load the bar layout.</div><button class="btn s" style="margin-top:12px" onclick="planAdd()">＋ Add table</button></div>')
+ +'</div>'
+ +(PEDIT?'<div class="row" style="margin-top:12px"><button class="btn s" onclick="planAdd()">＋ Add table</button><button class="btn g s" onclick="planBgSheet()">Background</button><button class="btn g s" onclick="planTemplate()">Bar layout</button></div>'
+  +'<p class="muted small" style="margin:10px 2px 0">Drag a table to move it. Tap one to rename it, change its seats, size or zone, or delete it.'+(S.planImg?'':' Add a photo of your floor plan as the background, then line the tables up with it.')+'</p>'
+  :'<div class="pfoot"><button class="btn g s" onclick="newTab()">＋ Open a table by name</button></div>')
+ +shiftBar();
+ planBind();
+}
+function planBind(){
+ const P=document.getElementById('plan');if(!P)return;
+ P.querySelectorAll('.pt').forEach(el=>{
+  const id=el.dataset.id;
+  el.addEventListener('click',e=>{
+   if(PEDIT){e.preventDefault();PSEL=(PSEL==id?null:id);render();return}
+   openTable(id);
+  });
+  if(!PEDIT)return;
+  el.addEventListener('pointerdown',e=>{
+   if(e.target&&e.target.className&&String(e.target.className).indexOf('rs')>=0)return;
+   const t=S.tables.find(x=>x.id==id);if(!t)return;
+   const r=P.getBoundingClientRect(),sx=e.clientX,sy=e.clientY;let moved=false;
+   try{el.setPointerCapture(e.pointerId)}catch(_){}
+   const mv=ev=>{
+    if(Math.abs(ev.clientX-sx)>6||Math.abs(ev.clientY-sy)>6)moved=true;
+    if(!moved)return;
+    const x=Math.max(5,Math.min(95,(ev.clientX-r.left)/r.width*100));
+    const y=Math.max(5,Math.min(95,(ev.clientY-r.top)/r.height*100));
+    el.style.left=x.toFixed(1)+'%';el.style.top=y.toFixed(1)+'%';t.x=+x.toFixed(1);t.y=+y.toFixed(1);
+   };
+   const up=()=>{
+    el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);
+    if(moved){save();PSEL=id;render()}
+   };
+   el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+  });
+ });
+ P.querySelectorAll('.rs').forEach(h=>{
+  h.addEventListener('pointerdown',e=>{
+   e.preventDefault();e.stopPropagation();
+   const id=h.dataset.rs,t=S.tables.find(x=>x.id==id);if(!t)return;
+   const r=P.getBoundingClientRect(),sx=e.clientX,sw=tWidth(t);
+   try{h.setPointerCapture(e.pointerId)}catch(_){}
+   const mv=ev=>{const w=Math.max(10,Math.min(96,sw+(ev.clientX-sx)/r.width*100));t.w=+w.toFixed(1);const el=P.querySelector('.pt[data-id="'+id+'"]');if(el)el.style.width=t.w+'%'};
+   const up=()=>{h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up);h.removeEventListener('pointercancel',up);save();render()};
+   h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up);
+  });
+ });
+}
+function tblSeats(id,d){const t=S.tables.find(x=>x.id==id);if(!t)return;t.seats=Math.max(0,Math.min(12,(+t.seats||0)+d));save();render()}
+function tblSet(id,k,v){const t=S.tables.find(x=>x.id==id);if(!t)return;if(k=='name'&&!String(v).trim())return;if(k=='shape'){t.shape=v;delete t.w}else if(k=='zone'){if(v)t.zone=v;else delete t.zone}else t[k]=v;save();render()}
+function planAdd(){
+ const n=S.tables.filter(t=>!t.tmp).length+1;
+ modal('<h3>Add a table</h3><div>Name<input id="pn" placeholder="Table '+n+'"></div>'
+ +'<div class="row"><div>Seats<input id="ps" type="number" inputmode="numeric" value="4"></div><div>Shape<select id="ph">'+Object.keys(SHAPES).map(k=>'<option value="'+k+'"'+(k=='round'?' selected':'')+'>'+SHAPES[k]+'</option>').join('')+'</select></div></div>'
+ +'<div style="margin-top:12px"><button class="btn" onclick="planAddDo()">Add table</button><button class="btn g" onclick="modal();render()">Cancel</button></div>');
+}
+function planAddDo(){
+ const nm=(($('#pn').value||'').trim())||('Table '+(S.tables.filter(t=>!t.tmp).length+1));
+ const seats=Math.max(0,Math.min(12,+($('#ps').value||0)));
+ const shape=$('#ph').value,p=freeSpot();
+ const t={id:'X'+uid(),name:nm,seats,shape,x:p.x,y:p.y};S.tables.push(t);
+ save();PV='plan';PEDIT=true;PSEL=t.id;modal();render();
+}
+async function delMenuItem(){if(!(await yes('Delete this item?')))return;S.menu=S.menu.filter(x=>x.id!=EM.id);modal();render()}
+async function delIng(id){if(!(await yes('Delete this ingredient?')))return;S.ing=S.ing.filter(x=>x.id!=id);modal();render()}
+async function setCut(el){
+ if(el.value===''){el.value=CUT;return}
+ const nv=Math.min(12,Math.max(0,+el.value||0));
+ if(nv==0&&!(await yes('0 means the business day changes at midnight. For a bar open past midnight use 5 or 6. Set 0 anyway?'))){el.value=CUT;return}
+ S.cut=nv;CUT=nv;dbg('cutoff set to '+nv);save()}
+async function eraseAll(){if(CLOUD){tell('Erase is turned off in cloud mode: it would delete the data for every phone.');return}
+ if(!(await yes('Erase all data? This clears the menu, stock, tables and bills on this phone.')))return;S=seed();save();render()}
+async function delTable(id){
+ if(S.open[id]){tell('Close or cancel the open bill on this table first');return}
+ if(!(await yes('Delete this table?')))return;
+ S.tables=S.tables.filter(t=>t.id!=id);if(PSEL==id)PSEL=null;save();render();
+}
+async function newTab(){
+ if(RO){tell('View only');return}if(needShift())return;
+ const nm=await ask('Name for the new table (e.g. Mike, walk-in 3)','');if(nm===null)return;
+ const n=nm.trim().replace(/\s+/g,' ')||('Walk-in '+(S.tables.filter(t=>t.tmp).length+1));
+ const id='W'+uid(),p=freeSpot();S.tables.push({id,name:n,tmp:true,seats:0,shape:'round',x:p.x,y:p.y});openTable(id);
+}
+async function planTemplate(){
+ if(!(await yes('Start from a bar layout?\n\nA counter with 3 stools and 3 sofa tables (4 seats each). Your current table list is replaced.')))return;
+ if(S.tables.some(t=>!t.tmp&&S.open[t.id])){tell('There are open bills on your tables. Close them first.');return}
+ S.tables=[{id:'C1',name:'Counter',seats:3,shape:'bar',x:50,y:11},
+  {id:'S1',name:'Sofa 1',seats:4,shape:'sofa',x:27,y:40},
+  {id:'S2',name:'Sofa 2',seats:4,shape:'sofa',x:73,y:40},
+  {id:'S3',name:'Sofa 3',seats:4,shape:'sofa',x:50,y:72}];
+ PSEL=null;PEDIT=false;save();render();
+}
+function planBgSheet(){
+ modal('<h3>Floor plan background</h3><p class="muted">Take a photo of your drawing (or pick a picture). It is saved with the layout and shows behind the tables on every device.</p>'
+ +'<input type="file" accept="image/*" onchange="planBg(this)">'
+ +(S.planImg?'<button class="btn g" style="margin-top:12px" onclick="planBgClear()">Remove background</button>':'')
+ +'<div style="margin-top:12px"><button class="btn g" onclick="modal();render()">Close</button></div>');
+}
+function planBg(inp){
+ const f=inp.files&&inp.files[0];if(!f)return;
+ const rd=new FileReader();
+ rd.onload=()=>{
+  const img=new Image();
+  img.onload=()=>{
+   const max=1300,sc=Math.min(1,max/Math.max(img.width,img.height));
+   const w=Math.max(1,Math.round(img.width*sc)),h=Math.max(1,Math.round(img.height*sc));
+   const c=document.createElement('canvas');c.width=w;c.height=h;
+   const g=c.getContext('2d');g.fillStyle='#0a080b';g.fillRect(0,0,w,h);g.drawImage(img,0,0,w,h);
+   S.planImg=c.toDataURL('image/jpeg',.7);S.planAR=+(w/h).toFixed(3);
+   save();modal();PEDIT=true;render();
+  };
+  img.onerror=()=>tell('Could not read that picture');
+  img.src=rd.result;
+ };
+ rd.readAsDataURL(f);
+}
+function planBgClear(){S.planImg=null;S.planAR=null;save();modal();render()}
+
+async function openTable(id){
+ if(RO&&!S.open[id]){tell('View only');return}
  if(!S.open[id]&&needShift())return;
- {const o=CLOUD?presOn(id):[];if(o.length&&!confirm(o.join(', ')+' is taking this table right now. Open anyway?'))return}
+ {const o=CLOUD?presOn(id):[];if(o.length&&!(await yes(o.join(', ')+' is taking this table right now. Open anyway?')))return}
  if(!S.open[id])S.open[id]={items:[],disc:0,svc:S.svc||0,t:Date.now(),by:who()};
  billView(id);
 }
@@ -382,9 +673,10 @@ function setGuests(id,v){if(S.open[id]){S.open[id].guests=Math.max(0,Math.floor(
 function billView(id){
  const b=S.open[id],t=S.tables.find(x=>x.id==id),n=net(b);
  modal(`<div class="row"><h3>${t.name}${b.label?' · '+b.label:''}</h3><button class="btn g s fix" onclick="saveBill('${id}',1)">Close</button></div>
- ${b.items.length?b.items.map((x,i)=>`<div class="line"><div>${x.name}<div class="muted">${x.custom?'custom · ':''}${x.edited?'edited · ':''}Cost ${fmt(recCost(x.rec||[]))}</div>${(x.rec||[]).length?`<div class="muted" style="font-size:12px">${(x.rec||[]).map(r=>esc((ing(r.ing)||{}).name||'?')+' '+fmt(r.ml)+'ml').join(', ')}</div>`:''}</div>
- <div style="text-align:right">${fmt(x.price)}${RO?'':` <button class="btn g s" onclick="editRec('${id}',${i})">🧪</button>`}${CPE()?` <button class="btn g s" onclick="editLine('${id}',${i})">✏️</button>`:''} × <button class="btn g s" onclick="qty('${id}',${i},-1)">−</button> ${fmt(x.qty)} <button class="btn g s" onclick="qty('${id}',${i},1)">+</button><br><b>${fmt(x.price*x.qty)}</b></div></div>`).join(''):'<p class="muted">No items yet</p>'}
- <div class="row" style="margin-top:8px"><button class="btn" onclick="pickMenu('${id}')">Add item</button><button class="btn" onclick="custom('${id}')">Add custom</button></div>
+ ${b.items.length?b.items.map((x,i)=>`<div class="bitem"><div class="brow1"><b>${x.name}</b><span>${fmt(x.price*x.qty)}</span></div>
+ <div class="brow2"><span class="muted">${fmt(x.price)} × ${fmt(x.qty)}${x.custom?' · custom':''}${x.edited?' · edited':''} · cost ${fmt(recCost(x.rec||[]))}</span><div class="bctl">${RO?'':`<button class="btn g s" onclick="editRec('${id}',${i})">🧪</button>`}${CPE()?`<button class="btn g s" onclick="editLine('${id}',${i})">✏️</button>`:''}<button class="btn g s" onclick="qty('${id}',${i},-1)">−</button><span class="q">${fmt(x.qty)}</span><button class="btn g s" onclick="qty('${id}',${i},1)">+</button></div></div>
+ ${(x.rec||[]).length?`<div class="muted small" style="margin-top:4px">${(x.rec||[]).map(r=>esc((ing(r.ing)||{}).name||'?')+' '+fmt(r.ml)+'ml').join(' · ')}</div>`:''}</div>`).join(''):'<p class="muted">No items yet</p>'}
+ <div class="row" style="margin-top:10px"><button class="btn" onclick="pickMenu('${id}')">Add item</button><button class="btn g" onclick="custom('${id}')">Add custom</button></div>
  <div class="row"><div>Guests${t.seats?' (of '+t.seats+' seats)':''}<input type="number" inputmode="numeric" value="${b.guests||''}" onchange="setGuests('${id}',this.value)"></div></div>
  <div class="row"><div style="flex:1">Note on ticket<input value="${esc(b.note||'')}" placeholder="e.g. no ice, less sweet" onchange="S.open['${id}'].note=this.value;save()"></div></div>
  <div class="row"><div>Discount<div style="display:flex;gap:6px"><select style="width:90px" onchange="setDisc('${id}',this.value,null)"><option value="a"${b.dt=='p'?'':' selected'}>฿ baht</option><option value="p"${b.dt=='p'?' selected':''}>% percent</option></select><input type="number" inputmode="decimal" placeholder="${b.dt=='p'?'% off':'฿ off'}" value="${(b.dt=='p'?b.dv:b.disc)||''}" onchange="setDisc('${id}',null,this.value)"></div></div>
@@ -398,7 +690,7 @@ function billView(id){
  <div style="margin-top:6px"><button class="btn" onclick="payView('${id}','เงินสด')">💵 Pay cash</button><button class="btn" onclick="payView('${id}','โอน')">📱 Pay transfer / card</button><button class="btn r s" onclick="cancelBill('${id}')">Cancel bill</button></div>`);
  save();
 }
-function saveBill(id,quiet){if(!quiet&&PS.tix&&!RO&&S.open[id])printTicket(id,false);{const b=S.open[id];if(b&&!b.items.length&&!b.guests)delete S.open[id]}gc();save();if(CLOUD)try{syncNow()}catch(e){}modal();S.tab='tables';TV='open';render();}
+function saveBill(id,quiet){if(!quiet&&PS.tix&&!RO&&S.open[id])printTicket(id,false);{const b=S.open[id];if(b&&!b.items.length&&!b.guests)delete S.open[id]}gc();save();if(CLOUD)try{syncNow()}catch(e){}modal();S.tab='tables';render();}
 function qty(id,i,d){if(needShift())return;const b=S.open[id];b.items[i].qty+=d;if(b.items[i].qty<=0)b.items.splice(i,1);billView(id)}
 function pickMenu(id){
  MC.c='all';modal(`<h3>Pick from menu</h3><div id="mc"></div><input id="q" placeholder="Search" oninput="listMenu('${id}')"><div id="ml"></div><button class="btn g" onclick="billView('${id}')">Back</button>`);listMenu(id);
@@ -409,7 +701,7 @@ function mchips(fn){const cs=mcats();if(cs.length<2)return '';if(MC.c!='all'&&!c
  const ch=(k,t)=>`<button class="btn ${MC.c==k?'':'g'} s" data-k="${esc(k)}" onclick="MC.c=this.dataset.k;${fn}">${esc(t)}</button>`;
  return ch('all','All')+cs.map(c=>ch(c,c)).join('')}
 function catSel(sid,cur,fn){const cs=mcats();if(cur&&!cs.includes(cur))cs.push(cur);
- return `<select id="${sid}" onchange="if(this.value=='__new'){const n=(prompt('New category name')||'').trim();if(n){this.add(new Option(n,n,true,true))}else this.value='${esc(cur||'')}'}${fn||''}">${cs.map(c=>`<option value="${esc(c)}"${c==cur?' selected':''}>${esc(c)}</option>`).join('')}<option value="__new">➕ New category...</option></select>`}
+ return `<select id="${sid}" onchange="newCat(this,'${esc(cur||'')}');${fn||''}">${cs.map(c=>`<option value="${esc(c)}"${c==cur?' selected':''}>${esc(c)}</option>`).join('')}<option value="__new">➕ New category...</option></select>`}
 function listMenu(id){
  const q=($('#q').value||'').toLowerCase();if($('#mc'))$('#mc').innerHTML=mchips("listMenu('"+id+"')");
  $('#ml').innerHTML=S.menu.filter(m=>m.name.toLowerCase().includes(q)&&(MC.c=='all'||(m.cat||'').trim()==MC.c)).map(m=>`<div class="line" onclick="addMenu('${id}','${m.id}')"><span>${m.name}<div class="muted">${m.cat||''}</div></span><b>${fmt(m.price)}</b></div>`).join('')||'<p class="muted">No menu items found (add them in the Menu tab)</p>';
@@ -423,9 +715,9 @@ function addMenu(id,mid){if(needShift())return;
 
 /* per-line recipe edit (affects only this order line, not the saved menu item) */
 let LE=null;
-function editRec(id,i){
+async function editRec(id,i){
  if(RO||needShift())return;const b=S.open[id];if(!b)return;const x=b.items[i];
- let one=false;if(x.qty>1)one=!confirm('This line has '+x.qty+' drinks.\nOK = change all '+x.qty+'\nCancel = change only 1 (it becomes its own line)');
+ let one=false;if(x.qty>1)one=!(await yes('This line has '+x.qty+' drinks.\nOK = change all '+x.qty+'\nCancel = change only 1 (it becomes its own line)'));
  LE={id,i,one,name:x.name,rec:JSON.parse(JSON.stringify(x.rec||[]))};editRecView()}
 function editRecView(){
  const c=LE,cost=recCost(c.rec);
@@ -456,9 +748,9 @@ function customView(){
  <label class="muted"><input type="checkbox" id="sv" style="width:auto"> Also save as a new menu item</label><br>
  <button class="btn" onclick="addCustom()">Add to bill</button><button class="btn g" onclick="billView(CD.id)">Cancel</button>`);
 }
-function addCustom(){if(needShift())return;
- const c=CD;if(c.price===''||!(+c.price>=0)){alert('Enter a selling price first');return}
- if(!c.rec.length&&($('#ciq').value||'').trim()&&+$('#cm').value>0&&!confirm('You typed an ingredient but did not press Add. Add to bill WITHOUT ingredients?'))return
+async function addCustom(){if(needShift())return;
+ const c=CD;if(c.price===''||!(+c.price>=0)){tell('Enter a selling price first');return}
+ if(!c.rec.length&&($('#ciq').value||'').trim()&&+$('#cm').value>0&&!(await yes('You typed an ingredient but did not press Add. Add to bill WITHOUT ingredients?')))return
  if($('#sv').checked)S.menu.push({id:'m'+uid(),name:c.name,price:+c.price,cat:'Cocktails',rec:JSON.parse(JSON.stringify(c.rec))});
  S.open[c.id].items.push({name:c.name,cat:'Custom',price:+c.price,qty:1,custom:true,rec:c.rec});
  billView(c.id);
@@ -474,11 +766,11 @@ function mergeTable(id){
 }
 function doMerge(id,from){S.open[id].items.push(...S.open[from].items);S.open[id].guests=(S.open[id].guests||0)+(S.open[from].guests||0);delete S.open[from];gc();billView(id)}
 const CRS=['Customer changed mind','Wrong order / staff mistake','Customer left','Drink not available','Test / entered by mistake'];
-function cancelBill(id){const b=S.open[id];if(!b)return;if(!b.items.length){if(confirm('Cancel this bill? (No stock deducted, no sale recorded)')){delete S.open[id];gc();modal();render()}return}
+async function cancelBill(id){const b=S.open[id];if(!b)return;if(!b.items.length){if(await yes('Cancel this bill? (No stock deducted, no sale recorded)')){delete S.open[id];gc();modal();render()}return}
  window._cid=id;modal(`<h3>Cancel this bill</h3><p class="muted">No stock deducted, no sale recorded. A CANCELLED slip is printed. Pick or type the reason (required).</p>${CRS.map((r,i)=>`<button class="btn g" style="width:100%;text-align:left" data-i="${i}" onclick="$('#cr').value=CRS[+this.dataset.i]">${esc(r)}</button>`).join('')}<input id="cr" placeholder="Reason for cancelling"><button class="btn r" onclick="doCancel()">Confirm cancel</button><button class="btn g" onclick="billView('${id}')">Back</button>`)}
 function cancelLines(o){const L=[];if(logoOK())L.push('\x03LOGO');L.push(T(PS.shop||'Seadation POS'));L.push(T('*** CANCELLED ***'),T('BILL CANCELLED'),new Date(o.ts).toLocaleString(LOC)+(o.by?'  '+o.by:''),o.table+(o.guests?'  ('+o.guests+' guests)':''),LINE());
  o.items.forEach(x=>L.push(x.name+' x'+fmt(x.qty)+'\t'+fmt(x.price*x.qty)));L.push(LINE(),'TOTAL\t'+fmt(o.total),LINE(),'Reason: '+o.reason,LINE(),T('*** CANCELLED ***'));return L}
-function doCancel(){const id=window._cid,b=S.open[id];if(!b)return;const r=($('#cr').value||'').trim();if(!r){alert('Enter the reason for cancelling');return}
+function doCancel(){const id=window._cid,b=S.open[id];if(!b)return;const r=($('#cr').value||'').trim();if(!r){tell('Enter the reason for cancelling');return}
  const t=S.tables.find(x=>x.id==id),n=net(b);
  const o={ts:Date.now(),by:who(),table:(t?t.name:'')+(b.label?' ('+b.label+')':''),guests:b.guests||0,items:b.items.map(x=>({name:x.name,qty:x.qty,price:x.price})),total:n.total,reason:r};
  auditAdd({kind:'cancel',date:today(),reason:r,bill:o.table,total:o.total,items:o.items,guests:o.guests});
@@ -490,23 +782,23 @@ const PAYS=s=>s.pay=='เงินสด'?'Cash':(s.method?'Transfer - '+s.metho
 function mbRows(SL){const g={};SL.forEach(x=>{const k=x.pay=='เงินสด'?'Cash':(x.method||'Transfer (no method)'),r=g[k]=g[k]||{k,n:0,t:0};r.n++;r.t+=x.total||0});return Object.values(g).sort((a,b)=>b.t-a.t)}
 function mbHtml(SL){const r=mbRows(SL);return r.length?`<div class="muted" style="margin-top:6px">By payment method</div>`+r.map(x=>`<div class="line"><span>${esc(x.k)} <span class="muted">(${x.n})</span></span><span>${fmt(x.t)}</span></div>`).join(''):''}
 function mbText(SL){const r=mbRows(SL);return r.length?['By payment method:',...r.map(x=>'  '+x.k+' ('+x.n+'): '+fmt(x.t))]:[]}
-function payView(id,pay){if(needShift())return;const b=S.open[id];if(!b||!b.items.length){alert('The bill is empty');return}
+function payView(id,pay){if(needShift())return;const b=S.open[id];if(!b||!b.items.length){tell('The bill is empty');return}
  const T=net(b).total;window._pt=T;
  if(pay=='เงินสด'){const c=new Set([T]);[20,50,100,500,1000].forEach(u=>{const v=Math.ceil(T/u)*u;if(v>=T)c.add(v)});c.add(Math.ceil(T/1000)*1000+500);
   const q=[...c].sort((a,b)=>a-b).slice(0,7);
   modal(`<h3>💵 Cash</h3><div class="line"><span>Total</span><span class="big">${fmt(T)} ฿</span></div><p class="muted">Amount the customer hands over:</p><div>${q.map(v=>`<button class="btn g" onclick="$('#rv').value=${v};payChg()">${v==T?'Exact ':''}${fmt(v)}</button>`).join('')}</div><input id="rv" type="number" inputmode="decimal" placeholder="Other amount ฿" oninput="payChg()"><div id="chg" class="big" style="margin:8px 0"></div><button class="btn" style="background:#4caf50;color:#fff" onclick="payCash('${id}')">✔ Confirm cash payment</button><button class="btn g" onclick="billView('${id}')">Back</button>`)}
  else{modal(`<h3>📱 Transfer / card</h3><div class="line"><span>Total</span><span class="big">${fmt(T)} ฿</span></div><p class="muted">How did the customer pay?</p>${pmeths().map((m,i)=>`<button class="btn" style="width:100%" data-i="${i}" onclick="payMeth('${id}',+this.dataset.i)">${esc(m)}</button>`).join('')}<button class="btn g" onclick="payMeths('${id}')">✏️ Edit payment methods</button><button class="btn g" onclick="billView('${id}')">Back</button>`)}}
 function payChg(){const v=$('#rv').value,T=window._pt;$('#chg').innerHTML=v===''?'':(+v>=T?'Change: '+fmt(+v-T)+' ฿':'<span class="warn">Short by '+fmt(T-+v)+' ฿</span>')}
-function payCash(id){const T=window._pt,v=$('#rv').value,r=v===''?T:+v;if(r<T){alert('The amount received is less than the total');return}closeBill(id,'เงินสด',{recv:r,chg:r-T})}
+function payCash(id){const T=window._pt,v=$('#rv').value,r=v===''?T:+v;if(r<T){tell('The amount received is less than the total');return}closeBill(id,'เงินสด',{recv:r,chg:r-T})}
 function payMeth(id,i){closeBill(id,'โอน',{method:pmeths()[i]})}
 function payMeths(id){const m=pmeths();modal(`<h3>Payment methods</h3><p class="muted">Used on this device. Add your own, e.g. a bank name.</p>${m.map((x,i)=>`<div class="line"><span>${esc(x)}</span><span><button class="btn g s" onclick="pmRen('${id}',${i})">✏️ Rename</button><button class="btn r s" onclick="pmDel('${id}',${i})">Delete</button></span></div>`).join('')}<button class="btn" onclick="pmAdd('${id}')">➕ Add method</button><button class="btn g" onclick="payView('${id}','โอน')">Done</button>`)}
-function pmAdd(id){const n=(prompt('Name of the new payment method')||'').trim();if(!n)return;PS.methods=[...pmeths(),n];psave();payMeths(id)}
-function pmRen(id,i){const m=[...pmeths()],n=(prompt('New name',m[i])||'').trim();if(!n)return;m[i]=n;PS.methods=m;psave();payMeths(id)}
-function pmDel(id,i){const m=[...pmeths()];if(m.length<2){alert('Keep at least one method');return}m.splice(i,1);PS.methods=m;psave();payMeths(id)}
-function closeBill(id,pay,x){if(needShift())return;
- if(locked(today())){alert('Today is closed, so bills cannot be paid.\nGo to Report > Reopen day first.');return}
- const b=S.open[id];if(!b.items.length){alert('The bill is empty');return}
- const n=net(b);if(!x&&!confirm(`Close bill ${fmt(n.total)} ฿ (${PAYL(pay)}) and deduct stock?`))return;
+async function pmAdd(id){const n=((await ask('Name of the new payment method',''))||'').trim();if(!n)return;PS.methods=[...pmeths(),n];psave();payMeths(id)}
+async function pmRen(id,i){const m=[...pmeths()],n=((await ask('New name',m[i]))||'').trim();if(!n)return;m[i]=n;PS.methods=m;psave();payMeths(id)}
+function pmDel(id,i){const m=[...pmeths()];if(m.length<2){tell('Keep at least one method');return}m.splice(i,1);PS.methods=m;psave();payMeths(id)}
+async function closeBill(id,pay,x){if(needShift())return;
+ if(locked(today())){tell('Today is closed, so bills cannot be paid.\nGo to Report > Reopen day first.');return}
+ const b=S.open[id];if(!b.items.length){tell('The bill is empty');return}
+ const n=net(b);if(!x&&!(await yes(`Close bill ${fmt(n.total)} ฿ (${PAYL(pay)}) and deduct stock?`)))return;
  b.items.forEach(x=>(x.rec||[]).forEach(r=>{const i=ing(r.ing);if(i)i.stock-=r.ml*x.qty}));
  S.sales.push({id:uid(),date:today(),ts:Date.now(),by:who(),openedBy:b.by||'',table:S.tables.find(t=>t.id==id).name+(b.label?' ('+b.label+')':''),pay,...(x||{}),guests:b.guests||0,items:b.items,sub:n.sub,disc:n.disc,dp:b.dt=='p'?(+b.dv||0):0,sv:n.sv,total:n.total,cost:bcost(b)});
  delete S.open[id];gc();modal();render();
@@ -539,16 +831,16 @@ function installBills(id,list){
  const b=S.open[id],base=S.tables.find(t=>t.id==id),N=list.length;
  list.forEach((nb,i)=>{nb.t=b.t;nb.guests=i==0?(b.guests||0):0;nb.label='Bill '+(i+1)+'/'+N;
   if(i==0)S.open[id]=nb;else{const tid='S'+uid();S.tables.push({id:tid,name:base.name+' · Bill '+(i+1),tmp:true});S.open[tid]=nb}});
- modal();S.tab='tables';render();alert('Created '+N+' bills. Tap each table (orange) to pay each bill.');
+ modal();S.tab='tables';render();tell('Created '+N+' bills. Tap each table (orange) to pay each bill.');
 }
-function doSplitEq(id){const b=S.open[id],n=net(b),p=Math.max(2,window._np||2);if(!n.total){alert('The bill is empty');return}
+function doSplitEq(id){const b=S.open[id],n=net(b),p=Math.max(2,window._np||2);if(!n.total){tell('The bill is empty');return}
  installBills(id,shares(n.total,p).map(v=>scaleBill(b,v/n.total)))}
 function doSplitCu(id){const b=S.open[id],n=net(b),c=(window._cu||[]).slice(),s=c.reduce((a,x)=>a+x,0),r=Math.round((n.total-s)*100)/100;
- if(r<-0.005){alert('Amounts exceed the bill total');return}if(r>0.005)c.push(r);if(c.length<2){alert('Split into at least 2 bills');return}
+ if(r<-0.005){tell('Amounts exceed the bill total');return}if(r>0.005)c.push(r);if(c.length<2){tell('Split into at least 2 bills');return}
  installBills(id,c.map(v=>scaleBill(b,v/n.total)))}
 function doSplitIt(id){const b=S.open[id],n=net(b),units=splitUnits(b),k=window._ns||2,g=Array.from({length:k},()=>({items:[],sub:0}));
  units.forEach((u,i)=>{const x=g[(window._as[i]||1)-1];const it=clone(u.item);it.qty=u.q;const e=x.items.find(y=>y.name==it.name&&y.price==it.price&&!y.custom&&!it.custom);if(e)e.qty+=u.q;else x.items.push(it);x.sub+=u.price*u.q});
- const used=g.filter(x=>x.items.length);if(used.length<2){alert('At least 2 bills need items');return}
+ const used=g.filter(x=>x.items.length);if(used.length<2){tell('At least 2 bills need items');return}
  installBills(id,used.map(x=>({items:x.items,disc:(b.disc||0)*(n.sub?x.sub/n.sub:0),svc:b.svc||0})))}
 /* ---------- MENU ---------- */
 function vMenu(){
@@ -564,7 +856,7 @@ function emView(){
  <div class="line"><span>Cost</span><b>${fmt(c)} ฿</b></div>
  <div>${[2,3,4,5].map(k=>`<button class="btn g s" onclick="EM.price=${Math.ceil(c*k)};emView()">×${k} = ${fmt(Math.ceil(c*k))}</button>`).join('')}</div>
  Selling price ฿<input type="number" inputmode="decimal" value="${EM.price}" onchange="EM.price=+this.value;emView()">
- <button class="btn" onclick="saveMenu()">Save</button><button class="btn g" onclick="modal()">Cancel</button>${EM.isNew?'':`<button class="btn r s" onclick="if(confirm('Delete this item?')){S.menu=S.menu.filter(x=>x.id!=EM.id);modal();render()}">Delete</button>`}`);
+ <button class="btn" onclick="saveMenu()">Save</button><button class="btn g" onclick="modal()">Cancel</button>${EM.isNew?'':`<button class="btn r s" onclick="delMenuItem()">Delete</button>`}`);
 }
 function quickServe(){
  modal(`<h3>🥃 Shot / glass / can from stock</h3><p class="muted">Pick a stock item and how much is served each time (e.g. whisky 30 ml per shot, or a coke can 330 ml). Stock goes down by that amount when sold. Next you set the name and the price.</p>
@@ -573,7 +865,7 @@ function quickServe(){
  <button class="btn" onclick="quickGo()">Next: name and price</button><button class="btn g" onclick="modal()">Cancel</button>`)}
 function quickGo(){const T={rec:[]};if(!addIng(T))return;const i=ing(T.rec[0].ing);
  EM={id:'m'+uid(),name:(i?i.name:'')+' '+T.rec[0].ml+' ml',price:0,cat:$('#qc').value||'Shots',rec:T.rec,isNew:1};emView()}
-function saveMenu(){if(!EM.name){alert('Enter a name');return}const n=JSON.parse(JSON.stringify(EM));delete n.isNew;const i=S.menu.findIndex(x=>x.id==n.id);if(i>=0)S.menu[i]=n;else S.menu.push(n);modal();render()}
+function saveMenu(){if(!EM.name){tell('Enter a name');return}const n=JSON.parse(JSON.stringify(EM));delete n.isNew;const i=S.menu.findIndex(x=>x.id==n.id);if(i>=0)S.menu[i]=n;else S.menu.push(n);modal();render()}
 /* ---------- STOCK ---------- */
 const SC={c:'all'};
 const icats=()=>[...new Set(S.ing.map(i=>(i.cat||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
@@ -591,18 +883,18 @@ function catManage(){
  const cs=icats();
  modal(`<div class="row"><h3>🏷 Stock categories</h3><button class="btn g s fix" onclick="modal()">Close</button></div><p class="muted">Add a category by choosing "➕ New category" when you edit an ingredient. Rename or delete here. Deleting a category keeps its ingredients (they become Uncategorized).</p>`
  +(cs.map((c,i)=>`<div class="line"><span>${esc(c)} <span class="muted">(${S.ing.filter(x=>(x.cat||'').trim()==c).length})</span></span><span><button class="btn g s" onclick="catRename(${i})">✏️ Rename</button><button class="btn r s" onclick="catDel(${i})">Delete</button></span></div>`).join('')||'<p class="muted">No categories yet</p>'))}
-function catRename(i){const c=icats()[i],n=(prompt('New name for "'+c+'"',c)||'').trim();if(!n||n==c)return;S.ing.forEach(x=>{if((x.cat||'').trim()==c)x.cat=n});if(SC.c==c)SC.c=n;save();render();catManage()}
-function catDel(i){const c=icats()[i];if(!confirm('Delete category "'+c+'"? Its ingredients stay and become Uncategorized.'))return;S.ing.forEach(x=>{if((x.cat||'').trim()==c)x.cat=''});if(SC.c==c)SC.c='all';save();render();catManage()}
+async function catRename(i){const c=icats()[i],n=((await ask('New name for "'+c+'"',c))||'').trim();if(!n||n==c)return;S.ing.forEach(x=>{if((x.cat||'').trim()==c)x.cat=n});if(SC.c==c)SC.c=n;save();render();catManage()}
+async function catDel(i){const c=icats()[i];if(!(await yes('Delete category "'+c+'"? Its ingredients stay and become Uncategorized.')))return;S.ing.forEach(x=>{if((x.cat||'').trim()==c)x.cat=''});if(SC.c==c)SC.c='all';save();render();catManage()}
 function editIng(id){
  const i=id?ing(id):{name:'',buy:0,size:700,stock:0,low:0,cat:(SC.c!='all'&&SC.c!='__none'?SC.c:'')};
- modal(`<h3>Ingredient</h3>Name<input id="a" value="${esc(i.name)}">Category<select id="g" onchange="if(this.value=='__new'){const n=(prompt('New category name')||'').trim();if(n){this.add(new Option(n,n,true,true))}else this.value=''}"><option value="">Uncategorized</option>${icats().map(c=>`<option value="${esc(c)}"${(i.cat||'').trim()==c?' selected':''}>${esc(c)}</option>`).join('')}<option value="__new">➕ New category...</option></select>Purchase price per bottle ฿<input id="b" type="number" inputmode="decimal" value="${i.buy}">Bottle size ml<input id="c" type="number" inputmode="decimal" value="${i.size}">Stock left ml<input id="d" type="number" inputmode="decimal" value="${i.stock}">Warn when below ml<input id="e" type="number" inputmode="decimal" value="${i.low}">
+ modal(`<h3>Ingredient</h3>Name<input id="a" value="${esc(i.name)}">Category<select id="g" onchange="newCat(this,'')"><option value="">Uncategorized</option>${icats().map(c=>`<option value="${esc(c)}"${(i.cat||'').trim()==c?' selected':''}>${esc(c)}</option>`).join('')}<option value="__new">➕ New category...</option></select>Purchase price per bottle ฿<input id="b" type="number" inputmode="decimal" value="${i.buy}">Bottle size ml<input id="c" type="number" inputmode="decimal" value="${i.size}">Stock left ml<input id="d" type="number" inputmode="decimal" value="${i.stock}">Warn when below ml<input id="e" type="number" inputmode="decimal" value="${i.low}">
  <label class="line" style="margin-top:10px"><span><b>Also add to the sales menu?</b></span><input id="sm" type="checkbox" style="width:auto" onchange="$('#smb').style.display=this.checked?'block':'none';if(this.checked&&!$('#smn').value)$('#smn').value=$('#a').value"></label>
  <div id="smb" style="display:none"><p class="muted">Creates a menu item sold from this stock. Stock goes down by the ml served each time it is sold.</p>Menu item name<input id="smn" placeholder="Item name">Category${catSel('smc',(mcats().find(c=>/shot|liquor|soft/i.test(c)))||'Shots')}ml served each time<input id="sml" type="number" inputmode="decimal" placeholder="ml">Selling price ฿<input id="smp" type="number" inputmode="decimal" placeholder="Price"></div>
  ${id?`<div class="row"><input id="rc" type="number" inputmode="decimal" placeholder="Bottles received"><button class="btn fix" onclick="restock('${id}')">Receive</button></div><p class="muted">Receive: adds stock and records an expense for today automatically</p>`:''}
- <button class="btn" onclick="saveIng('${id||''}')">Save</button><button class="btn g" onclick="modal()">Cancel</button>${id?`<button class="btn r s" onclick="if(confirm('Delete?')){S.ing=S.ing.filter(x=>x.id!='${id}');modal();render()}">Delete</button>`:''}`);
+ <button class="btn" onclick="saveIng('${id||''}')">Save</button><button class="btn g" onclick="modal()">Cancel</button>${id?`<button class="btn r s" onclick="delIng('${id}')">Delete</button>`:''}`);
 }
-function saveIng(id){let mi=null;if($('#sm')&&$('#sm').checked){const n=($('#smn').value||$('#a').value||'').trim(),ml=+$('#sml').value,pr=+$('#smp').value;if(!n){alert('Enter a name');return}if(!(ml>0)){alert('Enter the ml amount');return}if(!(pr>0)){alert('Enter a selling price first');return}mi={name:n,cat:$('#smc').value||'Shots',ml,price:pr}}const o={name:$('#a').value,buy:+$('#b').value,size:+$('#c').value,stock:+$('#d').value,low:+$('#e').value,cat:($('#g').value||'').trim()};if(!o.name)return;if(id)Object.assign(ing(id),o);else S.ing.push({id:'i'+uid(),...o});if(mi){const iid=id||S.ing[S.ing.length-1].id;S.menu.push({id:'m'+uid(),name:mi.name,price:mi.price,cat:mi.cat,rec:[{ing:iid,ml:mi.ml}]})}modal();render()}
-function restock(id){const q=+$('#rc').value;if(!(q>0))return;if(locked(today())){alert('Today is closed, so stock cannot be received (reopen the day first)');return}const i=ing(id);i.stock+=q*i.size;S.exp.push({id:uid(),date:today(),name:'Purchase '+i.name+' ×'+q,amt:q*i.buy});modal();render()}
+function saveIng(id){let mi=null;if($('#sm')&&$('#sm').checked){const n=($('#smn').value||$('#a').value||'').trim(),ml=+$('#sml').value,pr=+$('#smp').value;if(!n){tell('Enter a name');return}if(!(ml>0)){tell('Enter the ml amount');return}if(!(pr>0)){tell('Enter a selling price first');return}mi={name:n,cat:$('#smc').value||'Shots',ml,price:pr}}const o={name:$('#a').value,buy:+$('#b').value,size:+$('#c').value,stock:+$('#d').value,low:+$('#e').value,cat:($('#g').value||'').trim()};if(!o.name)return;if(id)Object.assign(ing(id),o);else S.ing.push({id:'i'+uid(),...o});if(mi){const iid=id||S.ing[S.ing.length-1].id;S.menu.push({id:'m'+uid(),name:mi.name,price:mi.price,cat:mi.cat,rec:[{ing:iid,ml:mi.ml}]})}modal();render()}
+function restock(id){const q=+$('#rc').value;if(!(q>0))return;if(locked(today())){tell('Today is closed, so stock cannot be received (reopen the day first)');return}const i=ing(id);i.stock+=q*i.size;S.exp.push({id:uid(),date:today(),name:'Purchase '+i.name+' ×'+q,amt:q*i.buy});modal();render()}
 /* ---------- REPORT ---------- */
 function defFloat(d){
  const ks=[...Object.keys(S.float||{}),...Object.keys(S.rec||{}),...Object.keys(S.closed||{})].filter(k=>k<d).sort();
@@ -667,7 +959,7 @@ function shiftCards(d,D,lk){
  <div class="line"><span>Cash counted</span><b>${r.cash!=null?fmt(r.cash):'-'}</b></div>
  <div class="line"><span>Transfers received</span><b>${r.tr!=null?fmt(r.tr):'-'}</b></div>
  ${cur&&!lk&&canClose()?`<button class="btn" style="margin-top:6px" onclick="closeShiftView()">⏹ Close shift</button>`:''}${lk?`<button class="btn g" style="margin-top:6px" onclick="shiftSummary('${d}')">🧾 Shift summary</button>`:''}</div>`}
-function addExp(){const d=S.date;if(locked(d)){alert('Today is closed');return}const n=$('#en').value,a=+$('#ea').value;if(n&&a>0){S.exp.push({id:uid(),date:d,name:n,amt:a,drawer:$('#ed')?$('#ed').checked:false});render()}}
+function addExp(){const d=S.date;if(locked(d)){tell('Today is closed');return}const n=$('#en').value,a=+$('#ea').value;if(n&&a>0){S.exp.push({id:uid(),date:d,name:n,amt:a,drawer:$('#ed')?$('#ed').checked:false});render()}}
 function delExp(id){if(locked(S.date))return;S.exp=S.exp.filter(y=>y.id!=id);render()}
 function recCard(d,D){
  const r=(S.rec||{})[d]||{},lk=!!S.closed[d],ex=D.expected==null?D.cash:D.expected,fl=D.fl||0,dex=D.dex||0;
@@ -683,18 +975,18 @@ function recCard(d,D){
  +'<div class="row"><input class="fix" type="number" inputmode="decimal" placeholder="Transfers received ฿" value="'+(r.tr==null?'':r.tr)+'" onchange="setRec(\'tr\',this.value)"><span>'+df(r.tr,D.tr)+'</span></div>'
  +'<div class="muted">Difference = counted − expected</div></div>'}
 function setRec(k,v){S.rec=S.rec||{};const r=S.rec[S.date]=S.rec[S.date]||{};r[k]=v===''?null:+v;render()}
-function closeDay(){
+async function closeDay(){
  const d=S.date,n=Object.keys(S.open).length,cur=d===today();
  let m='Close day '+keyLabel(d)+'?\nAfter closing, this round is saved and a new round starts at 0. Sales from now on count in the new round.';
  if(n)m='⚠ '+n+' bills are still open (customers still seated / not paid)\nThey will be counted in the new round when paid.\n\n'+m;
- if(!confirm(m))return;
+ if(!(await yes(m)))return;
  dbg('day closed '+d);S.closed[d]={ts:Date.now(),openN:n,data:dayCalc(d)};
  if(cur){if(d.split('#')[0]===S.rnd.b)S.rnd.n++;S.date=today();S.pickAt=null}
  render();
 }
-function reopenDay(){if(confirm('Reopen this day? Totals will be recalculated from current bills and you must close it again.')){delete S.closed[S.date];render()}}
+async function reopenDay(){if(await yes('Reopen this day? Totals will be recalculated from current bills and you must close it again.')){delete S.closed[S.date];render()}}
 function copyDay(){const d=S.date,c=S.closed[d],t=dayText(d,c?c.data:dayCalc(d));
- modal(`<h3>Summary ${keyLabel(d)}</h3><textarea id="dt" rows="14" style="width:100%;background:#14161b;color:#eee;border-radius:8px">${t.replace(/</g,'&lt;')}</textarea><br><button class="btn" onclick="$('#dt').select();try{document.execCommand('copy');alert('Copied')}catch(e){}">Copy</button><button class="btn g" onclick="modal()">Close</button>`)}
+ modal(`<h3>Summary ${keyLabel(d)}</h3><textarea id="dt" rows="14" style="width:100%;background:#14161b;color:#eee;border-radius:8px">${t.replace(/</g,'&lt;')}</textarea><br><button class="btn" onclick="$('#dt').select();try{document.execCommand('copy');tell('Copied')}catch(e){}">Copy</button><button class="btn g" onclick="modal()">Close</button>`)}
 
 /* ---------- SHIFT: open / close ---------- */
 const dbg=ev=>{try{const L=JSON.parse(localStorage.getItem('barpos.dbg')||'[]');L.push({t:Date.now(),e:ev,k:today(),o:!!((S.rec||{})[today()]||{}).openTs});localStorage.setItem('barpos.dbg',JSON.stringify(L.slice(-30)))}catch(e){}};
@@ -710,9 +1002,9 @@ const canClose=()=>!RO&&!(CUR&&CUR.role=='staff');
 const hm=t=>new Date(t).toLocaleString(LOC,{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
 function shiftBar(){
  if(RO)return '';const d=today(),r=(S.rec||{})[d]||{};
- if(!r.openTs&&shiftInferred())return `<div class="card" style="border:1px solid #3a7"><b>✅ Shift running</b> <span class="muted">No opening record found, but this round already has sales. Tap to enter the opening cash.</span><div style="margin-top:6px"><button class="btn" onclick="openShiftView()">▶ Enter opening cash</button>${canClose()?`<button class="btn g" onclick="closeShiftView()">⏹ Close shift</button>`:''}</div></div>`;
- if(r.openTs)return `<div class="card" style="border:1px solid #3a7"><b>✅ Shift open</b> <span class="muted">since ${hm(r.openTs)}${r.openBy?' · 👤 '+esc(r.openBy):''} · opening cash ${fmt(floatFor(d))} ฿</span><div style="margin-top:6px">${canClose()?`<button class="btn" onclick="closeShiftView()">⏹ Close shift</button>`:''}<button class="btn g s" onclick="openShiftView()">Change opening cash</button></div></div>`;
- return `<div class="card" style="border:1px solid #ffb84d"><b>⚠ Shift not opened</b> <span class="muted">Enter the cash in the drawer to start</span><div style="margin-top:6px"><button class="btn" onclick="openShiftView()">▶ Open shift</button></div></div>`}
+ if(r.openTs)return '<div class="sbar on"><span>Shift open since '+hm(r.openTs)+(r.openBy?' · '+esc(r.openBy):'')+'</span>'+(canClose()?'<button class="lnk" onclick="closeShiftView()">Close shift</button>':'')+'</div>';
+ if(shiftInferred())return '<div class="sbar warn"><span>Shift running · opening cash not entered</span><button class="lnk" onclick="openShiftView()">Enter</button></div>';
+ return '<div class="sbar warn"><span>Shift not opened</span><button class="lnk" onclick="openShiftView()">Open shift</button></div>'}
 function shiftMenu(){
  const d=today(),r=(S.rec||{})[d]||{};
  modal(`<div class="row"><h3>⏱ Shift</h3><button class="btn g s fix" onclick="modal();render()">Close</button></div>
@@ -723,12 +1015,12 @@ function openShiftView(){
  const d=today();
  modal(`<h3>▶ Open shift</h3><p class="muted">${hm(Date.now())}${who()?' · 👤 '+esc(who()):''}</p>Cash in the drawer now ฿<input id="sf" type="number" inputmode="decimal" value="${floatFor(d)}"><div style="margin-top:8px"><button class="btn" onclick="doOpenShift()">Open shift</button><button class="btn g" onclick="modal()">Cancel</button></div>`)}
 function doOpenShift(){
- const v=$('#sf').value;if(v===''||!(+v>=0)){alert('Enter the cash in the drawer');return}
+ const v=$('#sf').value;if(v===''||!(+v>=0)){tell('Enter the cash in the drawer');return}
  const d=today();S.float=S.float||{};S.float[d]=+v;S.rec=S.rec||{};const r=S.rec[d]=S.rec[d]||{};
  if(!r.openTs)r.openTs=Date.now();r.openBy=r.openBy||who();r.openCash=+v;dbg('shift opened');
  save();modal();render()}
-function closeShiftView(){
- if(!canClose()){alert('Only the owner or an executive can close the shift');return}
+async function closeShiftView(){
+ if(!canClose()){tell('Only the owner or an executive can close the shift');return}
  const d=today(),D=dayCalc(d),r=(S.rec||{})[d]||{},n=Object.keys(S.open).length,ex=D.expected==null?D.cash:D.expected;
  modal(`<h3>⏹ Close shift</h3><p class="muted">${r.openTs?'Opened '+hm(r.openTs)+(r.openBy?' by '+esc(r.openBy):''):'Shift was not opened (opening cash taken from the previous shift)'}</p>
  ${n?`<div class="warn">⚠ ${n} bill(s) still open. They are not counted and carry over to the next shift.</div>`:''}
@@ -745,9 +1037,9 @@ function shiftDiff(){
  const D=dayCalc(today()),ex=D.expected==null?D.cash:D.expected,c=$('#cc').value,t=$('#ct').value;
  const f=(v,e)=>v===''?'':'Difference '+(v-e>0?'+':'')+fmt(v-e)+(v-e===0?' ✓':' ⚠');
  $('#cd').textContent=f(c,ex);$('#td').textContent=f(t,D.tr)}
-function doCloseShift(){
+async function doCloseShift(){
  if(!canClose())return;const d=today(),c=$('#cc').value,t=$('#ct').value;
- if(c===''&&!confirm('Cash counted is empty. Close the shift without counting the cash?'))return;
+ if(c===''&&!(await yes('Cash counted is empty. Close the shift without counting the cash?')))return;
  S.rec=S.rec||{};const r=S.rec[d]=S.rec[d]||{};r.cash=c===''?null:+c;r.tr=t===''?null:+t;r.closeTs=Date.now();r.closeBy=who();dbg('shift closed');
  const n=Object.keys(S.open).length;
  S.closed[d]={ts:Date.now(),openN:n,data:dayCalc(d)};
@@ -857,12 +1149,12 @@ function vReps(){
 /* ---------- CASH IN / OUT ---------- */
 const CM={t:'out'};
 function cashAdd(){
- const d=today();if(locked(d)){alert('Today is closed');return}
+ const d=today();if(locked(d)){tell('Today is closed');return}
  const a=+$('#ca').value,w=$('#cw').value.trim(),r=$('#cr').value.trim();
- if(!(a>0)){alert('Enter the amount');return}if(!w){alert('Enter who');return}if(!r){alert('Enter the reason');return}
+ if(!(a>0)){tell('Enter the amount');return}if(!w){tell('Enter who');return}if(!r){tell('Enter the reason');return}
  S.exp.push({id:uid(),date:d,name:r,amt:a,drawer:CM.t=='out',mv:CM.t,who:w,ts:Date.now(),by:who()});
  save();render()}
-function cashDel(id){if(!CPE()){alert('Only the owner or an executive can delete');return}if(locked(today()))return;if(!confirm('Delete this entry?'))return;S.exp=S.exp.filter(y=>y.id!=id);save();render()}
+async function cashDel(id){if(!CPE()){tell('Only the owner or an executive can delete');return}if(locked(today()))return;if(!(await yes('Delete this entry?')))return;S.exp=S.exp.filter(y=>y.id!=id);save();render()}
 function vCash(){
  const d=today(),lk=!!S.closed[d],D=dayCalc(d),all=S.exp.filter(x=>x.date==d&&(x.mv||x.drawer)).sort((x,y)=>(y.ts||0)-(x.ts||0));
  const co=all.filter(x=>x.drawer).reduce((q,x)=>q+x.amt,0);
@@ -879,23 +1171,23 @@ function printCash(){const d=today(),all=S.exp.filter(x=>x.date==d&&(x.mv||x.dra
 /* ---------- MORE ---------- */
 function vMore(){
  $('#m').innerHTML=`<details class="sec" open><summary>⚙️ Sales settings</summary><div class="in"><div class="card"><b>Default service charge for new bills (%)</b><input type="number" inputmode="decimal" value="${S.svc||0}" onchange="S.svc=+this.value;save()"></div>
- <div class="card"><b>Business day starts at (hour 0-12)</b><p class="muted">Bills closed after midnight but before this hour count toward the previous day (default 6 = 6 AM)</p><input type="number" inputmode="numeric" value="${CUT}" onchange="if(this.value===''){this.value=CUT;return}const nv=Math.min(12,Math.max(0,+this.value||0));if(nv==0&&!confirm('0 means the business day changes at midnight. For a bar open past midnight use 5 or 6. Set 0 anyway?')){this.value=CUT;return}S.cut=nv;CUT=nv;dbg('cutoff set to '+nv);save()"></div></div></details>
+ <div class="card"><b>Business day starts at (hour 0-12)</b><p class="muted">Bills closed after midnight but before this hour count toward the previous day (default 6 = 6 AM)</p><input type="number" inputmode="numeric" value="${CUT}" onchange="setCut(this)"></div></div></details>
  <details class="sec"><summary>👤 Users & cloud</summary><div class="in">${usersCard()}</div></details>
  ${CUR&&CUR.role=='staff'?'':`<details class="sec"><summary>✏️ Price edit log</summary><div class="in">${auditCard()}</div></details>`}
  <details class="sec"><summary>🖨 Printer & cash drawer</summary><div class="in">${prnCard()}</div></details>
  <details class="sec"><summary>🌐 Language</summary><div class="in">${langCard()}</div></details>
  <details class="sec"><summary>💾 Backup & data</summary><div class="in">${backupCard()}
  <div class="card"><b>Backup / transfer data</b><p class="muted">Data is stored on this phone. Back it up regularly.</p><button class="btn" onclick="exp()">Export data (text)</button><button class="btn g" onclick="imp()">Import data</button><textarea id="bk" rows="5" style="width:100%;background:#14161b;color:#eee;border-radius:8px;margin-top:6px" placeholder="Paste backup data here"></textarea></div>
- <div class="card"><button class="btn r s" onclick="if(CLOUD){alert('Erase is turned off in cloud mode: it would delete the data for every phone.');return}if(confirm('Erase all data?')){S=seed();render()}">Erase all data</button></div></div></details>
+ <div class="card"><button class="btn r s" onclick="eraseAll()">Erase all data</button></div></div></details>
  <div style="position:sticky;bottom:64px;padding:8px 0"><button class="btn" style="width:100%;font-size:18px;padding:14px" onclick="saveSettings()">💾 Save settings</button></div>`;
 }
 function saveSettings(){
  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
  setTimeout(()=>{psave();save();if(CLOUD)try{syncNow()}catch(e){}
   const d=document.createElement('div');d.id='sv-toast';d.style.cssText='position:fixed;left:50%;top:40%;transform:translateX(-50%);background:#2d8a5a;color:#fff;font-size:20px;font-weight:700;padding:18px 28px;border-radius:14px;z-index:99';d.textContent='✅ Saved';document.body.appendChild(d);
-  setTimeout(()=>{d.remove();S.tab='tables';TV='open';render()},900)},120)}
-function exp(){$('#bk').value=JSON.stringify(S);$('#bk').select();try{document.execCommand('copy');alert('Copied. Save it in a note or chat.')}catch(e){}}
-function imp(){try{const o=JSON.parse($('#bk').value);if(o.tables&&o.ing){S=o;S.closed=S.closed||{};CUT=cutOf();render();alert('Imported')}else alert('Invalid data')}catch(e){alert('Invalid data')}}
+  setTimeout(()=>{d.remove();S.tab='tables';render()},900)},120)}
+function exp(){$('#bk').value=JSON.stringify(S);$('#bk').select();try{document.execCommand('copy');tell('Copied. Save it in a note or chat.')}catch(e){}}
+function imp(){try{const o=JSON.parse($('#bk').value);if(o.tables&&o.ing){S=o;S.closed=S.closed||{};CUT=cutOf();render();tell('Imported')}else tell('Invalid data')}catch(e){tell('Invalid data')}}
 const LANGS={en:"English",th:"ไทย"};
 const I18N={th:{"Gin Sour (sample)": "Gin Sour (ตัวอย่าง)", "Could not save:": "บันทึกไม่ได้:", "🪑 Tables": "🪑 โต๊ะ", "📋 Menu": "📋 เมนู", "📦 Stock": "📦 สต็อก", "📊 Report": "📊 รายงาน", "⚙️ Other": "⚙️ อื่นๆ", "Free": "ว่าง", "Orange = occupied. Tap to open the bill": "สีส้ม = มีลูกค้า กดเพื่อเปิด/ดูบิล", "+ Add table": "+ เพิ่มโต๊ะ", "Table / seat name": "ชื่อโต๊ะ/ที่นั่ง", "Close": "ปิด", "No items yet": "ยังไม่มีรายการ", "+ From menu": "+ จากเมนู", "Discount ฿": "ส่วนลด ฿", "Service charge %": "ค่าบริการ %", "Subtotal": "รวม", "Discount": "ส่วนลด", "Service": "ค่าบริการ", "Total": "ยอดสุทธิ", "➗ Split bill": "➗ แบ่งบิล", "↔ Move table": "↔ ย้ายโต๊ะ", "⊕ Merge bills": "⊕ รวมบิล", "💵 Pay cash": "💵 ปิดบิล เงินสด", "📱 Pay transfer": "📱 ปิดบิล โอน", "Cancel bill": "ยกเลิกบิล", "Pick from menu": "เลือกเมนู", "Search": "ค้นหา", "Back": "กลับ", "No menu items found (add them in the Menu tab)": "ไม่พบเมนู (เพิ่มได้ที่แท็บเมนู)", "Drink name": "ชื่อแก้ว", "Add": "เพิ่ม", "Current cost": "ต้นทุนตอนนี้", "You set the selling price yourself. The buttons below are only a quick reference.": "ราคาขายตั้งเอง ไม่ตั้งอัตโนมัติ (ตัวช่วยด้านล่างแค่กดเทียบ)", "Selling price ฿": "ราคาขาย ฿", "Also save as a new menu item": "บันทึกเป็นเมนูใหม่ด้วย", "Add to bill": "เพิ่มลงบิล", "Cancel": "ยกเลิก", "Add ingredients and a selling price first": "ใส่วัตถุดิบและราคาขายก่อน", "Move to table": "ย้ายไปโต๊ะ", "Merge bill from": "รวมบิลจาก", "No other open tables": "ไม่มีโต๊ะอื่นที่เปิดอยู่", "Cancel this bill? (No stock deducted, no sale recorded)": "ยกเลิกบิลนี้ (ไม่ตัดสต็อก ไม่บันทึกยอด)?", "Today is closed, so bills cannot be paid.\\nGo to Report > Reopen day first.": "วันนี้ปิดยอดประจำวันแล้ว ปิดบิลไม่ได้\\nไปที่ รายงาน > เปิดยอดอีกครั้ง ก่อน", "Split into how many bills": "แบ่งเป็นกี่บิล", "✅ Create split bills": "✅ สร้างบิลแยก", "This bill ฿": "ยอดบิลนี้ ฿", "The remainder automatically becomes one more bill": "ยอดที่เหลือจะกลายเป็นอีกบิลหนึ่งอัตโนมัติ", "Split bill ·": "แบ่งบิล ·", "Equal": "หารเท่ากัน", "By item": "แยกตามรายการ", "Custom": "กำหนดเอง", "Amounts exceed the bill total": "ยอดรวมเกินบิล", "Split into at least 2 bills": "ต้องแบ่งอย่างน้อย 2 บิล", "At least 2 bills need items": "ต้องมีรายการอย่างน้อย 2 บิล", "+ New menu item": "+ เมนูใหม่", "Menu item / recipe": "เมนู / สูตร", "Item name": "ชื่อเมนู", "Category": "หมวด", "Cost": "ต้นทุน", "Save": "บันทึก", "Delete this item?": "ลบเมนู?", "Delete": "ลบ", "Enter a name": "ใส่ชื่อ", "+ Ingredient": "+ วัตถุดิบ", "Enter purchase price and bottle size. Cost per ml is calculated.": "ใส่ราคาซื้อ+ขนาดขวด ระบบคิดต้นทุน/ml ให้", "⚠ Low": "⚠ ใกล้หมด", "Purchase price per bottle ฿": "ราคาซื้อ/ขวด ฿", "Bottle size ml": "ขนาด/ขวด ml", "Stock left ml": "สต็อกคงเหลือ ml", "Warn when below ml": "เตือนเมื่อเหลือ ml", "Bottles received": "รับของเข้า (ขวด)", "Receive": "รับเข้า", "Receive: adds stock and records an expense for today automatically": "รับเข้า: เพิ่มสต็อก และบันทึกเป็นค่าใช้จ่ายวันนี้อัตโนมัติ", "Delete?": "ลบ?", "Today is closed, so stock cannot be received (reopen the day first)": "วันนี้ปิดยอดแล้ว รับของเข้าไม่ได้ (เปิดยอดอีกครั้งก่อน)", "Bills:": "จำนวนบิล:", "Cash:": "เงินสด:", "Transfer:": "โอน:", "Ingredient cost:": "ต้นทุนวัตถุดิบ:", "Gross profit:": "กำไรขั้นต้น:", "Net (revenue - expenses):": "เหลือสุทธิ (รายได้-ค่าใช้จ่าย):", "Items sold:": "รายการที่ขาย:", "Closed bills:": "บิลที่ปิดแล้ว:", "Expenses:": "ค่าใช้จ่าย:", "🔒 Day closed at": "🔒 ปิดยอดแล้ว เมื่อ", "Revenue": "รายได้", "Cash": "เงินสด", "Transfer": "โอน", "Ingredient cost of sales": "ต้นทุนวัตถุดิบที่ขาย", "Gross profit": "กำไรขั้นต้น", "Expenses / purchases": "ค่าใช้จ่ายอื่น/ซื้อของ", "Net (revenue − expenses)": "เหลือสุทธิ (รายได้ − ค่าใช้จ่าย)", "🔓 Reopen day": "🔓 เปิดยอดอีกครั้ง", "🔒 Close day": "🔒 ปิดยอดประจำวัน", "📋 Copy summary": "📋 คัดลอกสรุป", "🖨 Print summary": "🖨 พิมพ์สรุป", "Expenses": "ค่าใช้จ่าย", "Description": "รายการ", "Items sold": "ขายอะไรบ้าง", "None yet": "ยังไม่มี", "Closed bills": "บิลที่ปิดแล้ว", "Today is closed": "วันนี้ปิดยอดแล้ว", "Counted vs system": "เทียบยอดนับจริง", "System cash": "เงินสดในระบบ", "Cash counted ฿": "นับเงินสดได้ ฿", "System transfers": "โอนในระบบ", "Transfers received ฿": "ยอดโอนที่ได้รับ ฿", "Difference = counted − system": "ส่วนต่าง = นับจริง − ระบบ", "Reopen this day? Totals will be recalculated from current bills and you must close it again.": "เปิดยอดอีกครั้ง? ยอดจะคำนวณใหม่จากบิลปัจจุบัน ต้องปิดยอดใหม่อีกรอบ", "Copied": "คัดลอกแล้ว", "Copy": "คัดลอก", "Default service charge for new bills (%)": "ค่าบริการเริ่มต้นของบิลใหม่ (%)", "Business day starts at (hour 0-12)": "วันขายเริ่มนับกี่โมง (ชั่วโมง 0-12)", "Bills closed after midnight but before this hour count toward the previous day (default 6 = 6 AM)": "บิลที่ปิดหลังเที่ยงคืนแต่ก่อนเวลานี้ จะนับเป็นยอดของวันก่อนหน้า (ตั้งต้น 6 = ตี 6)", "Backup / transfer data": "สำรอง / ย้ายข้อมูล", "Data is stored on this phone. Back it up regularly.": "ข้อมูลเก็บในเครื่องนี้ ควรสำรองเป็นระยะ", "Export data (text)": "ส่งออกข้อมูล (ข้อความ)", "Import data": "นำเข้าข้อมูล", "Paste backup data here": "วางข้อมูลสำรองที่นี่", "Erase all data?": "ล้างข้อมูลทั้งหมด?", "Erase all data": "ล้างข้อมูลทั้งหมด", "Copied. Save it in a note or chat.": "คัดลอกแล้ว นำไปเก็บในโน้ต/แชท", "Imported": "นำเข้าแล้ว", "Invalid data": "ข้อมูลไม่ถูกต้อง", "This browser does not support Web Bluetooth (use Chrome on Android)": "เบราว์เซอร์นี้ไม่รองรับ Web Bluetooth (ใช้ Chrome บน Android)", "No writable printer channel found (it may be a classic Bluetooth printer, try RawBT)": "ไม่พบช่องเขียนข้อมูลของเครื่องพิมพ์ (อาจเป็นบลูทูธแบบคลาสสิก ลองใช้ RawBT)", "Could not open the print window": "เปิดหน้าต่างพิมพ์ไม่ได้", "Print failed:": "พิมพ์ไม่สำเร็จ:", "RECEIPT": "ใบเสร็จ", "Discount-": "ส่วนลด-", "TOTAL": "ยอดสุทธิ", "Counted vs system:": "เทียบยอดนับจริง:", "Cash counted": "เงินสดนับได้", "(diff": "(ต่าง", "Transfers received": "โอนได้รับ", "Open drawer": "เปิดลิ้นชัก", "Printer test": "ทดสอบเครื่องพิมพ์", "Thai text: กขค ก้า น้ำ ผู้ ปู่": "ภาษาไทย: กขค ก้า น้ำ ผู้ ปู่", "🖨 Receipt printer / cash drawer": "🖨 เครื่องพิมพ์ใบเสร็จ / ลิ้นชักเก็บเงิน", "Works with generic ESC/POS printers (not yet tested on a real printer)": "รองรับเครื่องพิมพ์ ESC/POS ทั่วไป (ยังไม่ได้ทดสอบกับเครื่องจริง)", "Connection": "การเชื่อมต่อ", "Bluetooth BLE (Chrome)": "บลูทูธ BLE (Chrome)", "RawBT app": "แอป RawBT", "Direct Bluetooth (no app, no pop-up)": "บลูทูธตรง (ไม่ต้องเปิดแอป ไม่เด้งถาม)", "Phone print dialog (cannot open the drawer)": "หน้าต่างพิมพ์ของเครื่อง (เปิดลิ้นชักไม่ได้)", "Paper width": "ขนาดกระดาษ", "58 mm": "58 มม.", "80 mm": "80 มม.", "Print mode": "โหมดพิมพ์", "Image (safe for Thai text, slower)": "รูปภาพ (ภาษาไทยชัวร์ ช้ากว่า)", "Text (fast, needs the right code page)": "ข้อความ (เร็ว ต้องตั้งโค้ดเพจไทย)", "Code page number (ESC t)": "เลขโค้ดเพจไทย (ESC t)", "Font size (px)": "ขนาดตัวอักษร (px)", "Ingredient text size (px, 0 = auto)": "ขนาดตัวอักษรส่วนผสม (px, 0 = อัตโนมัติ)", "Shop name on receipt": "ชื่อร้านบนใบเสร็จ", "Receipt footer text": "ข้อความท้ายใบเสร็จ", "Print receipt automatically when a bill is paid": "พิมพ์ใบเสร็จอัตโนมัติเมื่อปิดบิล", "Print an order ticket (new items only) every time an order is saved": "พิมพ์ใบออเดอร์ (เฉพาะรายการที่เพิ่มใหม่) ทุกครั้งที่กดเซฟออเดอร์", "Open the cash drawer automatically when a bill is paid": "เปิดลิ้นชักอัตโนมัติทุกครั้งที่ปิดบิล", "Drawer pulse: pin (0/1), on-time t1, off-time t2 (units of 2 ms)": "คำสั่งเปิดลิ้นชัก: ขา (0/1) ช่วงเวลา t1 t2 (x2 มิลลิวินาที)", "Pin": "ขา", "Test print": "ทดสอบพิมพ์", "Test drawer": "ทดสอบเปิดลิ้นชัก", "Cost ×${a}": "ต้นทุน×${a}", "Profit ${a} ฿ · cost ${b}%": "กำไร ${a} ฿ · ต้นทุน ${b}%", "Bill ${a}": "บิล ${a}", "Total ${a} ฿. Enter the amount of each bill": "ยอดสุทธิ ${a} ฿ ใส่ยอดของแต่ละบิล", "Bill ${a} (incl. discount/service)": "บิล ${a} (รวมส่วนลด/บริการ)", "Cost ${a} · profit ${b}": "ต้นทุน ${a} · กำไร ${b}", "Bought ${a} ฿ / ${b} ml = ${c} ฿/ml · warn at ≤": "ซื้อ ${a} ฿ / ${b} ml = ${c} ฿/ml · เตือนเมื่อ ≤", "${a} bills were still open at close (not counted)": "ตอนปิดยอดยังมี ${a} บิลค้างอยู่ (ไม่นับในยอด)", "${a} bills": "${a} บิล", "Discount -${a}": "ส่วนลด -${a}", "Service ${a}": "ค่าบริการ ${a}", "Summary ${a}": "สรุปยอด ${a}", "Name": "ชื่อ", "Ingredient": "วัตถุดิบ", "Cost ": "ต้นทุน ", "Remaining ${a} ฿": "เหลือ ${a} ฿", " (over the bill total!)": " (เกินยอดบิล!)", "Created ${a} bills. Tap each table (orange) to pay each bill.": "สร้าง ${a} บิลแล้ว กดที่โต๊ะ (สีส้ม) เพื่อชำระแต่ละบิล", "Daily summary ${a} (closed)": "สรุปยอดประจำวัน ${a} (ปิดยอดแล้ว)", "Daily summary ${a}": "สรุปยอดประจำวัน ${a}", "Revenue: ${a} THB": "รายได้รวม: ${a} บาท", "Expenses: ${a}": "ค่าใช้จ่าย: ${a}", "⚠ ${a} bills are still open (customers still seated / not paid)\nThey will not be counted in today's totals.\n\n": "⚠ ยังมี ${a} บิลที่ยังไม่ปิด (ลูกค้ายังนั่งอยู่/ยังไม่จ่าย)\nบิลเหล่านี้จะไม่นับในยอดวันนี้\n\n", "Close bill ${a} ฿ (${b}) and deduct stock?": "ปิดบิล ${a} ฿ (${b}) และตัดสต็อก?", "Paid by": "ชำระด้วย", "THB": "บาท", "Thank you!": "ขอบคุณที่ใช้บริการ", "Purchase ": "ซื้อ ", "Language": "ภาษา", "Bar ": "บาร์ ", "Table ": "โต๊ะ ", "Today is closed, so bills cannot be paid.\nGo to Report > Reopen day first.": "วันนี้ปิดยอดประจำวันแล้ว ปิดบิลไม่ได้\nไปที่ รายงาน > เปิดยอดอีกครั้ง ก่อน", "The bill is empty": "บิลว่าง", "Manage tables & zones": "จัดการโต๊ะและโซน", "⚙ Manage tables & zones": "⚙ จัดการโต๊ะและโซน", "Zones": "โซน", "Zone name": "ชื่อโซน", "Add zone": "เพิ่มโซน", "Table name": "ชื่อโต๊ะ", "Seats": "ที่นั่ง", "No zone": "ไม่มีโซน", "Unassigned": "ไม่ระบุโซน", "Guests": "จำนวนแขก", "Guests: ${a}": "จำนวนแขก: ${a}", "${a} seats": "${a} ที่นั่ง", "(of ${a} seats)": "(จาก ${a} ที่นั่ง)", "${a} bills · ${b} guests": "${a} บิล · แขก ${b} คน", "${a} guests": "แขก ${a} คน", "Delete this table?": "ลบโต๊ะนี้?", "Close or cancel the open bill on this table first": "ปิดหรือยกเลิกบิลที่เปิดอยู่ของโต๊ะนี้ก่อน", "Delete this zone? Tables in it become unassigned.": "ลบโซนนี้? โต๊ะในโซนจะไม่ระบุโซน", "Tables": "โต๊ะ", "Opening float ฿": "เงินทอนตั้งต้น ฿", "(default: from previous day)": "(ค่าเริ่มต้น: จากวันก่อน)", "+ Cash sales": "+ ยอดขายเงินสด", "− Cash expenses (from drawer)": "− ค่าใช้จ่ายที่จ่ายจากลิ้นชัก", "Expected cash in drawer": "เงินสดที่ควรมีในลิ้นชัก", "Difference = counted − expected": "ส่วนต่าง = นับจริง − ที่ควรมี", "Paid from drawer cash": "จ่ายจากเงินสดในลิ้นชัก", "(drawer)": "(ลิ้นชัก)", "Opening float: ${a}": "เงินทอนตั้งต้น: ${a}", "Cash expenses from drawer: ${a}": "ค่าใช้จ่ายจากลิ้นชัก: ${a}", "Expected cash in drawer: ${a}": "เงินสดที่ควรมีในลิ้นชัก: ${a}", "Round ${a}": "รอบ ${a}", "(current)": "(ปัจจุบัน)", "Close round again": "ปิดรอบอีกครั้ง", "Close day ${a}?\nAfter closing, this round is saved and a new round starts at 0. Sales from now on count in the new round.": "ปิดยอด ${a}?\nหลังปิด ยอดรอบนี้จะถูกบันทึก และเริ่มรอบใหม่ที่ 0 ยอดขายหลังจากนี้จะนับในรอบใหม่", "⚠ ${a} bills are still open (customers still seated / not paid)\nThey will be counted in the new round when paid.\n\n": "⚠ ยังมี ${a} บิลที่ยังไม่ปิด (ลูกค้ายังนั่งอยู่/ยังไม่จ่าย)\nบิลเหล่านี้จะนับในรอบใหม่เมื่อชำระ\n\n", "📈 History": "📈 ประวัติ", "Sales": "ยอดขาย", "Bills": "บิล", "Best sellers": "สินค้าขายดี", "Day": "วัน", "Week": "สัปดาห์", "Month": "เดือน", "Year": "ปี", "All time": "ทั้งหมด", "Week of ${a}": "สัปดาห์ของ ${a}", "${a} bills · ${b} guests · gross profit ${c}": "${a} บิล · แขก ${b} คน · กำไรขั้นต้น ${c}", "No sales yet": "ยังไม่มียอดขาย", "By quantity": "ตามจำนวน", "By revenue": "ตามรายได้", "(custom)": "(สูตรพิเศษ)", "Custom drinks (unnamed)": "เครื่องดื่มสูตรพิเศษ (ไม่มีชื่อ)", "Revenue = item price × quantity, before bill discounts and service charge. Custom drinks with the same name are grouped.": "รายได้ = ราคา × จำนวน ก่อนหักส่วนลดและค่าบริการ เครื่องดื่มสูตรพิเศษที่ชื่อเดียวกันจะรวมกัน", "Backup file (recommended)": "ไฟล์สำรองข้อมูล (แนะนำ)", "All data lives on this phone only. Save a backup file regularly (it goes to the Downloads folder). Last backup: ${a}": "ข้อมูลทั้งหมดอยู่ในเครื่องนี้เท่านั้น ควรบันทึกไฟล์สำรองเป็นประจำ (ไฟล์จะอยู่ในโฟลเดอร์ดาวน์โหลด) สำรองล่าสุด: ${a}", "⬇ Download backup file": "⬇ ดาวน์โหลดไฟล์สำรอง", "⬇ Sales spreadsheet (CSV)": "⬇ ตารางยอดขาย (CSV)", "Restore from a backup file:": "กู้คืนจากไฟล์สำรอง:", "never": "ยังไม่เคย", "Restore this backup? It replaces ALL data on this phone (${a} bills). The current data is kept as a safety copy first.": "กู้คืนไฟล์สำรองนี้? ข้อมูลทั้งหมดในเครื่องจะถูกแทนที่ (${a} บิล) ระบบจะเก็บสำเนาข้อมูลปัจจุบันไว้ก่อน", "Backup restored": "กู้คืนแล้ว", "This file is not a valid backup": "ไฟล์นี้ไม่ใช่ไฟล์สำรองที่ถูกต้อง", "Search ingredient": "ค้นหาวัตถุดิบ", "No matching ingredient": "ไม่พบวัตถุดิบ", "Pick an ingredient from the list": "เลือกวัตถุดิบจากรายการ"}};
 Object.assign(I18N.th,{"🧾 Cashier":"🧾 แคชเชียร์","🧾 Cashier report":"🧾 รายงานแคชเชียร์","▶ Open shift":"▶ เปิดกะ","⏹ Close shift":"⏹ ปิดกะ","Open time":"เวลาเปิดกะ","Open by":"เปิดโดย","Close time":"เวลาปิดกะ","Close by":"ปิดโดย","Expected cash":"เงินสดที่ควรมี","Status":"สถานะ","✅ Open":"✅ เปิดอยู่","⚠ Not opened":"⚠ ยังไม่เปิดกะ","🔒 Closed":"🔒 ปิดกะแล้ว","Not closed yet":"ยังไม่ปิดกะ","🧾 Cashier report":"🧾 รายงานแคชเชียร์","CASHIER REPORT":"รายงานแคชเชียร์","OPEN SHIFT":"เปิดกะ","CLOSE SHIFT":"ปิดกะ","💵 Cash in/out":"💵 เงินเข้า/ออก","Cash in / out":"เงินเข้า / ออก","💵 Cash in / out":"💵 เงินเข้า / ออก","➖ Cash out":"➖ เอาเงินออก","➕ Cash in":"➕ ใส่เงินเข้า","Amount ฿":"จำนวนเงิน ฿","Who":"ใคร","Reason":"เหตุผล","Cash in":"เงินเข้า","Cash out":"เงินออก","+ Cash in":"+ เงินเข้า","− Cash out / expenses":"− เงินออก / ค่าใช้จ่าย","− Cash out / expenses from drawer":"− เงินออกจากลิ้นชัก / ค่าใช้จ่าย","− Cash out / expenses (from drawer)":"− เงินออกจากลิ้นชัก / ค่าใช้จ่าย","Enter the amount":"ใส่จำนวนเงิน","Enter who":"ใส่ชื่อคนที่เอาเงิน","Enter the reason":"ใส่เหตุผล","Delete this entry?":"ลบรายการนี้?","Only the owner or an executive can delete":"เฉพาะเจ้าของหรือผู้บริหารเท่านั้นที่ลบได้","Money moving in or out of the drawer. It counts in the expected cash at Close shift.":"เงินที่เข้า/ออกจากลิ้นชัก นับรวมในเงินที่ควรมีตอนปิดกะ","View only":"ดูอย่างเดียว","Today":"วันนี้","None yet":"ยังไม่มี"});
@@ -930,22 +1222,22 @@ function ingFilter(typing){
  const raw=($('#ciq').value||'').trim().replace(/\s+/g,' ');
  l.innerHTML=(m.length?m.map(i=>'<div style="padding:12px 10px;border-bottom:1px solid #333" onclick="ingPick(\''+i.id+'\')">'+esc(i.name)+'</div>').join(''):'<div class="muted" style="padding:10px">No matching ingredient</div>')
   +(raw&&!ex?'<div style="padding:12px 10px;color:#ffb84d;font-weight:700" onclick="ingNew()">➕ Add "'+esc(raw)+'" as a new ingredient</div>':'')}
-function ingNew(){
+async function ingNew(){
  const name=($('#ciq').value||'').trim().replace(/\s+/g,' ');if(!name)return;
- if(S.ing.some(i=>(i.name||'').normalize('NFC').toLowerCase().trim()==name.normalize('NFC').toLowerCase())){alert('This ingredient already exists');return}
- const pb=prompt('Price of one bottle of "'+name+'" in ฿ (leave empty to fill in later)','');
+ if(S.ing.some(i=>(i.name||'').normalize('NFC').toLowerCase().trim()==name.normalize('NFC').toLowerCase())){tell('This ingredient already exists');return}
+ const pb=await ask('Price of one bottle of "'+name+'" in ฿ (leave empty to fill in later)','');
  const buy=pb===null||pb.trim()===''?0:Math.max(0,+pb||0);
- let size=700;if(buy>0){const ps=prompt('Bottle size in ml','700');size=+ps>0?+ps:700}
- let cat='';const cs=icats();if(cs.length){const pc=prompt('Category for "'+name+'" (existing: '+cs.join(', ')+'). Leave empty for none.','');cat=pc?pc.trim():''}
+ let size=700;if(buy>0){const ps=await ask('Bottle size in ml','700');size=+ps>0?+ps:700}
+ let cat='';const cs=icats();if(cs.length){const pc=await ask('Category for "'+name+'" (existing: '+cs.join(', ')+'). Leave empty for none.','');cat=pc?pc.trim():''}
  const id='i'+uid();S.ing.push({id,name,buy,size,stock:0,low:0,cat});save();
  ingPick(id);
- if(!buy)alert('Added to Stock. The price is empty (cost counts as 0) - set it in the Stock tab later.')}
+ if(!buy)tell('Added to Stock. The price is empty (cost counts as 0) - set it in the Stock tab later.')}
 function ingPick(id){const i=ing(id);$('#ci').value=id;$('#ciq').value=i?i.name:'';$('#cil').style.display='none'}
 function addIng(T){
  let id=$('#ci').value;
  if(!id){const q=($('#ciq').value||'').normalize('NFC').toLowerCase().trim(),m=S.ing.filter(i=>(i.name||'').normalize('NFC').toLowerCase()==q);if(m.length==1)id=m[0].id;else{const f=q?S.ing.filter(i=>(i.name||'').normalize('NFC').toLowerCase().includes(q)):[];if(f.length==1)id=f[0].id}}
- if(!id){alert('Pick an ingredient from the list');return false}
- const ml=+$('#cm').value;if(!(ml>0)){alert('Enter the ml amount');return false}T.rec.push({ing:id,ml});return true}
+ if(!id){tell('Pick an ingredient from the list');return false}
+ const ml=+$('#cm').value;if(!(ml>0)){tell('Enter the ml amount');return false}T.rec.push({ing:id,ml});return true}
 /* ---------- HISTORY / ANALYTICS ---------- */
 const HV={v:'sales',p:'day',k:null,d:null,sort:'qty'};
 const baseOf=k=>String(k).split('#')[0];
@@ -997,12 +1289,12 @@ function salesCsv(){
  download('barpos-sales-'+baseDay()+'.csv','text/csv;charset=utf-8','\ufeff'+[H.map(csvq).join(','),...rows].join('\r\n'))}
 function restoreFile(inp){
  const f=inp.files&&inp.files[0];if(!f)return;const r=new FileReader();
- r.onload=()=>{try{const o=JSON.parse(r.result),d=o.data||o;if(!(d&&d.tables&&d.ing&&d.sales))throw 0;
-  if(!confirm('Restore this backup? It replaces ALL data on this phone ('+d.sales.length+' bills). The current data is kept as a safety copy first.'))return;
+ r.onload=async()=>{try{const o=JSON.parse(r.result),d=o.data||o;if(!(d&&d.tables&&d.ing&&d.sales))throw 0;
+  if(!(await yes('Restore this backup? It replaces ALL data on this phone ('+d.sales.length+' bills). The current data is kept as a safety copy first.')))return;
   localStorage.setItem(KEY+'.prev',JSON.stringify(S));
   S=d;S.closed=S.closed||{};S.float=S.float||{};S.rec=S.rec||{};CUT=cutOf();
   if(o.printer){PS=Object.assign({},PD,o.printer);psave()}
-  save();alert('Backup restored');render()}catch(e){alert('This file is not a valid backup')}inp.value=''};
+  save();tell('Backup restored');render()}catch(e){tell('This file is not a valid backup')}inp.value=''};
  r.readAsText(f)}
 function backupCard(){
  const lb=S.lastBackup?new Date(S.lastBackup).toLocaleString(LOC):'never';
@@ -1120,7 +1412,7 @@ async function sendJob(lines,opt){
   const b=jobBytes(lines,opt);
   if(PS.conn=='rawbt')rawbtSend(b);else if(PS.conn=='serial')await serialSend(b);else await bleSend(b);
   return true}
- catch(e){alert('Print failed: '+(e&&e.message||e));return false}}
+ catch(e){tell('Print failed: '+(e&&e.message||e));return false}}
 /* content */
 const T=s=>'\x01'+s,LINE=()=>'-'.repeat(COLS());
 function receiptLines(s){
@@ -1179,7 +1471,7 @@ async function printTicket(id,manual){
  const b=S.open[id];if(!b)return;
  const items=b.items.map(x=>({x,n:x.qty-Math.min(x.pq||0,x.qty)})).filter(o=>o.n>0);
  const note=b.note||'';
- if(!items.length&&!(note&&note!==b.pnote)){if(manual)alert('Nothing new to print');return}
+ if(!items.length&&!(note&&note!==b.pnote)){if(manual)tell('Nothing new to print');return}
  const groups={};items.forEach(o=>{const k=routeOf(o.x);(groups[k]=groups[k]||[]).push({name:o.x.name,qty:o.n,cat:o.x.cat,rec:o.x.rec})});
  if(!items.length)groups.main=[];
  let ok=true;
@@ -1187,7 +1479,7 @@ async function printTicket(id,manual){
   if(!(await sendJob(ticketLines(id,groups[k],note,false),{cut:true})))ok=false}
  if(ok&&S.open[id]){b.items.forEach(x=>{x.pq=x.qty});b.pnote=note;b.lastTk={ts:Date.now(),items:items.map(o=>({name:o.x.name,qty:o.n,cat:o.x.cat,rec:o.x.rec})),note};save()}}
 async function reprintTicket(id){
- const b=S.open[id];if(!b||!b.lastTk){alert('No ticket printed yet for this bill');return}
+ const b=S.open[id];if(!b||!b.lastTk){tell('No ticket printed yet for this bill');return}
  const g={};b.lastTk.items.forEach(i=>{const k=routeOf(i);(g[k]=g[k]||[]).push(i)});
  for(const k in g)await sendJob(ticketLines(id,g[k],b.lastTk.note,true),{cut:true})}
 function billLines(id){
@@ -1201,14 +1493,14 @@ function billLines(id){
  if(n.sv)L.push('Service\t'+fmt(n.sv));
  L.push('TOTAL\t'+fmt(n.total),LINE());
  if(PS.foot)L.push(T(PS.foot));return L}
-function printBill(id){const b=S.open[id];if(!b||!b.items.length){alert('The bill is empty');return}sendJob(billLines(id),{cut:true})}
-function drawerOpen(){if(RO)return;if(!confirm('Open the cash drawer now (no sale)?'))return;openDrawer();auditAdd({kind:'drawer',date:today()});save()}
+function printBill(id){const b=S.open[id];if(!b||!b.items.length){tell('The bill is empty');return}sendJob(billLines(id),{cut:true})}
+async function drawerOpen(){if(RO)return;if(!(await yes('Open the cash drawer now (no sale)?')))return;openDrawer();auditAdd({kind:'drawer',date:today()});save()}
 function openDrawer(){sendJob([T('Open drawer')],{drawer:true})}
 function testPrint(){sendJob([T(PS.shop||'Printer test'),T('Test print 123 ฿'),'Thai text: กขค ก้า น้ำ ผู้ ปู่','Item x2\t100.00',LINE(),T('OK')],{cut:true})}
 function logoCard(){return '<div class="card"><b>🖼 Shop logo on bill / receipt</b>'+(PS.logo?'<div style="background:#fff;padding:8px;text-align:center;margin:6px 0"><img src="'+PS.logo+'" style="max-width:60%;max-height:90px"></div>':'<p class="muted">No logo yet. Pick a picture (black logo on white works best).</p>')
  +'<input type="file" accept="image/*" onchange="logoPick(this)">'
  +(PS.logo?'<div><label><input type="checkbox" '+(PS.logoOn!==false?'checked':'')+' onchange="pset(\'logoOn\',this.checked)"> Print the logo at the top of the customer bill and receipt (not on bar tickets)</label></div><label class="muted">Logo width (% of paper)</label><input type="number" inputmode="numeric" value="'+(+PS.logoW||60)+'" onchange="pset(\'logoW\',Math.min(100,Math.max(20,+this.value||60)))"><button class="btn" onclick="sendJob([\'\\x03LOGO\',T(PS.shop||\'Logo test\'),LINE()],{cut:true})">Test print logo</button><button class="btn r s" onclick="PS.logo=\'\';psave();_logoImg=null;vMore()">Remove logo</button>':'')+'<p class="muted">Saved on this phone/tablet only (like the printer settings).</p></div>'}
-function logoPick(inp){const f=inp.files&&inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const m=Math.min(1,576/im.width),c=document.createElement('canvas');c.width=Math.round(im.width*m);c.height=Math.round(im.height*m);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);_logoPend={url:c.toDataURL('image/jpeg',0.85),w:+PS.logoW||60};const i2=new Image();i2.onload=()=>{_logoPend.im=i2;logoPreview()};i2.src=_logoPend.url};im.onerror=()=>alert('Could not read this picture');im.src=r.result};r.readAsDataURL(f)}
+function logoPick(inp){const f=inp.files&&inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const m=Math.min(1,576/im.width),c=document.createElement('canvas');c.width=Math.round(im.width*m);c.height=Math.round(im.height*m);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);_logoPend={url:c.toDataURL('image/jpeg',0.85),w:+PS.logoW||60};const i2=new Image();i2.onload=()=>{_logoPend.im=i2;logoPreview()};i2.src=_logoPend.url};im.onerror=()=>tell('Could not read this picture');im.src=r.result};r.readAsDataURL(f)}
 function logoPreview(){const P=_logoPend;if(!P)return;const c=logoDither(P.im,PX(),P.w);
  modal('<h3>🖼 Logo preview</h3><p class="muted">This is how it prints (black and white, paper width '+(PS.width==80?'80':'58')+' mm).</p><div style="background:#fff;padding:10px;text-align:center"><img src="'+c.toDataURL()+'" style="max-width:100%"></div><label class="muted">Logo width (% of paper)</label><input type="number" inputmode="numeric" value="'+P.w+'" onchange="_logoPend.w=Math.min(100,Math.max(20,+this.value||60));logoPreview()"><button class="btn" onclick="logoSave()">Save logo</button><button class="btn g" onclick="_logoPend=null;modal()">Cancel</button>')}
 function logoSave(){const P=_logoPend;if(!P)return;PS.logo=P.url;PS.logoW=P.w;PS.logoOn=true;psave();_logoPend=null;logoLoad();modal();setTimeout(vMore,200)}
