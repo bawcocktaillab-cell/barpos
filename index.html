@@ -89,6 +89,10 @@ details.sec>.in{padding-top:10px}
 .pt.bar{background:linear-gradient(180deg,#28222f,#100d14);border-color:rgba(216,181,106,.6);box-shadow:inset 0 1px 0 rgba(242,220,170,.18),0 6px 16px rgba(0,0,0,.5)}
 .pt.edit{border-style:dashed;border-color:rgba(216,181,106,.75);touch-action:none}
 .pt.sel{border-style:solid;box-shadow:0 0 0 2px var(--gold),0 8px 20px rgba(0,0,0,.5)}
+.pt.editch{overflow:visible}
+.pt.editch .ch{cursor:grab;z-index:6;touch-action:none}
+.pt.editch .rh,.pt.editch .rs{z-index:8}
+.pt.editch .ch.drag{cursor:grabbing;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}
 .pt{overflow:visible}
 .pt .in{overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:100%;height:100%}
 .rh{position:absolute;right:0;top:0;width:30px;height:30px;border-radius:0 12px 0 12px;background:rgba(242,220,170,.95);display:flex;align-items:center;justify-content:center;font-size:15px;line-height:1;color:#161014;touch-action:none;box-shadow:-2px 2px 8px rgba(0,0,0,.35)}
@@ -531,11 +535,13 @@ function chairMarks(t,n,tb){
  for(let i=0;i<n;i++){
   const a=-90+(360/n)*i;
   const rad=a*Math.PI/180;
-  const cx=50+Math.cos(rad)*54,cy=50+Math.sin(rad)*54;
+  const bx=50+Math.cos(rad)*54,by=50+Math.sin(rad)*54;
+  const co=(t.chOff&&t.chOff[i+1])||{};
+  const cx=bx+(+co.x||0),cy=by+(+co.y||0);
   const on=!!(tb&&tb.seats&&tb.seats[i+1]&&tb.seats[i+1].items&&tb.seats[i+1].items.length);
   const rot=a+90;
   const stroke=on?'#f2dcaa':'#d8b56a';
-  out+='<span class="ch'+(on?' on':'')+'" data-seat="'+(i+1)+'" style="left:'+cx.toFixed(1)+'%;top:'+cy.toFixed(1)+'%;width:'+sz+'px;height:'+sz+'px">'
+  out+='<span class="ch'+(on?' on':'')+'" data-seat="'+(i+1)+'" data-bx="'+bx.toFixed(1)+'" data-by="'+by.toFixed(1)+'" style="left:'+cx.toFixed(1)+'%;top:'+cy.toFixed(1)+'%;width:'+sz+'px;height:'+sz+'px">'
    +'<svg viewBox="0 0 24 24" width="'+sz+'" height="'+sz+'" style="transform:rotate('+rot+'deg)" stroke="'+stroke+'" stroke-width="1" stroke-linejoin="round" stroke-linecap="round">'
    +'<ellipse cx="12" cy="18.9" rx="7.6" ry="2.1" fill="rgba(0,0,0,.5)"/>'
    +'<rect x="5.4" y="6.2" width="13.2" height="10.6" rx="2" fill="url(#'+(on?'gchT':'gchF')+')" stroke="'+stroke+'" stroke-width=".95"/>'
@@ -563,21 +569,21 @@ function planTile(t){
   const occ=busySeats||(b&&b.guests)||0;
   inner=nm+(b?'<span class="t'+(tiny?' xs':'')+'">'+fmt(n.total)+' ฿</span>'+(tiny?'':'<span class="s">'+occ+(t.seats?'/'+t.seats:'')+' · '+mins+"'</span>"):(showSeats?'<span class="s">'+seatTxt(t.seats)+'</span>':''));
  }
- const cls='pt '+sh+(b?' busy':'')+(PEDIT?' edit':'')+(PSEL==t.id?' sel':'')+(tiny?' tiny':'');
+ const cls='pt '+sh+(b?' busy':'')+(PEDIT?' edit editch':'')+(PSEL==t.id?' sel':'')+(tiny?' tiny':'');
  const sty='left:'+t.x+'%;top:'+t.y+'%;width:'+w+'%'+(h?';height:'+h+'%':';aspect-ratio:'+tAspect(t))+';transform:translate(-50%,-50%) rotate('+rot+'deg)';
  const handles=PEDIT&&PSEL==t.id
    ?(tiny?'':'<span class="rh" data-rh="'+t.id+'" title="Turn"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#161014" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3.2-6.9"/><path d="M21 4v5h-5"/></svg></span>')+'<span class="rs" data-rs="'+t.id+'"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#161014" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 20 4"/><path d="M14 4h6v6"/><path d="M10 20H4v-6"/></svg></span>'
    :'';
  return '<button class="'+cls+'" data-id="'+t.id+'" style="'+sty+'">'
   +'<span class="sl">'+slabSVG(sh,!!b,sh=='bar',PEDIT,PSEL==t.id)+'</span>'
-  +'<span class="in" style="transform:rotate('+(-rot)+'deg)">'+inner+'</span>'+(PEDIT?'':chairMarks(t,seatsN,b))+handles+'</button>';
+  +'<span class="in" style="transform:rotate('+(-rot)+'deg)">'+inner+'</span>'+chairMarks(t,seatsN,b)+handles+'</button>';
 }
 function editBar(t){
  return '<div class="card esheet"><div class="row"><input value="'+esc(t.name)+'" placeholder="Table name" onchange="tblSet(\''+t.id+'\',\'name\',this.value)"><button class="btn r s fix" onclick="delTable(\''+t.id+'\')">Delete</button></div>'
  +'<div class="row" style="margin-top:8px"><button class="btn g s fix" onclick="tblSeats(\''+t.id+'\',-1)">−</button><span class="fix" style="min-width:72px;text-align:center;font-size:14px">'+(+t.seats||0)+' seats</span><button class="btn g s fix" onclick="tblSeats(\''+t.id+'\',1)">+</button>'
  +'<select onchange="tblSet(\''+t.id+'\',\'shape\',this.value)">'+Object.keys(SHAPES).map(k=>'<option value="'+k+'"'+(tShape(t)==k?' selected':'')+'>'+SHAPES[k]+'</option>').join('')+'</select></div>'
  +'<div class="row" style="margin-top:8px"><select onchange="tblSet(\''+t.id+'\',\'zone\',this.value)">'+zoneOpts(t)+'</select><button class="btn g s fix" onclick="newZone()">＋ Zone</button></div>'
- +'<p class="muted small" style="margin:10px 2px 0">Drag the corner to size it, the round handle to turn it'+(t.rot?' (now '+t.rot+'°)':'')+'. <button class="lnk" onclick="tblChair(\''+t.id+'\')">Chair size</button> · '+(t.rot?'<button class="lnk" onclick="tblRotReset(\''+t.id+'\')">Reset angle</button> · ':'')+'<button class="lnk" onclick="tblSizeReset(\''+t.id+'\')">Reset size</button></p></div>';
+ +'<p class="muted small" style="margin:10px 2px 0">Drag the corner to size it, the round handle to turn it'+(t.rot?' (now '+t.rot+'°)':'')+'. <button class="lnk" onclick="tblChair(\''+t.id+'\')">Chair size</button> · '+(t.rot?'<button class="lnk" onclick="tblRotReset(\''+t.id+'\')">Reset angle</button> · ':'')+'<button class="lnk" onclick="tblSizeReset(\''+t.id+'\')">Reset size</button> · <button class="lnk" onclick="resetChairs(\''+t.id+'\')">Reset chairs</button></p></div>';
 }
 let PV='plan';
 function setPV(v){PV=(v=='zone'?'zone':'plan');PEDIT=false;PSEL=null;render()}
@@ -761,7 +767,32 @@ function planBind(){
   });
  });
  P.querySelectorAll('.ch').forEach(c=>{
-  c.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const pt=c.closest('.pt');if(pt)openSeat(pt.dataset.id,+c.dataset.seat)});
+  c.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(PEDIT)return;const pt=c.closest('.pt');if(pt)openSeat(pt.dataset.id,+c.dataset.seat)});
+  c.addEventListener('pointerdown',e=>{
+   if(!PEDIT)return;
+   const pt=c.closest('.pt');if(!pt)return;
+   const t=S.tables.find(x=>x.id==pt.dataset.id);if(!t)return;
+   e.preventDefault();e.stopPropagation();
+   const box=pt.getBoundingClientRect();if(!box.width||!box.height)return;
+   const bw=pt.offsetWidth||box.width,bh=pt.offsetHeight||box.height;
+   const rrad=-((+t.rot||0)*Math.PI/180),rc=Math.cos(rrad),rs=Math.sin(rrad);
+   const seat=+c.dataset.seat,bx=+c.dataset.bx,by=+c.dataset.by;
+   const cur=(t.chOff&&t.chOff[seat])||{x:0,y:0};
+   const ox=+cur.x||0,oy=+cur.y||0,sx=e.clientX,sy=e.clientY;
+   let moved=false;
+   c.classList.add('drag');
+   try{c.setPointerCapture(e.pointerId)}catch(_){}
+   const mv=ev=>{
+    const px=ev.clientX-sx,py=ev.clientY-sy;
+    const dx=(px*rc-py*rs)/bw*100,dy=(px*rs+py*rc)/bh*100;
+    if(Math.abs(ev.clientX-sx)>3||Math.abs(ev.clientY-sy)>3)moved=true;
+    t.chOff=t.chOff||{};
+    t.chOff[seat]={x:+(ox+dx).toFixed(2),y:+(oy+dy).toFixed(2)};
+    c.style.left=(bx+ox+dx).toFixed(2)+'%';c.style.top=(by+oy+dy).toFixed(2)+'%';
+   };
+   const up=()=>{c.removeEventListener('pointermove',mv);c.removeEventListener('pointerup',up);c.removeEventListener('pointercancel',up);c.classList.remove('drag');if(moved)save()};
+   c.addEventListener('pointermove',mv);c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
+  });
  });
  P.querySelectorAll('.rs').forEach(h=>{
   h.addEventListener('click',e=>{e.preventDefault();e.stopPropagation()});
@@ -790,6 +821,7 @@ function planBind(){
 function tblSeats(id,d){const t=S.tables.find(x=>x.id==id);if(!t)return;t.seats=Math.max(0,Math.min(12,(+t.seats||0)+d));save();render()}
 function tblChair(id){const t=S.tables.find(x=>x.id==id);if(!t)return;t.w=15;t.h=12;save();render()}
 function tblSizeReset(id){const t=S.tables.find(x=>x.id==id);if(!t)return;delete t.w;delete t.h;delete t.rot;save();render()}
+function resetChairs(id){const t=S.tables.find(x=>x.id==id);if(!t)return;delete t.chOff;save();render()}
 function tblRotReset(id){const t=S.tables.find(x=>x.id==id);if(!t)return;delete t.rot;save();render()}
 function tblSet(id,k,v){const t=S.tables.find(x=>x.id==id);if(!t)return;if(k=='name'&&!String(v).trim())return;if(k=='shape'){t.shape=v;delete t.w;delete t.h}else if(k=='zone'){if(v)t.zone=v;else delete t.zone}else t[k]=v;save();render()}
 function planAdd(){
