@@ -95,6 +95,7 @@ details.sec>.in{padding-top:10px}
 .pt.editch .ch.drag{cursor:grabbing;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}
 .pt{overflow:visible}
 .pt .in{overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:100%;height:100%}
+.pt .n,.pt .s,.pt .stools{flex:0 0 auto}
 .rh{position:absolute;right:0;top:0;width:30px;height:30px;border-radius:0 12px 0 12px;background:rgba(242,220,170,.95);display:flex;align-items:center;justify-content:center;font-size:15px;line-height:1;color:#161014;touch-action:none;box-shadow:-2px 2px 8px rgba(0,0,0,.35)}
 .pt.tiny{padding:2px}
 .pt .n.xs{font-size:9.5px;line-height:1.05;white-space:normal;word-break:break-word;max-height:2.3em}
@@ -559,10 +560,12 @@ function chairMarks(t,n,tb){
  const sz=(tWidth(t)<17||(tH(t)&&tH(t)<13))?24:30;
  const trot=+t.rot||0;
  let out='';
+ const bar=tShape(t)=='bar';
+ const bs=bar?Math.min(30,Math.max(8,100/Math.max(1,n))):0;
  for(let i=0;i<n;i++){
   const a=-90+(360/n)*i;
   const rad=a*Math.PI/180;
-  const bx=50+Math.cos(rad)*54,by=50+Math.sin(rad)*54;
+  const bx=bar?(n>1?Math.max(6,Math.min(94,50+(i-(n-1)/2)*bs)):50):50+Math.cos(rad)*54,by=bar?130:50+Math.sin(rad)*54;
   const co=(t.chOff&&t.chOff[i+1])||{};
   const cx=bx+(+co.x||0),cy=by+(+co.y||0);
   const on=!!(tb&&tb.seats&&tb.seats[i+1]&&tb.seats[i+1].items&&tb.seats[i+1].items.length);
@@ -590,7 +593,7 @@ function planTile(t){
  const nm='<span class="n'+(tiny?' xs':'')+'">'+esc(t.name)+'</span>';
  let inner;
  if(sh=='bar'){const st=Math.min(9,+t.seats||0);
-  inner=nm+(b?'<span class="t'+(tiny?' xs':'')+'">'+fmt(n.total)+' ฿</span>'+(tiny?'':'<span class="s">'+(b.guests||0)+' guest'+((b.guests||0)==1?'':'s')+'</span>'):'<span class="s">'+(t.seats?t.seats+' stools':'Free')+'</span>')+(tiny?'':'<span class="stools">'+'<i></i>'.repeat(st)+'</span>');
+  inner=nm+(b?'<span class="t'+(tiny?' xs':'')+'">'+fmt(n.total)+' ฿</span>'+(tiny?'':'<span class="s">'+(b.guests||0)+' guest'+((b.guests||0)==1?'':'s')+'</span>'):'<span class="s">'+(t.seats?t.seats+' stools':'Free')+'</span>')+(tiny?'':'')+(sh=='bar'?'':'');
  }else{
   const showSeats=(+t.seats||0)>1&&!tiny;
   const occ=busySeats||(b&&b.guests)||0;
@@ -621,7 +624,7 @@ function tblStat(){
  const list=S.tables.filter(t=>!t.tmp||S.open[t.id]);
  const openN=list.filter(t=>S.open[t.id]&&(S.open[t.id].items.length||S.open[t.id].guests)).length;
  const sum=list.reduce((a,t)=>a+(S.open[t.id]?tableTotal(S.open[t.id]):0),0);
- return{list,openN,sum,line:list.length+' table'+(list.length==1?'':'s')+(openN?' · '+openN+' open · '+fmt(sum)+' ฿':' · all free')};
+ return{list,openN,sum,line:list.length?(list.length+' table'+(list.length==1?'':'s')+(openN?' · '+openN+' open · '+fmt(sum)+' ฿':' · all free')):'No tables yet'};
 }
 function zoneOpts(t){
  const Z=S.zones||[];
@@ -672,7 +675,7 @@ function vTables(){
  const st=tblStat(),list=st.list;
  const ar=S.planAR||.7576;
  const vh=(window.visualViewport?window.visualViewport.height:window.innerHeight)||800;
- const cap=Math.max(280,Math.round((vh-250)*ar));
+ const cap=Math.max(200,Math.round((vh-250-(PEDIT&&PSEL?205:0))*ar));
  const fit='max-width:min(100%,'+cap+'px);margin:0 auto;';
  const bg=(S.planImg?"background-image:linear-gradient(rgba(10,7,11,.46),rgba(10,7,11,.58)),url('"+S.planImg+"');aspect-ratio:"+ar+';':'')+fit;
  const sel=PSEL?S.tables.find(t=>t.id==PSEL):null;
