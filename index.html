@@ -995,12 +995,11 @@ function billView(id){
  ${sn.length?`<div class="line"><span>On ${sn.length} seat${sn.length==1?'':'s'}</span><span>${fmt(grand-net(tb).total)}</span></div>`:''}
  <div class="line"><span>Total</span><span class="big">${fmt(grand)} ฿</span></div>`}
  <div class="payrow"><button class="btn" onclick="payView('${id}','เงินสด')">💵 Pay cash</button><button class="btn g" onclick="payView('${id}','โอน')">📱 Transfer</button></div>
- <button class="btn q" onclick="saveBill('${id}')">💾 Save order</button>
+ <div class="payrow" style="margin-top:10px"><button class="btn q" style="margin:0" onclick="saveBill('${id}')">💾 Save order</button><button class="btn q" style="margin:0" onclick="printBill('${id}')">🧾 Print bill</button></div>
  <details class="more"><summary>More actions</summary><div class="moregrid">
   <button class="btn g s" onclick="BSEAT=null;splitView('${id}')">➗ Split bill</button>
   <button class="btn g s" onclick="BSEAT=null;moveTable('${id}')">↔ Move table</button>
   <button class="btn g s" onclick="BSEAT=null;mergeTable('${id}')">⊕ Merge bills</button>
-  <button class="btn g s" onclick="printBill('${id}')">🧾 Print bill</button>
   <button class="btn g s" onclick="printTicket('${id}',true)">🖨 New items</button>
   <button class="btn g s" onclick="reprintTicket('${id}')">🖨 Reprint ticket</button>
   ${(tb.merges&&tb.merges.length)?tb.merges.map(m=>`<button class="btn g s wide" onclick="unmerge('${id}','${m.id}')">↩ Unmerge ${esc(m.name)}</button>`).join(''):''}
