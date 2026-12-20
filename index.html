@@ -143,6 +143,33 @@ details.sec>.in{padding-top:10px}
 .pt .in{position:relative;z-index:1;padding-bottom:7%}
 .pt.sel .sl{filter:drop-shadow(0 0 3px rgba(242,220,170,.5))}
 .pt.edit .sl{opacity:.96}
+
+/* --- UI cleanup pass: quieter screens, one clear action --- */
+.btn{min-height:46px}
+.btn.s{min-height:40px}
+.payrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.payrow .btn{margin:0;min-height:54px;font-size:16px}
+.btn.q{width:100%;margin-top:10px;background:transparent;color:var(--gold2);border:1px solid var(--line2);min-height:46px}
+details.more{margin-top:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel2);overflow:hidden}
+details.more>summary{list-style:none;cursor:pointer;padding:14px 16px;font-size:13px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+details.more>summary::-webkit-details-marker{display:none}
+details.more[open]>summary{border-bottom:1px solid var(--line);color:var(--gold2)}
+.moregrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px}
+.moregrid .btn{margin:0}
+.moregrid .btn.wide{grid-column:1/-1}
+.schip{min-height:44px;justify-content:center}
+.mitem{padding:13px 2px}
+.mitem:active{opacity:.7}
+.modal>div{box-shadow:0 18px 50px rgba(0,0,0,.5)}
+
+/* --- second pass: Cashier + More consistency --- */
+.card>b{display:block;font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.card>.line:first-of-type{border-top:1px solid var(--line)}
+.mrow{min-height:54px}
+.mlist .mrow+.mrow{margin-top:8px}
+select{margin-bottom:10px}
+details.sec .card{border:0;border-radius:0 0 14px 14px;margin:0}
+details.sec .in{padding-top:0}
 </style><style>
 #lock{position:fixed;inset:0;background:#111;z-index:9999;display:none;align-items:center;justify-content:center;text-align:center;overflow:auto}
 .lkb{width:290px;padding:16px}.dots{display:flex;justify-content:center;gap:14px;margin:14px 0 4px}.dots i{width:16px;height:16px;border-radius:50%;border:2px solid #888}.dots i.on{background:#ffb84d;border-color:#ffb84d}
@@ -948,11 +975,18 @@ function billView(id){
   : `<div class="line"><span>On the table</span><span>${fmt(net(tb).total)}</span></div>
  ${sn.length?`<div class="line"><span>On ${sn.length} seat${sn.length==1?'':'s'}</span><span>${fmt(grand-net(tb).total)}</span></div>`:''}
  <div class="line"><span>Total</span><span class="big">${fmt(grand)} ฿</span></div>`}
- <div style="margin-top:8px"><button class="btn g" onclick="BSEAT=null;splitView('${id}')">➗ Split bill</button><button class="btn g" onclick="BSEAT=null;moveTable('${id}')">↔ Move table</button><button class="btn g" onclick="BSEAT=null;mergeTable('${id}')">⊕ Merge bills</button></div>
- ${(tb.merges&&tb.merges.length)?`<div style="margin-top:8px">${tb.merges.map(m=>`<button class="btn g" onclick="unmerge('${id}','${m.id}')">↩ Unmerge ${esc(m.name)}</button>`).join(' ')}</div>`:''}
- <div style="margin-top:8px"><button class="btn" style="width:100%;background:#4caf50;color:#fff" onclick="saveBill('${id}')">💾 Save order</button></div>
- <div><button class="btn g s" onclick="printBill('${id}')">🧾 Print bill (with prices)</button><button class="btn g s" onclick="printTicket('${id}',true)">🖨 Print new items</button><button class="btn g s" onclick="reprintTicket('${id}')">🖨 Reprint last ticket</button></div>
- <div style="margin-top:6px"><button class="btn" onclick="payView('${id}','เงินสด')">💵 Pay cash</button><button class="btn" onclick="payView('${id}','โอน')">📱 Pay transfer / card</button><button class="btn r s" onclick="cancelBill('${id}')">Cancel bill</button></div>`);
+ <div class="payrow"><button class="btn" onclick="payView('${id}','เงินสด')">💵 Pay cash</button><button class="btn g" onclick="payView('${id}','โอน')">📱 Transfer</button></div>
+ <button class="btn q" onclick="saveBill('${id}')">💾 Save order</button>
+ <details class="more"><summary>More actions</summary><div class="moregrid">
+  <button class="btn g s" onclick="BSEAT=null;splitView('${id}')">➗ Split bill</button>
+  <button class="btn g s" onclick="BSEAT=null;moveTable('${id}')">↔ Move table</button>
+  <button class="btn g s" onclick="BSEAT=null;mergeTable('${id}')">⊕ Merge bills</button>
+  <button class="btn g s" onclick="printBill('${id}')">🧾 Print bill</button>
+  <button class="btn g s" onclick="printTicket('${id}',true)">🖨 New items</button>
+  <button class="btn g s" onclick="reprintTicket('${id}')">🖨 Reprint ticket</button>
+  ${(tb.merges&&tb.merges.length)?tb.merges.map(m=>`<button class="btn g s wide" onclick="unmerge('${id}','${m.id}')">↩ Unmerge ${esc(m.name)}</button>`).join(''):''}
+  <button class="btn r s wide" onclick="cancelBill('${id}')">Cancel bill</button>
+ </div></details>`);
  save();
 }
 function saveBill(id,quiet){if(!quiet&&PS.tix&&!RO&&S.open[id])printTicket(id,false);{const b=S.open[id];if(b&&b.seats)Object.keys(b.seats).forEach(k=>{if(!b.seats[k]||!b.seats[k].items||!b.seats[k].items.length)delete b.seats[k]});if(b&&!b.items.length&&!b.guests&&!seatAll(b).length)delete S.open[id]}gc();save();if(CLOUD)try{syncNow()}catch(e){}modal();S.tab='tables';render();}
@@ -969,7 +1003,7 @@ function catSel(sid,cur,fn){const cs=mcats();if(cur&&!cs.includes(cur))cs.push(c
  return `<select id="${sid}" onchange="newCat(this,'${esc(cur||'')}');${fn||''}">${cs.map(c=>`<option value="${esc(c)}"${c==cur?' selected':''}>${esc(c)}</option>`).join('')}<option value="__new">➕ New category...</option></select>`}
 function listMenu(id){
  const q=($('#q').value||'').toLowerCase();if($('#mc'))$('#mc').innerHTML=mchips("listMenu('"+id+"')");
- $('#ml').innerHTML=S.menu.filter(m=>m.name.toLowerCase().includes(q)&&(MC.c=='all'||(m.cat||'').trim()==MC.c)).map(m=>`<div class="line" onclick="addMenu('${id}','${m.id}')"><span>${m.name}<div class="muted">${m.cat||''}</div></span><b>${fmt(m.price)}</b></div>`).join('')||'<p class="muted">No menu items found (add them in the Menu tab)</p>';
+ $('#ml').innerHTML=S.menu.filter(m=>m.name.toLowerCase().includes(q)&&(MC.c=='all'||(m.cat||'').trim()==MC.c)).map(m=>`<div class="line mitem" onclick="addMenu('${id}','${m.id}')"><span>${m.name}<div class="muted">${m.cat||''}</div></span><b>${fmt(m.price)}</b></div>`).join('')||'<p class="muted">No menu items found (add them in the Menu tab)</p>';
 }
 function addMenu(id,mid){if(needShift())return;
  const m=S.menu.find(x=>x.id==mid),b=sBill(id);
@@ -1260,10 +1294,12 @@ function vReport(){
  <div class="muted">${D.sl.length} bills · ${D.guests||0} guests</div></div>
  ${recCard(d,D)}
  <div style="margin-bottom:10px">${lk?`<button class="btn g" onclick="reopenDay()">🔓 Reopen shift</button><button class="btn g" onclick="shiftSummary('${d}')">🧾 Shift summary</button>`:`<button class="btn" onclick="${d===today()?(shiftOpen()?'closeShiftView()':'openShiftView()'):'closeDay()'}">${d===today()?(shiftOpen()?'⏹ Close shift':'▶ Open shift'):'🔒 Close round again'}</button>`}<button class="btn g" onclick="copyDay()">📋 Copy summary</button><button class="btn" onclick="printCashier()">🧾 Cashier report</button><button class="btn g" onclick="printDay()">🖨 Print summary</button></div>
- <div class="card"><b>Expenses</b>${D.ex.map(x=>`<div class="line"><span>${isPur(x)?'📦 ':''}${x.name}${x.drawer?' <span class="muted">(drawer)</span>':''}</span><span>${fmt(x.amt)} ${lk?'':`<button class="btn r s" onclick="delExp('${x.id}')">x</button>`}</span></div>`).join('')}
+ <details class="sec"><summary>Expenses</summary><div class="in"><div class="card"><b>Expenses</b>${D.ex.map(x=>`<div class="line"><span>${isPur(x)?'📦 ':''}${x.name}${x.drawer?' <span class="muted">(drawer)</span>':''}</span><span>${fmt(x.amt)} ${lk?'':`<button class="btn r s" onclick="delExp('${x.id}')">x</button>`}</span></div>`).join('')}
  ${lk?'':`<div class="row"><input id="en" placeholder="Description"><input id="ea" class="fix" style="width:100px" type="number" inputmode="decimal" placeholder="฿"><label class="muted fix" style="white-space:nowrap"><input type="checkbox" id="ed" checked style="width:auto"> Paid from drawer cash</label><button class="btn fix" onclick="addExp()">Add</button></div>`}</div>
- <div class="card"><b>Items sold</b>${Object.entries(D.cnt).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="line"><span>${k}</span><span>×${fmt(v)}</span></div>`).join('')||'<p class="muted">None yet</p>'}</div>
- <div class="card"><b>Closed bills</b>${D.sl.slice().reverse().map(s=>`<div style="border-bottom:1px solid #333;padding:6px 0"><div class="line" style="border:0;padding:0"><span>${new Date(s.ts).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'})} ${s.table} · ${PAYS(s)}${s.by?' · 👤 '+esc(s.by):''}</span><b>${fmt(s.total)} <button class="btn g s" onclick="reprint('${s.id}')">🖨</button>${CPE()?` <button class="btn g s" onclick="editSale('${s.id}')">✏️</button>`:''}</b></div>${s.items.map(x=>`<div class="muted">  ${x.name} ×${fmt(x.qty)} @${fmt(x.price)}</div>`).join('')}${s.disc?`<div class="muted">  Discount -${fmt(s.disc)}</div>`:''}${s.sv?`<div class="muted">  Service ${fmt(s.sv)}</div>`:''}</div>`).join('')||'<p class="muted">None yet</p>'}</div>${shiftCards(d,D,lk)}`;
+ </div></details>
+ <details class="sec"><summary>Items sold</summary><div class="in"><div class="card"><b>Items sold</b>${Object.entries(D.cnt).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="line"><span>${k}</span><span>×${fmt(v)}</span></div>`).join('')||'<p class="muted">None yet</p>'}</div>
+ </div></details>
+ <details class="sec"><summary>Closed bills</summary><div class="in"><div class="card"><b>Closed bills</b>${D.sl.slice().reverse().map(s=>`<div style="border-bottom:1px solid #333;padding:6px 0"><div class="line" style="border:0;padding:0"><span>${new Date(s.ts).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'})} ${s.table} · ${PAYS(s)}${s.by?' · 👤 '+esc(s.by):''}</span><b>${fmt(s.total)} <button class="btn g s" onclick="reprint('${s.id}')">🖨</button>${CPE()?` <button class="btn g s" onclick="editSale('${s.id}')">✏️</button>`:''}</b></div>${s.items.map(x=>`<div class="muted">  ${x.name} ×${fmt(x.qty)} @${fmt(x.price)}</div>`).join('')}${s.disc?`<div class="muted">  Discount -${fmt(s.disc)}</div>`:''}${s.sv?`<div class="muted">  Service ${fmt(s.sv)}</div>`:''}</div>`).join('')||'<p class="muted">None yet</p>'}</div>${shiftCards(d,D,lk)}`;
 }
 function shiftCards(d,D,lk){
  const r=(S.rec||{})[d]||{},c=S.closed[d],cur=d==today()&&!RO,ct=r.closeTs||(c&&c.ts);
@@ -1412,7 +1448,8 @@ const ingVal=i=>(i.size>0?(+i.stock||0)/i.size*(+i.buy||0):0);
 function rpData(){
  const k=RP.k,L=[],H=[];let pr=[];  // H = html rows, L = print lines
  const row=(a,b,c,strong)=>{H.push(`<div class="line"><span>${strong?'<b>'+a+'</b>':a}</span><span>${b==null?'':(strong?'<b>'+b+'</b>':b)}${c?' <span class="muted">'+c+'</span>':''}</span></div>`);L.push(a+'\t'+(b==null?'':b)+(c?' '+c:''))};
- const head=t=>{H.push(`<div class="muted" style="margin:12px 0 4px"><b>${t}</b></div>`);L.push('',T(t))};
+ const head=t=>{H.push(`<div class="muted" style="margin:12px 0 4px"><b>${t}</b></div></div></details>
+ `);L.push('',T(t))};
  const[a,b]=rpRange(),SL=rpSales();
  const rng=a==b?a:a+' → '+b;
  if(k=='cashier'){
@@ -1519,6 +1556,7 @@ Object.assign(I18N.th,{"Enter the ml amount":"ใส่จำนวน ml"});
 Object.assign(I18N.th,{"List the ingredients (ml) under each drink on the order ticket":"แสดงส่วนผสม (ml) ใต้เครื่องดื่มแต่ละอย่างบนใบออเดอร์","Also list the ingredients on the customer bill / receipt (off by default)":"แสดงส่วนผสมบนบิลลูกค้า/ใบเสร็จด้วย (ปิดไว้เป็นค่าเริ่มต้น)","Changes only this order line. The saved menu item stays the same.":"แก้เฉพาะรายการในออเดอร์นี้ ไม่แก้เมนูที่บันทึกไว้","No ingredients":"ไม่มีส่วนผสม","Current cost":"ต้นทุนตอนนี้"});
 Object.assign(I18N.th,{"🗄 Open cash drawer":"🗄 เปิดลิ้นชักเก็บเงิน","Open the cash drawer now (no sale)?":"เปิดลิ้นชักเก็บเงินตอนนี้ (ไม่มีการขาย)?","🗄 Drawer opened":"🗄 เปิดลิ้นชัก"});
 Object.assign(I18N.th,{"💾 Save settings":"💾 บันทึกการตั้งค่า","✅ Saved":"✅ บันทึกแล้ว"});
+Object.assign(I18N.th,{"📱 Transfer":"📱 โอน","More actions":"ตัวเลือกเพิ่มเติม","🧾 Print bill":"🧾 พิมพ์บิล","🖨 New items":"🖨 รายการใหม่","🖨 Reprint ticket":"🖨 พิมพ์ใบออเดอร์ซ้ำ","💾 Save order":"💾 บันทึกออเดอร์"});
 Object.assign(I18N.th,{"Font":"ฟอนต์","Times New Roman style (Tinos + Noto Serif Thai)":"แบบ Times New Roman (Tinos + Noto Serif Thai)","Sarabun (clean sans-serif)":"Sarabun (ไม่มีหัว อ่านง่าย)","Phone default font":"ฟอนต์ของมือถือ","Fonts download on first use (needs internet once), then stay saved for offline use.":"ฟอนต์จะดาวน์โหลดครั้งแรกที่ใช้ (ต้องมีเน็ตครั้งเดียว) แล้วเก็บไว้ใช้ออฟไลน์"});
 Object.assign(I18N.th,{"🖼 Shop logo on bill / receipt":"🖼 โลโก้ร้านบนบิล/ใบเสร็จ","No logo yet. Pick a picture (black logo on white works best).":"ยังไม่มีโลโก้ เลือกรูป (โลโก้สีดำพื้นขาวจะชัดที่สุด)","Print the logo at the top of the customer bill and receipt (not on bar tickets)":"พิมพ์โลโก้ด้านบนบิลลูกค้าและใบเสร็จ (ไม่พิมพ์บนใบออเดอร์บาร์)","Logo width (% of paper)":"ความกว้างโลโก้ (% ของกระดาษ)","Test print logo":"ทดสอบพิมพ์โลโก้","Remove logo":"ลบโลโก้","🖼 Logo preview":"🖼 ตัวอย่างโลโก้","This is how it prints (black and white, paper width":"แบบนี้คือที่จะพิมพ์ (ขาวดำ ความกว้างกระดาษ","Save logo":"บันทึกโลโก้","Saved on this phone/tablet only (like the printer settings).":"บันทึกในเครื่องนี้เท่านั้น (เหมือนการตั้งค่าเครื่องพิมพ์)"});
 Object.assign(I18N.th,{"🏷 Categories":"🏷 หมวดหมู่","🏷 Stock categories":"🏷 หมวดหมู่สต็อก","Category":"หมวดหมู่","Uncategorized":"ไม่มีหมวด","➕ New category...":"➕ หมวดใหม่...","All":"ทั้งหมด","Nothing here":"ไม่มีรายการ","No categories yet":"ยังไม่มีหมวดหมู่","✏️ Rename":"✏️ เปลี่ยนชื่อ","Delete":"ลบ","New category name":"ชื่อหมวดใหม่","Add a category by choosing \"➕ New category\" when you edit an ingredient. Rename or delete here. Deleting a category keeps its ingredients (they become Uncategorized).":"เพิ่มหมวดโดยเลือก \"➕ หมวดใหม่\" ตอนแก้ไขวัตถุดิบ เปลี่ยนชื่อหรือลบได้ที่นี่ การลบหมวดไม่ลบวัตถุดิบ (จะกลายเป็นไม่มีหมวด)"});
