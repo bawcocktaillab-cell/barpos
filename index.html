@@ -143,6 +143,7 @@ details.sec>.in{padding-top:10px}
 .pt .sl svg{display:block;width:100%;height:100%;overflow:visible}
 .pt .in{position:relative;z-index:1;padding-bottom:7%}
 .pt.bar .in{padding-bottom:0}
+.plan.small .pt.bar.busy .s{display:none}
 .pt.sel .sl{filter:drop-shadow(0 0 3px rgba(242,220,170,.5))}
 .pt.edit .sl{opacity:.96}
 
@@ -754,6 +755,8 @@ function planFitView(){
  if(!(avail>160))return;
  const w=Math.round(avail*ar);
  if(w>0&&w<pb.width-1)P.style.maxWidth=w+'px';
+ const fw=P.getBoundingClientRect().width;
+ P.classList.toggle('small',fw<300);
 }
 function planBind(){
  const P=document.getElementById('plan');if(!P)return;
