@@ -19,6 +19,9 @@ nav button{flex:1;background:none;border:0;color:var(--muted);font-family:inheri
 nav button.on{color:var(--gold)}
 nav button.on:before{content:"";position:absolute;left:50%;top:0;transform:translateX(-50%);width:28px;height:2px;background:var(--gold)}
 main{padding:14px}
+#sybar{display:none;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;font-size:13.5px;line-height:1.3;background:#3a1418;border-bottom:1px solid rgba(217,83,79,.55);color:#ffd9d5}
+#sybar.warn{background:#2e2418;border-bottom-color:rgba(216,181,106,.5);color:var(--gold2)}
+#sybar button{background:none;border:1px solid currentColor;border-radius:999px;padding:7px 13px;font-family:inherit;font-size:13px;color:inherit;flex:none}
 h2{font-size:21px;font-weight:600;margin:0;line-height:1.2}
 h3{margin:0 0 10px;font-size:19px;font-weight:600}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
@@ -180,6 +183,7 @@ details.sec .in{padding-top:0}
 </style></head><body>
 <div id="lock"></div>
 <header><b>Seadation POS</b><span id="hd"></span></header>
+<div id="sybar"></div>
 <main id="m"></main>
 <nav id="nav"></nav>
 <div id="mod"></div>
@@ -381,7 +385,12 @@ function H(s){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<s.length;i++){const 
 const sig=(c,x)=>c=='ing'?H(canon(Object.assign({},x,{stock:0})))+':'+x.stock:H(canon(x));
 const splitk=k=>{const i=k.indexOf('/');return[k.slice(0,i),k.slice(i+1)]};
 async function rpc(fn,args){
- const r=await fetch(CFG.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:CFG.key,'Content-Type':'application/json'},body:JSON.stringify(args||{})});
+ const ctl=(typeof AbortController!='undefined')?new AbortController():null;
+ const tm=ctl?setTimeout(()=>{try{ctl.abort()}catch(e){}},12000):null;
+ let r=null;
+ try{r=await fetch(CFG.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:CFG.key,'Content-Type':'application/json'},body:JSON.stringify(args||{}),signal:ctl?ctl.signal:undefined})}
+ catch(e){if(tm)clearTimeout(tm);const er=new Error('Failed to fetch');er.code='Failed to fetch';throw er}
+ if(tm)clearTimeout(tm);
  let j=null;try{j=await r.json()}catch(e){}
  if(!r.ok){const m=(j&&j.message)||('HTTP '+r.status);const e=new Error(m);e.code=m;throw e}
  return j}
@@ -420,13 +429,30 @@ function diffNow(){const D=docsOf(),ch=[];
   ch.push({coll:c,id,op:'set',data:D[k],_k:k,_s:s})}
  for(const k in SY.snap)if(!(k in D)){const [c,id]=splitk(k);ch.push({coll:c,id,op:'del',_k:k,_s:null})}
  return ch}
-function setSS(s,m){SST=s;SMSG=m||'';const e=document.getElementById('sy');if(e)e.innerHTML=syDot()}
-const syDot=()=>CLOUD&&CT?'<span title="'+esc(SMSG||SST)+'" style="color:'+({ok:'#4caf50',pending:'#ffb84d',off:'#e55',err:'#e55'}[SST]||'#888')+'">●</span> ':'';
+let LASTOK=0,RTSUB=false,RTTRIES=0,RTTIMER=null,RTLOADING=false,KICK=false,PSWT=null;
+const dotHTML=()=>'<span style="color:'+({ok:'#4caf50',pending:'#ffb84d',off:'#e55',err:'#e55'}[SST]||'#888')+'">●</span> ';
+const syDot=()=>CLOUD&&CT?'<span id="sy" title="'+esc(SMSG||SST)+'">'+dotHTML()+'</span>':'';
+function setSS(s,m){SST=s;SMSG=m||'';if(s=='ok')LASTOK=Date.now();
+ const e=document.getElementById('sy');if(e){e.innerHTML=dotHTML();e.title=SMSG||SST}
+ if(PSWT){clearTimeout(PSWT);PSWT=null}
+ const b=document.getElementById('sybar');const shown=!!(b&&b.style.display&&b.style.display!='none');
+ if(s=='pending'&&!shown){PSWT=setTimeout(()=>{PSWT=null;if(SST=='pending')paintSS()},2500);return}
+ paintSS()}
+function unsaved(){try{return diffNow().length}catch(e){return 0}}
+function paintSS(){
+ const b=document.getElementById('sybar');if(!b)return;
+ if(!CLOUD||!CT){b.style.display='none';return}
+ let h='',cls='';
+ if(SST=='ok'){h=''}
+ else if(SST=='pending'){h='<span>Syncing…</span>';cls='warn'}
+ else{const n=unsaved();h='<span>⚠ Not saved to the server'+(n?' · '+n:'')+'</span><button onclick="syncNow()">Retry</button>';cls=''}
+ b.className=cls;b.innerHTML=h;b.style.display=h?'flex':'none'}
 function handleErr(e){const m=String((e&&e.code)||e);
  if(/ERR:session/.test(m)){CT=null;try{sessionStorage.removeItem(CSK)}catch(_){}CUR=null;LK={mode:'login',so:true,err:'Session ended. Log in again'};lockUI();return}
  if(/forbidden|readonly/.test(m)){setSS('err',cerr(e));return}
  setSS('off',cerr(e))}
-async function doPush(){if(!CT||RO||!SY.ready)return;const ch=diffNow();if(!ch.length){if(SST!='ok')setSS('ok');return}
+function kickInit(){if(KICK)return;KICK=true;qrun(initialSync).then(()=>{KICK=false})}
+async function doPush(){if(!CT||RO)return;if(!SY.ready){kickInit();return}const ch=diffNow();if(!ch.length){if(SST!='ok')setSS('ok');return}
  setSS('pending');
  for(let i=0;i<ch.length;i+=100){const part=ch.slice(i,i+100);
   await rpc('pb_push',{tok:CT,changes:part.map(({_k,_s,...r})=>r)});
@@ -435,7 +461,7 @@ async function doPush(){if(!CT||RO||!SY.ready)return;const ch=diffNow();if(!ch.l
 async function doPull(force){if(!CT||!SY.ready)return;let changed=false,more=true;
  while(more){const r=await rpc('pb_pull',{tok:CT,since:SY.since});
   if(r.docs.length){applyDocs(r.docs,force);changed=true}SY.since=r.max;more=r.more&&r.docs.length>0}
- sysave();if(SST=='off')setSS('ok');if(changed)softRender()}
+ sysave();LASTOK=Date.now();if(SST!='ok')setSS('ok');if(changed)softRender()}
 function syncKick(){if(!CLOUD||!CT)return;clearTimeout(kt);kt=setTimeout(()=>qrun(async()=>{
  if(RO){if(SY.ready&&diffNow().length){SY.since=0;await doPull(true);tell('View only: changes are not saved.')}return}
  await doPush()}),500)}
@@ -461,13 +487,46 @@ async function initialSync(){
   if(await yes('The cloud is empty.\n\nUpload the data on this phone (menu, stock, tables, bills, sales) to the cloud now?\nA backup file is saved on this phone first.'))await uploadLocal();
   else{setSS('off','Cloud is empty. Not uploaded.')}}
  else{setSS('off','The cloud is empty. The owner must upload first.')}}
-async function startSync(){if(!CLOUD||!CT)return;setSS('pending');await qrun(initialSync);rtStart();clearInterval(window._poll);window._poll=setInterval(()=>{if(!document.hidden&&CT)qrun(async()=>{await doPull();await doPush()})},6000)}
-function rtStart(){if(!CHAN||SB||!CUR)return;
- const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';
- s.onload=()=>{try{SB=supabase.createClient(CFG.url,CFG.key);SCH=SB.channel('pos-'+CHAN,{config:{presence:{key:CUR.id+'-'+DEV},broadcast:{self:false}}});
-  SCH.on('broadcast',{event:'chg'},()=>{if(CT)qrun(async()=>{await doPull()})}).on('presence',{event:'sync'},()=>{PRES=SCH.presenceState();softRender()}).subscribe(st=>{if(st==='SUBSCRIBED')trackP()})}catch(e){}};
- document.head.appendChild(s)}
-function rtStop(){try{if(SCH)SCH.unsubscribe();if(SB&&SB.removeAllChannels)SB.removeAllChannels()}catch(e){}SB=null;SCH=null;PRES={};clearInterval(window._poll)}
+async function startSync(){if(!CLOUD||!CT)return;setSS('pending');await qrun(initialSync);paintSS();rtStart();clearInterval(window._poll);window._poll=setInterval(()=>{if(!document.hidden&&CT)qrun(async()=>{await doPull();await doPush()})},6000)}
+function rtRetry(){if(RTTIMER)return;const n=Math.min(30000,1000*Math.pow(2,Math.min(5,RTTRIES++)));RTTIMER=setTimeout(()=>{RTTIMER=null;rtStart()},n)}
+function rtStart(){
+ if(!CLOUD||!CHAN||!CUR)return;
+ RTSUB=false;
+ try{if(SCH){SCH.unsubscribe();SCH=null}}catch(e){SCH=null}
+ if(!window.supabase){
+  if(RTLOADING)return;RTLOADING=true;
+  const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';
+  s.onload=()=>{RTLOADING=false;rtStart()};
+  s.onerror=()=>{RTLOADING=false;rtRetry()};
+  document.head.appendChild(s);return}
+ try{
+  if(!SB)SB=supabase.createClient(CFG.url,CFG.key);
+  SCH=SB.channel('pos-'+CHAN,{config:{presence:{key:CUR.id+'-'+DEV},broadcast:{self:false}}});
+  SCH.on('broadcast',{event:'chg'},()=>{if(CT)qrun(async()=>{await doPull()})})
+     .on('presence',{event:'sync'},()=>{PRES=SCH.presenceState();softRender()})
+     .subscribe(st=>{
+       if(st==='SUBSCRIBED'){RTSUB=true;RTTRIES=0;if(RTTIMER){clearTimeout(RTTIMER);RTTIMER=null}trackP();
+         if(CT&&SST!='ok'&&SST!='pending')qrun(async()=>{await doPull();await doPush()})}
+       else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED'){RTSUB=false;rtRetry()}
+     });
+ }catch(e){RTSUB=false;rtRetry()}}
+function rtStop(){try{if(SCH)SCH.unsubscribe();if(SB&&SB.removeAllChannels)SB.removeAllChannels()}catch(e){}SB=null;SCH=null;PRES={};RTSUB=false;if(RTTIMER){clearTimeout(RTTIMER);RTTIMER=null}clearInterval(window._poll)}
+function syncWatch(){
+ if(!CLOUD||!CT)return;
+ if(!SY.ready){kickInit();return}
+ if(!RTSUB)rtStart();
+ if(document.hidden)return;
+ if(Date.now()-LASTOK>20000)qrun(async()=>{await doPull();await doPush()});
+}
+setInterval(syncWatch,12000);
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden||!CLOUD||!CT)return;
+ paintSS();
+ qrun(async()=>{await doPull();await doPush()});
+ if(!RTSUB)rtStart();
+});
+window.addEventListener('online',()=>{if(!CLOUD||!CT)return;setSS('pending');qrun(async()=>{await doPull();await doPush()});if(!RTSUB)rtStart()});
+window.addEventListener('offline',()=>{if(!CLOUD||!CT)return;setSS('off','The phone has no connection');});
 function trackP(){try{if(SCH&&CUR)SCH.track({name:CUR.name,table:PT||null})}catch(e){}}
 function bcast(){try{if(SCH)SCH.send({type:'broadcast',event:'chg',payload:{}})}catch(e){}}
 function presOn(tid){const me=(CUR?CUR.id:'')+'-'+DEV,o=[];Object.keys(PRES||{}).forEach(k=>{if(k==me)return;(PRES[k]||[]).forEach(p=>{if(p.table==tid)o.push(p.name)})});return[...new Set(o)]}
