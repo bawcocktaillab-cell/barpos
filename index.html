@@ -443,7 +443,7 @@ function diffNow(){const D=docsOf(),ch=[];
  return ch}
 let LASTOK=0,RTSUB=false,RTTRIES=0,RTTIMER=null,RTLOADING=false,KICK=false,PSWT=null;
 /* ---------- connection pill: always in the header, driven only by real round-trips ---------- */
-const HB={s:'wait',last:0,msg:'',busy:false,t:null,ft:null};
+const HB={s:'wait',last:0,msg:'',busy:false,t:null,ft:null,f:0,lf:0};
 const HBS={ok:['ok','Online'],wait:['wt','Checking'],bad:['bad','Offline']};
 const hbWord=()=>(HBS[HB.s]||HBS.wait)[1];
 const syDot=()=>CLOUD&&CT?'<button id="sy" type="button" class="'+((HBS[HB.s]||HBS.wait)[0])+'" onclick="stTap()"><i></i>'+esc(tr(hbWord()))+'</button>':'';
@@ -451,7 +451,8 @@ function stPaint(){const e=document.getElementById('sy');if(!e)return;const c=HB
  e.className=c[0];e.innerHTML='<i></i>'+esc(tr(c[1]));e.title=tr(c[1])+(HB.msg?' · '+HB.msg:'')}
 function netBad(m){return /Failed to fetch|NetworkError|Load failed|abort|aborted|timed out|timeout|ERR_NETWORK|net::/i.test(String(m||''))}
 function hbMark(ok,msg){if(!CLOUD||!CT)return;const was=HB.s;
- if(ok){HB.last=Date.now();HB.s='ok';HB.msg=''}else{HB.s='bad';HB.msg=msg||''}
+ if(ok){HB.f=0;HB.last=Date.now();HB.s='ok';HB.msg=''}
+ else{const now=Date.now();if(now-(HB.lf||0)<3000)return;HB.lf=now;HB.f=(HB.f||0)+1;if(HB.f<2)return;HB.s='bad';HB.msg=msg||''}
  stPaint();if(was=='bad'&&ok)hbBack()}
 function hbBack(){const n=(()=>{try{return diffNow().length}catch(e){return 0}})();
  qrun(async()=>{await doPull();if(!RO)await doPush();
@@ -473,7 +474,7 @@ function stTap(){const n=(()=>{try{return diffNow().length}catch(e){return 0}})(
  if(n)line+=' '+n+' change'+(n==1?'':'s')+' waiting to be sent.';
  yes(line,'Cloud connection','Retry now').then(v=>{if(v){HB.s='wait';stPaint();hbPing();qrun(async()=>{await doPull();await doPush()})}})}
 function setSS(s,m){SST=s;SMSG=m||'';if(s=='ok')LASTOK=Date.now();
- if(s=='off'&&CLOUD&&CT){HB.s='bad';HB.msg=/No connection/i.test(m||'')?'':(m||'');stPaint()}
+ if(s=='off'&&CLOUD&&CT&&HB.s=='bad'){HB.msg=/No connection/i.test(m||'')?'':(m||'');stPaint()}
  if(PSWT){clearTimeout(PSWT);PSWT=null}
  const b=document.getElementById('sybar');const shown=!!(b&&b.style.display&&b.style.display!='none');
  if(s=='pending'&&!shown){PSWT=setTimeout(()=>{PSWT=null;if(SST=='pending')paintSS()},2500);return}
@@ -486,7 +487,7 @@ function paintSS(){
  let h='',cls='';
  if(SST=='ok'){h=''}
  else if(SST=='pending'){h='<span>Syncing…</span>';cls='warn'}
- else{const n=unsaved();h='<span>⚠ Not saved to the server'+(n?' · '+n:'')+'</span><button onclick="syncNow()">Retry</button>';cls=''}
+ else{const n=unsaved();if(/connection/i.test(SMSG)&&HB.s!='bad'&&!n){h=''}else{h='<span>⚠ Not saved to the server'+(n?' · '+n:'')+'</span><button onclick="syncNow()">Retry</button>';cls=''}}
  b.className=cls;b.innerHTML=h;b.style.display=h?'flex':'none'}
 function handleErr(e){const m=String((e&&e.code)||e);
  if(/ERR:session/.test(m)){CT=null;try{sessionStorage.removeItem(CSK)}catch(_){}CUR=null;LK={mode:'login',so:true,err:'Session ended. Log in again'};lockUI();return}
