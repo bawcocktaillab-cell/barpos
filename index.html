@@ -22,6 +22,15 @@ main{padding:14px}
 #sybar{display:none;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;font-size:13.5px;line-height:1.3;background:#3a1418;border-bottom:1px solid rgba(217,83,79,.55);color:#ffd9d5}
 #sybar.warn{background:#2e2418;border-bottom-color:rgba(216,181,106,.5);color:var(--gold2)}
 #sybar button{background:none;border:1px solid currentColor;border-radius:999px;padding:7px 13px;font-family:inherit;font-size:13px;color:inherit;flex:none}
+#sybar.good{background:#12251a;border-bottom-color:rgba(111,191,138,.5);color:#c3e8d0}
+#sy{display:inline-flex;align-items:center;gap:5px;font-family:inherit;font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:7px 9px;border-radius:999px;border:1px solid var(--line2);background:none;color:var(--muted);line-height:1;white-space:nowrap;flex:none}
+#sy i{display:block;width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+#sy.ok{color:#6fbf8a;border-color:rgba(111,191,138,.45);background:rgba(111,191,138,.1)}
+#sy.wt{color:#ffb84d;border-color:rgba(255,184,77,.45);background:rgba(255,184,77,.1)}
+#sy.bad{color:#f08a86;border-color:rgba(240,138,134,.5);background:rgba(240,138,134,.12)}
+header b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:430px){header b{font-size:12px;letter-spacing:.1em}}
+#hd{flex:none}
 h2{font-size:21px;font-weight:600;margin:0;line-height:1.2}
 h3{margin:0 0 10px;font-size:19px;font-weight:600}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
@@ -391,8 +400,9 @@ async function rpc(fn,args){
  const tm=ctl?setTimeout(()=>{try{ctl.abort()}catch(e){}},12000):null;
  let r=null;
  try{r=await fetch(CFG.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:CFG.key,'Content-Type':'application/json'},body:JSON.stringify(args||{}),signal:ctl?ctl.signal:undefined})}
- catch(e){if(tm)clearTimeout(tm);const er=new Error('Failed to fetch');er.code='Failed to fetch';throw er}
+ catch(e){if(tm)clearTimeout(tm);try{hbMark(false,'')}catch(_){}const er=new Error('Failed to fetch');er.code='Failed to fetch';throw er}
  if(tm)clearTimeout(tm);
+ try{hbMark(true)}catch(_){}
  let j=null;try{j=await r.json()}catch(e){}
  if(!r.ok){const m=(j&&j.message)||('HTTP '+r.status);const e=new Error(m);e.code=m;throw e}
  return j}
@@ -432,10 +442,38 @@ function diffNow(){const D=docsOf(),ch=[];
  for(const k in SY.snap)if(!(k in D)){const [c,id]=splitk(k);ch.push({coll:c,id,op:'del',_k:k,_s:null})}
  return ch}
 let LASTOK=0,RTSUB=false,RTTRIES=0,RTTIMER=null,RTLOADING=false,KICK=false,PSWT=null;
-const dotHTML=()=>'<span style="color:'+({ok:'#4caf50',pending:'#ffb84d',off:'#e55',err:'#e55'}[SST]||'#888')+'">●</span> ';
-const syDot=()=>CLOUD&&CT?'<span id="sy" title="'+esc(SMSG||SST)+'">'+dotHTML()+'</span>':'';
+/* ---------- connection pill: always in the header, driven only by real round-trips ---------- */
+const HB={s:'wait',last:0,msg:'',busy:false,t:null,ft:null};
+const HBS={ok:['ok','Online'],wait:['wt','Checking'],bad:['bad','Offline']};
+const hbWord=()=>(HBS[HB.s]||HBS.wait)[1];
+const syDot=()=>CLOUD&&CT?'<button id="sy" type="button" class="'+((HBS[HB.s]||HBS.wait)[0])+'" onclick="stTap()"><i></i>'+esc(tr(hbWord()))+'</button>':'';
+function stPaint(){const e=document.getElementById('sy');if(!e)return;const c=HBS[HB.s]||HBS.wait;
+ e.className=c[0];e.innerHTML='<i></i>'+esc(tr(c[1]));e.title=tr(c[1])+(HB.msg?' · '+HB.msg:'')}
+function netBad(m){return /Failed to fetch|NetworkError|Load failed|abort|aborted|timed out|timeout|ERR_NETWORK|net::/i.test(String(m||''))}
+function hbMark(ok,msg){if(!CLOUD||!CT)return;const was=HB.s;
+ if(ok){HB.last=Date.now();HB.s='ok';HB.msg=''}else{HB.s='bad';HB.msg=msg||''}
+ stPaint();if(was=='bad'&&ok)hbBack()}
+function hbBack(){const n=(()=>{try{return diffNow().length}catch(e){return 0}})();
+ qrun(async()=>{await doPull();if(!RO)await doPush();
+  if(n>0)stFlash('Back online · '+n+' change'+(n==1?'':'s')+' saved to the cloud')})}
+function stFlash(msg){const b=document.getElementById('sybar');if(!b)return;
+ if(HB.ft)clearTimeout(HB.ft);
+ b.className='good';b.innerHTML='<span>'+esc(msg)+'</span>';b.style.display='flex';
+ HB.ft=setTimeout(()=>{HB.ft=null;try{paintSS()}catch(e){}},4500)}
+async function hbPing(){if(!CLOUD||!CT||HB.busy)return;HB.busy=true;
+ try{await rpc('pb_me',{tok:CT});hbMark(true)}
+ catch(e){const m=String((e&&e.code)||(e&&e.message)||e);
+  if(/ERR:session/.test(m))hbMark(false,'Session ended');else if(netBad(m))hbMark(false,'');else hbMark(true)}
+ finally{HB.busy=false}}
+function hbStart(){if(HB.t)clearInterval(HB.t);HB.t=setInterval(()=>{if(!document.hidden)hbPing()},25000);hbPing()}
+function hbStop(){if(HB.t){clearInterval(HB.t);HB.t=null}if(HB.ft){clearTimeout(HB.ft);HB.ft=null}HB.s='wait';HB.msg='';HB.last=0}
+function stTap(){const n=(()=>{try{return diffNow().length}catch(e){return 0}})();
+ const last=HB.last?new Date(HB.last).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'}):'-';
+ let line=HB.s=='ok'?('Connected to the cloud. Last check '+last+'.'):HB.s=='bad'?('Not connected to the cloud'+(HB.msg?' ('+HB.msg+')':'')+'. Bills and orders still work on this phone. Anything not yet sent goes up by itself when the connection comes back.'):'Checking the connection to the cloud…';
+ if(n)line+=' '+n+' change'+(n==1?'':'s')+' waiting to be sent.';
+ yes(line,'Cloud connection','Retry now').then(v=>{if(v){HB.s='wait';stPaint();hbPing();qrun(async()=>{await doPull();await doPush()})}})}
 function setSS(s,m){SST=s;SMSG=m||'';if(s=='ok')LASTOK=Date.now();
- const e=document.getElementById('sy');if(e){e.innerHTML=dotHTML();e.title=SMSG||SST}
+ if(s=='off'&&CLOUD&&CT){HB.s='bad';HB.msg=/No connection/i.test(m||'')?'':(m||'');stPaint()}
  if(PSWT){clearTimeout(PSWT);PSWT=null}
  const b=document.getElementById('sybar');const shown=!!(b&&b.style.display&&b.style.display!='none');
  if(s=='pending'&&!shown){PSWT=setTimeout(()=>{PSWT=null;if(SST=='pending')paintSS()},2500);return}
@@ -444,6 +482,7 @@ function unsaved(){try{return diffNow().length}catch(e){return 0}}
 function paintSS(){
  const b=document.getElementById('sybar');if(!b)return;
  if(!CLOUD||!CT){b.style.display='none';return}
+ if(HB.ft)return;
  let h='',cls='';
  if(SST=='ok'){h=''}
  else if(SST=='pending'){h='<span>Syncing…</span>';cls='warn'}
@@ -489,7 +528,7 @@ async function initialSync(){
   if(await yes('The cloud is empty.\n\nUpload the data on this phone (menu, stock, tables, bills, sales) to the cloud now?\nA backup file is saved on this phone first.'))await uploadLocal();
   else{setSS('off','Cloud is empty. Not uploaded.')}}
  else{setSS('off','The cloud is empty. The owner must upload first.')}}
-async function startSync(){if(!CLOUD||!CT)return;setSS('pending');await qrun(initialSync);paintSS();rtStart();clearInterval(window._poll);window._poll=setInterval(()=>{if(!document.hidden&&CT)qrun(async()=>{await doPull();await doPush()})},6000)}
+async function startSync(){if(!CLOUD||!CT)return;setSS('pending');await qrun(initialSync);paintSS();rtStart();hbStart();clearInterval(window._poll);window._poll=setInterval(()=>{if(!document.hidden&&CT)qrun(async()=>{await doPull();await doPush()})},6000)}
 function rtRetry(){if(RTTIMER)return;const n=Math.min(30000,1000*Math.pow(2,Math.min(5,RTTRIES++)));RTTIMER=setTimeout(()=>{RTTIMER=null;rtStart()},n)}
 function rtStart(){
  if(!CLOUD||!CHAN||!CUR)return;
@@ -512,7 +551,7 @@ function rtStart(){
        else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED'){RTSUB=false;rtRetry()}
      });
  }catch(e){RTSUB=false;rtRetry()}}
-function rtStop(){try{if(SCH)SCH.unsubscribe();if(SB&&SB.removeAllChannels)SB.removeAllChannels()}catch(e){}SB=null;SCH=null;PRES={};RTSUB=false;if(RTTIMER){clearTimeout(RTTIMER);RTTIMER=null}clearInterval(window._poll)}
+function rtStop(){try{if(SCH)SCH.unsubscribe();if(SB&&SB.removeAllChannels)SB.removeAllChannels()}catch(e){}SB=null;SCH=null;PRES={};RTSUB=false;if(RTTIMER){clearTimeout(RTTIMER);RTTIMER=null}clearInterval(window._poll);hbStop()}
 function syncWatch(){
  if(!CLOUD||!CT)return;
  if(!SY.ready){kickInit();return}
@@ -523,11 +562,11 @@ function syncWatch(){
 setInterval(syncWatch,12000);
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden||!CLOUD||!CT)return;
- paintSS();
+ paintSS();hbPing();
  qrun(async()=>{await doPull();await doPush()});
  if(!RTSUB)rtStart();
 });
-window.addEventListener('online',()=>{if(!CLOUD||!CT)return;setSS('pending');qrun(async()=>{await doPull();await doPush()});if(!RTSUB)rtStart()});
+window.addEventListener('online',()=>{if(!CLOUD||!CT)return;setSS('pending');hbPing();qrun(async()=>{await doPull();await doPush()});if(!RTSUB)rtStart()});
 window.addEventListener('offline',()=>{if(!CLOUD||!CT)return;setSS('off','The phone has no connection');});
 function trackP(){try{if(SCH&&CUR)SCH.track({name:CUR.name,table:PT||null})}catch(e){}}
 function bcast(){try{if(SCH)SCH.send({type:'broadcast',event:'chg',payload:{}})}catch(e){}}
@@ -1636,6 +1675,7 @@ Object.assign(I18N.th,{"List the ingredients (ml) under each drink on the order 
 Object.assign(I18N.th,{"🗄 Open cash drawer":"🗄 เปิดลิ้นชักเก็บเงิน","Open the cash drawer now (no sale)?":"เปิดลิ้นชักเก็บเงินตอนนี้ (ไม่มีการขาย)?","🗄 Drawer opened":"🗄 เปิดลิ้นชัก"});
 Object.assign(I18N.th,{"💾 Save settings":"💾 บันทึกการตั้งค่า","✅ Saved":"✅ บันทึกแล้ว"});
 Object.assign(I18N.th,{"📱 Transfer":"📱 โอน","More actions":"ตัวเลือกเพิ่มเติม","🧾 Print bill":"🧾 พิมพ์บิล","🖨 New items":"🖨 รายการใหม่","🖨 Reprint ticket":"🖨 พิมพ์ใบออเดอร์ซ้ำ","💾 Save order":"💾 บันทึกออเดอร์"});
+Object.assign(I18N.th,{"Online":"ออนไลน์","Offline":"ออฟไลน์","Checking":"กำลังตรวจ","Cloud connection":"การเชื่อมต่อคลาวด์","Retry now":"ลองใหม่","No connection":"เชื่อมต่อไม่ได้","Session ended":"เซสชันหมดอายุ","Connected to the cloud. Last check ":"เชื่อมต่อคลาวด์อยู่ ตรวจล่าสุด ","Not connected to the cloud":"ยังเชื่อมต่อคลาวด์ไม่ได้","Bills and orders still work on this phone. Anything not yet sent goes up by itself when the connection comes back.":"บิลและออเดอร์ยังใช้บนเครื่องนี้ได้ ของที่ยังไม่ส่งขึ้นคลาวด์จะส่งเองเมื่อเน็ตกลับมา","Checking the connection to the cloud…":"กำลังตรวจการเชื่อมต่อคลาวด์…"," waiting to be sent.":" รายการรอส่งขึ้นคลาวด์","Back online · ":"กลับมาออนไลน์ · "," saved to the cloud":" ส่งขึ้นคลาวด์แล้ว"});
 Object.assign(I18N.th,{"Font":"ฟอนต์","Times New Roman style (Tinos + Noto Serif Thai)":"แบบ Times New Roman (Tinos + Noto Serif Thai)","Sarabun (clean sans-serif)":"Sarabun (ไม่มีหัว อ่านง่าย)","Phone default font":"ฟอนต์ของมือถือ","Fonts download on first use (needs internet once), then stay saved for offline use.":"ฟอนต์จะดาวน์โหลดครั้งแรกที่ใช้ (ต้องมีเน็ตครั้งเดียว) แล้วเก็บไว้ใช้ออฟไลน์"});
 Object.assign(I18N.th,{"🖼 Shop logo on bill / receipt":"🖼 โลโก้ร้านบนบิล/ใบเสร็จ","No logo yet. Pick a picture (black logo on white works best).":"ยังไม่มีโลโก้ เลือกรูป (โลโก้สีดำพื้นขาวจะชัดที่สุด)","Print the logo at the top of the customer bill and receipt (not on bar tickets)":"พิมพ์โลโก้ด้านบนบิลลูกค้าและใบเสร็จ (ไม่พิมพ์บนใบออเดอร์บาร์)","Logo width (% of paper)":"ความกว้างโลโก้ (% ของกระดาษ)","Test print logo":"ทดสอบพิมพ์โลโก้","Remove logo":"ลบโลโก้","🖼 Logo preview":"🖼 ตัวอย่างโลโก้","This is how it prints (black and white, paper width":"แบบนี้คือที่จะพิมพ์ (ขาวดำ ความกว้างกระดาษ","Save logo":"บันทึกโลโก้","Saved on this phone/tablet only (like the printer settings).":"บันทึกในเครื่องนี้เท่านั้น (เหมือนการตั้งค่าเครื่องพิมพ์)"});
 Object.assign(I18N.th,{"🏷 Categories":"🏷 หมวดหมู่","🏷 Stock categories":"🏷 หมวดหมู่สต็อก","Category":"หมวดหมู่","Uncategorized":"ไม่มีหมวด","➕ New category...":"➕ หมวดใหม่...","All":"ทั้งหมด","Nothing here":"ไม่มีรายการ","No categories yet":"ยังไม่มีหมวดหมู่","✏️ Rename":"✏️ เปลี่ยนชื่อ","Delete":"ลบ","New category name":"ชื่อหมวดใหม่","Add a category by choosing \"➕ New category\" when you edit an ingredient. Rename or delete here. Deleting a category keeps its ingredients (they become Uncategorized).":"เพิ่มหมวดโดยเลือก \"➕ หมวดใหม่\" ตอนแก้ไขวัตถุดิบ เปลี่ยนชื่อหรือลบได้ที่นี่ การลบหมวดไม่ลบวัตถุดิบ (จะกลายเป็นไม่มีหมวด)"});
