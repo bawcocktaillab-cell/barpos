@@ -1896,12 +1896,7 @@ async function serialSend(bytes){
   try{for(let i=0;i<u.length;i+=512){await w.write(u.slice(i,i+512));await new Promise(r=>setTimeout(r,30))}}finally{w.releaseLock()}}
  catch(e){_sp=null;throw e}}
 const rawbtUrl=b=>'intent:base64,'+b64(b)+'#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end';
-function rawbtSend(bytes){const url=rawbtUrl(bytes);let w=null;
- try{w=window.open(url,'_rawbt')}catch(e){w=null}
- if(w){try{window.focus()}catch(e){};return true}
- const f=document.createElement('iframe');f.setAttribute('aria-hidden','true');
- f.style.cssText='position:fixed;left:-9999px;top:0;width:1px;height:1px;border:0';f.src=url;
- document.body.appendChild(f);setTimeout(()=>{try{f.remove()}catch(e){}},6000);return true}
+function rawbtSend(bytes){location.href=rawbtUrl(bytes);return true}
 function dialogSend(lines){
  const w=window.open('','_blank');if(!w)throw new Error('Could not open the print window');
  w.document.write('<pre style="font:14px monospace;white-space:pre-wrap">'+lines.map(l=>l.replace(/^[\x01\x02\x04]/,'').replace('\t','  ').replace(/</g,'&lt;')).join('\n')+'</pre>');w.document.close();w.focus();w.print()}
@@ -1912,7 +1907,8 @@ async function sendJob(lines,opt){
   const b=jobBytes(lines,opt);
   if(PS.conn=='rawbt')rawbtSend(b);else if(PS.conn=='serial')await serialSend(b);else await bleSend(b);
   return true}
- catch(e){const m=(e&&e.message||e);
+ catch(e){const raw=String((e&&e.message)||e||'').trim();
+  const m=(!raw||/unknown system error|not allowed|not supported|no app|fail/i.test(raw))?'The printer did not answer. Check the printer is switched on and the RawBT app is open, then press Retry.':raw;
   setTimeout(()=>{yes('Print failed: '+m+'\n\nTry again?','Print failed','Retry').then(v=>{if(v)sendJob(lines,opt)})},60);
   return false}}
 /* content */
