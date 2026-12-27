@@ -1592,9 +1592,11 @@ function rpData(){
   const rows=Object.values(g).sort((x,y)=>y.tot-x.tot);L.push(T('CASHIER REPORT'),rng,LINE());
   if(!rows.length)H.push('<p class="muted">No sales in this period</p>');
   rows.forEach(r=>{head('👤 '+esc(r.n));row('Total sales',fmt(r.tot));row('Bills',r.bills,'avg '+fmt(r.tot/r.bills));row('Cash',fmt(r.cash));row('Transfer / scan',fmt(r.tr));if(r.gu)row('Guests',r.gu)});
-  const mv=S.exp.filter(x=>x.mv&&baseOf(x.date)>=a&&baseOf(x.date)<=b);
-  if(mv.length){head('💵 Cash in / out');const ci=mv.filter(x=>x.mv=='in').reduce((q,x)=>q+x.amt,0),co=mv.filter(x=>x.mv=='out').reduce((q,x)=>q+x.amt,0);row('Cash in',fmt(ci));row('Cash out',fmt(co));
-   mv.slice().sort((x,y)=>(x.ts||0)-(y.ts||0)).forEach(x=>row((x.mv=='in'?'+ ':'- ')+esc(x.who||'?')+': '+esc(x.name||''),fmt(x.amt),x.ts?hm(x.ts):''))}
+  const mv=S.exp.filter(x=>(x.mv||x.drawer)&&baseOf(x.date)>=a&&baseOf(x.date)<=b);
+  if(mv.length){head('💵 Cash in / out');const isIn=x=>x.mv=='in';
+   const ci=mv.filter(isIn).reduce((q,x)=>q+x.amt,0),co=mv.filter(x=>!isIn(x)).reduce((q,x)=>q+x.amt,0);
+   row('Cash in',fmt(ci));row('Cash out',fmt(co));
+   mv.slice().sort((x,y)=>(x.ts||0)-(y.ts||0)).forEach(x=>row((isIn(x)?'+ ':'- ')+(x.who?esc(x.who)+': ':'')+esc(x.name||'')+(x.mv?'':' (expense)'),fmt(x.amt),x.ts?hm(x.ts):''))}
   const sn=Object.keys(sh);if(sn.length){head('⏱ Shifts');sn.forEach(n=>row(esc(n),'opened '+sh[n].o,'closed '+sh[n].c))}
   row('ALL',fmt(SL.reduce((x,y)=>x+y.total,0)),SL.length+' bills',true);
  }else if(k=='sell'){
