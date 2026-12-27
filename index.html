@@ -1123,7 +1123,7 @@ function billView(id){
  </div></details>`);
  save();
 }
-function saveBill(id,quiet){const tix=!quiet&&PS.tix&&!RO&&!!S.open[id];{const b=S.open[id];if(b&&b.seats)Object.keys(b.seats).forEach(k=>{if(!b.seats[k]||!b.seats[k].items||!b.seats[k].items.length)delete b.seats[k]});if(b&&!b.items.length&&!b.guests&&!seatAll(b).length)delete S.open[id]}gc();save();if(CLOUD)try{syncNow()}catch(e){}modal();S.tab='tables';render();if(tix)try{printTicket(id,false)}catch(e){}}
+function saveBill(id,quiet){const tix=!quiet&&PS.tix&&!RO&&!!S.open[id];{const b=S.open[id];if(b&&b.seats)Object.keys(b.seats).forEach(k=>{if(!b.seats[k]||!b.seats[k].items||!b.seats[k].items.length)delete b.seats[k]});if(b&&!b.items.length&&!b.guests&&!seatAll(b).length)delete S.open[id]}gc();save();if(tix)printTicket(id,false);if(CLOUD)try{syncNow()}catch(e){}modal();S.tab='tables';render();}
 function qty(id,i,d){if(needShift())return;const b=sBill(id);b.items[i].qty+=d;if(b.items[i].qty<=0)b.items.splice(i,1);billView(id)}
 function pickMenu(id){
  MC.c='all';modal(`<h3>Pick from menu</h3><div id="mc"></div><input id="q" placeholder="Search" oninput="listMenu('${id}')"><div id="ml"></div><button class="btn g" onclick="billView('${id}')">Back</button>`);listMenu(id);
