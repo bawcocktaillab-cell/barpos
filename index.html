@@ -1594,8 +1594,11 @@ function rpData(){
   rows.forEach(r=>{head('👤 '+esc(r.n));row('Total sales',fmt(r.tot));row('Bills',r.bills,'avg '+fmt(r.tot/r.bills));row('Cash',fmt(r.cash));row('Transfer / scan',fmt(r.tr));if(r.gu)row('Guests',r.gu)});
   const mv=S.exp.filter(x=>(x.mv||x.drawer)&&baseOf(x.date)>=a&&baseOf(x.date)<=b);
   if(mv.length){head('💵 Cash in / out');const isIn=x=>x.mv=='in';
-   const ci=mv.filter(isIn).reduce((q,x)=>q+x.amt,0),co=mv.filter(x=>!isIn(x)).reduce((q,x)=>q+x.amt,0);
-   row('Cash in',fmt(ci));row('Cash out',fmt(co));
+   const outs=mv.filter(x=>!isIn(x)),ins=mv.filter(isIn);
+   const ci=ins.reduce((q,x)=>q+x.amt,0),co=outs.reduce((q,x)=>q+x.amt,0);
+   const exs=outs.filter(x=>!x.mv),exT=exs.reduce((q,x)=>q+x.amt,0);
+   row('Cash in',fmt(ci));row('Cash out',fmt(co),null,true);
+   if(exs.length)row('of which expenses paid from the drawer',fmt(exT),exs.length+(exs.length==1?' entry':' entries'));
    mv.slice().sort((x,y)=>(x.ts||0)-(y.ts||0)).forEach(x=>row((isIn(x)?'+ ':'- ')+(x.who?esc(x.who)+': ':'')+esc(x.name||'')+(x.mv?'':' (expense)'),fmt(x.amt),x.ts?hm(x.ts):''))}
   const sn=Object.keys(sh);if(sn.length){head('⏱ Shifts');sn.forEach(n=>row(esc(n),'opened '+sh[n].o,'closed '+sh[n].c))}
   row('ALL',fmt(SL.reduce((x,y)=>x+y.total,0)),SL.length+' bills',true);
