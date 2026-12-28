@@ -1901,7 +1901,13 @@ async function serialSend(bytes){
   try{for(let i=0;i<u.length;i+=512){await w.write(u.slice(i,i+512));await new Promise(r=>setTimeout(r,30))}}finally{w.releaseLock()}}
  catch(e){_sp=null;throw e}}
 const rawbtUrl=b=>'intent:base64,'+b64(b)+'#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end';
-function rawbtSend(bytes){location.href=rawbtUrl(bytes);return true}
+function rawbtSend(bytes){const url=rawbtUrl(bytes);
+ if((PS.rm||'tab')=='page'){location.href=url;return true}
+ try{const a=document.createElement('a');a.href=url;a.target='_rawbt';a.rel='noopener';
+  a.style.cssText='position:fixed;left:-9999px;top:0;width:1px;height:1px';
+  document.body.appendChild(a);a.click();
+  setTimeout(()=>{try{a.remove()}catch(e){}},1500);return true}
+ catch(e){location.href=url;return true}}
 function dialogSend(lines){
  const w=window.open('','_blank');if(!w)throw new Error('Could not open the print window');
  w.document.write('<pre style="font:14px monospace;white-space:pre-wrap">'+lines.map(l=>l.replace(/^[\x01\x02\x04]/,'').replace('\t','  ').replace(/</g,'&lt;')).join('\n')+'</pre>');w.document.close();w.focus();w.print()}
@@ -2020,6 +2026,7 @@ function prnCard(){
  const n=(k,l,w)=>'<label class="muted">'+l+'</label><input type="number" inputmode="numeric" value="'+PS[k]+'" style="width:'+(w||90)+'px" onchange="pset(\''+k+'\',+this.value)">';
  return '<div class="card"><b>🖨 Receipt printer / cash drawer</b><p class="muted">Works with generic ESC/POS printers (not yet tested on a real printer)</p>'
  +'<label class="muted">Connection</label><select onchange="pset(\'conn\',this.value);vMore()">'+o('conn',[['rawbt','RawBT app (recommended for XP-58)'],['serial','Direct Bluetooth (no app, no pop-up)'],['ble','Bluetooth BLE (Chrome)'],['dialog','Phone print dialog (cannot open the drawer)']])+'</select>'
+ +(PS.conn=='rawbt'?'<label class="muted">How to open RawBT</label><select onchange="pset(\'rm\',this.value)">'+o('rm',[['tab','Separate window (keeps the POS page)'],['page','Same page (old way)']])+'</select><p class="muted small">Separate window is safer: if RawBT cannot open, only that window is affected and the POS page stays. Same page is the old way and can take the app away when RawBT fails.</p>':'')
  +'<label class="muted">Paper width</label><select onchange="pset(\'width\',+this.value)">'+o('width',[[58,'58 mm'],[80,'80 mm']])+'</select>'
  +'<label class="muted">Print mode</label><select onchange="pset(\'mode\',this.value);vMore()">'+o('mode',[['image','Image (safe for Thai text, slower)'],['text','Text (fast, needs the right code page)']])+'</select>'
  +(PS.mode=='text'?'<div>'+n('cp','Code page number (ESC t)')+'</div>':'<div>'+n('fs','Font size (px)')+'</div><div>'+n('isz','Ingredient text size (px, 0 = auto)')+'</div>')
