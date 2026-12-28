@@ -1672,7 +1672,7 @@ function vMore(){
  <div class="card"><b>Business day starts at (hour 0-12)</b><p class="muted">Bills closed after midnight but before this hour count toward the previous day (default 6 = 6 AM)</p><input type="number" inputmode="numeric" value="${CUT}" onchange="setCut(this)"></div></div></details>
  <details class="sec"><summary>👤 Users & cloud</summary><div class="in">${usersCard()}</div></details>
  ${CUR&&CUR.role=='staff'?'':`<details class="sec"><summary>✏️ Price edit log</summary><div class="in">${auditCard()}</div></details>`}
- <details class="sec"><summary>🖨 Printer & cash drawer</summary><div class="in">${prnCard()}</div></details>
+ <details class="sec"><summary>🖨 Printer & cash drawer</summary><div class="in">${prnCard()}${prnCheck()}</div></details>
  <details class="sec"><summary>🌐 Language</summary><div class="in">${langCard()}</div></details>
  <details class="sec"><summary>💾 Backup & data</summary><div class="in">${backupCard()}
  <div class="card"><b>Backup / transfer data</b><p class="muted">Data is stored on this phone. Back it up regularly.</p><button class="btn" onclick="exp()">Export data (text)</button><button class="btn g" onclick="imp()">Import data</button><textarea id="bk" rows="5" style="width:100%;background:#14161b;color:#eee;border-radius:8px;margin-top:6px" placeholder="Paste backup data here"></textarea></div>
@@ -1902,7 +1902,7 @@ async function serialSend(bytes){
  catch(e){_sp=null;throw e}}
 const rawbtUrl=b=>'intent:base64,'+b64(b)+'#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end';
 function rawbtSend(bytes){const url=rawbtUrl(bytes);
- if((PS.rm||'tab')=='page'){location.href=url;return true}
+ if((PS.rm||'page')=='page'){location.href=url;return true}
  try{const a=document.createElement('a');a.href=url;a.target='_rawbt';a.rel='noopener';
   a.style.cssText='position:fixed;left:-9999px;top:0;width:1px;height:1px';
   document.body.appendChild(a);a.click();
@@ -2014,6 +2014,13 @@ function printBill(id){const b=sBill(id);if(!b||!b.items.length){tell('The bill 
 async function drawerOpen(){if(RO)return;if(!(await yes('Open the cash drawer now (no sale)?')))return;openDrawer();auditAdd({kind:'drawer',date:today()});save()}
 function openDrawer(){sendJob([T('Open drawer')],{drawer:true})}
 function testPrint(){sendJob([T(PS.shop||'Printer test'),T('Test print 123 ฿'),'Thai text: กขค ก้า น้ำ ผู้ ปู่','Item x2\t100.00',LINE(),T('OK')],{cut:true})}
+function prnCheck(){
+ const m=String(navigator.userAgent||'').match(/Chrome\/(\d+)/);
+ return '<div class="card"><b>\uD83D\uDD0E Printer check</b>'
+ +'<div class="line"><span>Chrome version</span><span>'+(m?m[1]:'unknown')+'</span></div>'
+ +'<div class="line"><span>Direct Bluetooth (serial)</span><span>'+('serial' in navigator?'available':'not available')+'</span></div>'
+ +'<div class="line"><span>Bluetooth BLE</span><span>'+('bluetooth' in navigator?'available':'not available')+'</span></div>'
+ +'<p class="muted small">Printing without the RawBT app needs Chrome 138 or newer and a printer paired in the phone Bluetooth settings. If Direct Bluetooth says not available, this Chrome cannot do it and RawBT stays the way to print.</p></div>'}
 function logoCard(){return '<div class="card"><b>🖼 Shop logo on bill / receipt</b>'+(PS.logo?'<div style="background:#fff;padding:8px;text-align:center;margin:6px 0"><img src="'+PS.logo+'" style="max-width:60%;max-height:90px"></div>':'<p class="muted">No logo yet. Pick a picture (black logo on white works best).</p>')
  +'<input type="file" accept="image/*" onchange="logoPick(this)">'
  +(PS.logo?'<div><label><input type="checkbox" '+(PS.logoOn!==false?'checked':'')+' onchange="pset(\'logoOn\',this.checked)"> Print the logo at the top of the customer bill and receipt (not on bar tickets)</label></div><label class="muted">Logo width (% of paper)</label><input type="number" inputmode="numeric" value="'+(+PS.logoW||60)+'" onchange="pset(\'logoW\',Math.min(100,Math.max(20,+this.value||60)))"><button class="btn" onclick="sendJob([\'\\x03LOGO\',T(PS.shop||\'Logo test\'),LINE()],{cut:true})">Test print logo</button><button class="btn r s" onclick="PS.logo=\'\';psave();_logoImg=null;vMore()">Remove logo</button>':'')+'<p class="muted">Saved on this phone/tablet only (like the printer settings).</p></div>'}
@@ -2026,7 +2033,7 @@ function prnCard(){
  const n=(k,l,w)=>'<label class="muted">'+l+'</label><input type="number" inputmode="numeric" value="'+PS[k]+'" style="width:'+(w||90)+'px" onchange="pset(\''+k+'\',+this.value)">';
  return '<div class="card"><b>🖨 Receipt printer / cash drawer</b><p class="muted">Works with generic ESC/POS printers (not yet tested on a real printer)</p>'
  +'<label class="muted">Connection</label><select onchange="pset(\'conn\',this.value);vMore()">'+o('conn',[['rawbt','RawBT app (recommended for XP-58)'],['serial','Direct Bluetooth (no app, no pop-up)'],['ble','Bluetooth BLE (Chrome)'],['dialog','Phone print dialog (cannot open the drawer)']])+'</select>'
- +(PS.conn=='rawbt'?'<label class="muted">How to open RawBT</label><select onchange="pset(\'rm\',this.value)">'+o('rm',[['tab','Separate window (keeps the POS page)'],['page','Same page (old way)']])+'</select><p class="muted small">Separate window is safer: if RawBT cannot open, only that window is affected and the POS page stays. Same page is the old way and can take the app away when RawBT fails.</p>':'')
+ +(PS.conn=='rawbt'?'<label class="muted">How to open RawBT</label><select onchange="pset(\'rm\',this.value)">'+o('rm',[['page','Same page (works on this tablet)'],['tab','Separate window (did not print on this tablet)']])+'</select><p class="muted small">Same page is the working setting for RawBT on this tablet. It can take the app away when RawBT fails, so the bill is saved before every print.</p>':'')
  +'<label class="muted">Paper width</label><select onchange="pset(\'width\',+this.value)">'+o('width',[[58,'58 mm'],[80,'80 mm']])+'</select>'
  +'<label class="muted">Print mode</label><select onchange="pset(\'mode\',this.value);vMore()">'+o('mode',[['image','Image (safe for Thai text, slower)'],['text','Text (fast, needs the right code page)']])+'</select>'
  +(PS.mode=='text'?'<div>'+n('cp','Code page number (ESC t)')+'</div>':'<div>'+n('fs','Font size (px)')+'</div><div>'+n('isz','Ingredient text size (px, 0 = auto)')+'</div>')
