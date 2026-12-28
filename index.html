@@ -1893,13 +1893,22 @@ async function bleSend(bytes){
 function b64(bytes){let s='';const u=new Uint8Array(bytes);for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}
 let _sp=null;
 async function serialSend(bytes){
- if(!('serial' in navigator))throw new Error('This Chrome has no Bluetooth serial support (needs Chrome 138 or newer). Use RawBT instead.');
+ if(!('serial' in navigator))throw new Error('This Chrome cannot print directly (needs Chrome 138 or newer). Use RawBT instead.');
  const SPP='00001101-0000-1000-8000-00805f9b34fb';
- if(!_sp){const ps=await navigator.serial.getPorts();_sp=ps[0]||await navigator.serial.requestPort({allowedBluetoothServiceClassIds:[SPP],filters:[{bluetoothServiceClassId:SPP}]})}
- try{if(!_sp.writable)await _sp.open({baudRate:9600});
-  const w=_sp.writable.getWriter(),u=new Uint8Array(bytes);
-  try{for(let i=0;i<u.length;i+=512){await w.write(u.slice(i,i+512));await new Promise(r=>setTimeout(r,30))}}finally{w.releaseLock()}}
- catch(e){_sp=null;throw e}}
+ if(!_sp){let ps=[];try{ps=await navigator.serial.getPorts()}catch(e){}
+  _sp=ps[0]||await navigator.serial.requestPort({allowedBluetoothServiceClassIds:[SPP],filters:[{bluetoothServiceClassId:SPP}]})}
+ const u=new Uint8Array(bytes);let w=null;
+ try{
+  if(!_sp.writable)await _sp.open({baudRate:9600,bufferSize:1024});
+  w=_sp.writable.getWriter();
+  for(let i=0;i<u.length;i+=512){await w.write(u.slice(i,i+512));await new Promise(r=>setTimeout(r,30))}
+ }catch(e){const m=String((e&&e.message)||e);
+  try{if(_sp&&_sp.writable)await _sp.close()}catch(_){}
+  if(/no port|not found|no device/i.test(m))throw new Error('No printer was chosen. When Chrome asks, pick the XP58, then print again.');
+  if(/open|connect|network|disconnect/i.test(m))throw new Error('Could not reach the printer. Turn the printer on, pair it once in the phone Bluetooth settings, then try again.');
+  throw new Error(m);
+ }finally{if(w){try{w.releaseLock()}catch(e){}}}}
+
 const rawbtUrl=b=>'intent:base64,'+b64(b)+'#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end';
 function rawbtSend(bytes){const url=rawbtUrl(bytes);
  if((PS.rm||'page')=='page'){location.href=url;return true}
