@@ -225,6 +225,9 @@ function seed(){
 let S=JSON.parse(localStorage.getItem(KEY)||'null')||seed();
 S.closed=S.closed||{};CUT=cutOf();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){tell('Could not save: '+e)}if(window.syncKick)syncKick()};
+/* backstop: if the app is closed, backgrounded or killed, write the bill out one last time */
+window.addEventListener('pagehide',()=>{try{save()}catch(e){}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){try{save()}catch(e){}}});
 const ing=id=>S.ing.find(x=>x.id==id);
 const cpm=i=>i.size?i.buy/i.size:0;
 const recCost=r=>r.reduce((a,x)=>a+(ing(x.ing)?cpm(ing(x.ing))*x.ml:0),0);
@@ -234,7 +237,7 @@ function net(b){const s=tot(b);const d=b.dt=='p'?Math.min(s,Math.round(s*Math.mi
 const tabs=[['tables','Tables'],['menu','Menu'],['stock','Stock'],['report','Cashier'],['hist','History'],['cash','Cash in/out'],['reports','Reports'],['more','Other']];
 function setDisc(id,t,v){const b=sBill(id);if(!b)return;if(t)b.dt=t=='p'?'p':'a';if(v!==null&&v!==undefined){v=Math.max(0,+v||0);if(b.dt=='p'){v=Math.min(100,v);b.dv=v}else{b.disc=v}}
  if(b.dt=='p')b.disc=net(b).disc;else b.dv=0;billView(id)}
-function sweepEmpty(){if(document.querySelector('#mod .modal'))return;Object.keys(S.open).forEach(k=>{const b=S.open[k];if(!b.items.length&&!b.guests&&!b.disc&&(!CLOUD||!b.by||b.by===who()))delete S.open[k]});gc()}
+function sweepEmpty(){if(document.querySelector('#mod .modal'))return;Object.keys(S.open).forEach(k=>{const b=S.open[k];if(!b.items.length&&!b.guests&&!b.disc&&!seatAll(b).length&&(!CLOUD||!b.by||b.by===who()))delete S.open[k]});gc()}
 let TB=[];
 function render(){
  if(S.pickAt!==today())S.date=today();
@@ -1141,6 +1144,8 @@ function listMenu(id){
 }
 function addMenu(id,mid){if(needShift())return;
  const m=S.menu.find(x=>x.id==mid),b=sBill(id);
+ if(!b){tell('This table is not open any more.\nTap the table again, then add the drink.');return}
+ if(!m){tell('That drink is no longer on the menu.');return}
  const e=b.items.find(x=>x.mid==mid&&!x.custom&&!x.edited);
  if(e)e.qty++;else b.items.push({mid:m.id,name:m.name,cat:m.cat||'',price:m.price,qty:1,rec:JSON.parse(JSON.stringify(m.rec||[]))});
  billView(id);
@@ -1185,6 +1190,7 @@ async function addCustom(){if(needShift())return;
  const c=CD;if(c.price===''||!(+c.price>=0)){tell('Enter a selling price first');return}
  if(!c.rec.length&&($('#ciq').value||'').trim()&&+$('#cm').value>0&&!(await yes('You typed an ingredient but did not press Add. Add to bill WITHOUT ingredients?')))return
  if($('#sv').checked)S.menu.push({id:'m'+uid(),name:c.name,price:+c.price,cat:'Cocktails',rec:JSON.parse(JSON.stringify(c.rec))});
+ if(!S.open[c.id]){tell('This table is not open any more.\nTap the table again, then add the drink.');return}
  S.open[c.id].items.push({name:c.name,cat:'Custom',price:+c.price,qty:1,custom:true,rec:c.rec});
  billView(c.id);
 }
