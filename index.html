@@ -1433,7 +1433,7 @@ function vReport(){
  <div class="line"><span>Stock purchases (Receive, not in Net)</span><span>${fmt(exTot(D).p)}</span></div>
  <div class="muted">${D.sl.length} bills · ${D.guests||0} guests</div></div>
  ${recCard(d,D)}
- <div style="margin-bottom:10px">${lk?`<button class="btn g" onclick="reopenDay()">🔓 Reopen shift</button><button class="btn g" onclick="shiftSummary('${d}')">🧾 Shift summary</button>`:`<button class="btn" onclick="${d===today()?(shiftOpen()?'closeShiftView()':'openShiftView()'):'closeDay()'}">${d===today()?(shiftOpen()?'⏹ Close shift':'▶ Open shift'):'🔒 Close round again'}</button>`}<button class="btn g" onclick="copyDay()">📋 Copy summary</button><button class="btn" onclick="printCashier()">🧾 Cashier report</button><button class="btn g" onclick="printDay()">🖨 Print summary</button></div>
+ <div style="margin-bottom:10px">${lk?`<button class="btn g" onclick="reopenDay()">🔓 Reopen shift</button><button class="btn g" onclick="shiftSummary('${d}')">🧾 Shift summary</button>`:`<button class="btn" onclick="${d===today()?(shiftOpen()?'closeShiftView()':'openShiftView()'):'closeDay()'}">${d===today()?(shiftOpen()?'⏹ Close shift':'▶ Open shift'):'🔒 Close round again'}</button>`}<button class="btn" onclick="shareShift('${d}')">📤 แชร์สรุป</button><button class="btn g" onclick="copyDay()">📋 Copy summary</button><button class="btn" onclick="printCashier()">🧾 Cashier report</button><button class="btn g" onclick="printDay()">🖨 Print summary</button></div>
  <details class="sec"><summary>Expenses</summary><div class="in"><div class="card"><b>Expenses</b>${D.ex.map(x=>`<div class="line"><span>${isPur(x)?'📦 ':''}${x.name}${x.drawer?' <span class="muted">(drawer)</span>':''}</span><span>${fmt(x.amt)} ${lk?'':`<button class="btn r s" onclick="delExp('${x.id}')">x</button>`}</span></div>`).join('')}
  ${lk?'':`<div class="row"><input id="en" placeholder="Description"><input id="ea" class="fix" style="width:100px" type="number" inputmode="decimal" placeholder="฿"><label class="muted fix" style="white-space:nowrap"><input type="checkbox" id="ed" checked style="width:auto"> Paid from drawer cash</label><button class="btn fix" onclick="addExp()">Add</button></div>`}</div>
  </div></details>
@@ -1456,7 +1456,7 @@ function shiftCards(d,D,lk){
  <div class="line"><span>Expected cash</span><span>${fmt(D.expected==null?D.cash:D.expected)}</span></div>
  <div class="line"><span>Cash counted</span><b>${r.cash!=null?fmt(r.cash):'-'}</b></div>
  <div class="line"><span>Transfers received</span><b>${r.tr!=null?fmt(r.tr):'-'}</b></div>
- ${cur&&!lk&&canClose()?`<button class="btn" style="margin-top:6px" onclick="closeShiftView()">⏹ Close shift</button>`:''}${lk?`<button class="btn g" style="margin-top:6px" onclick="shiftSummary('${d}')">🧾 Shift summary</button>`:''}</div>`}
+ ${cur&&!lk&&canClose()?`<button class="btn" style="margin-top:6px" onclick="closeShiftView()">⏹ Close shift</button>`:''}${lk?`<button class="btn g" style="margin-top:6px" onclick="shiftSummary('${d}')">🧾 Shift summary</button><button class="btn" style="margin-top:6px" onclick="shareShift('${d}')">📤 แชร์สรุป</button>`:''}</div>`}
 function addExp(){const d=S.date;if(locked(d)){tell('Today is closed');return}const n=$('#en').value,a=+$('#ea').value;if(n&&a>0){S.exp.push({id:uid(),date:d,name:n,amt:a,drawer:$('#ed')?$('#ed').checked:false});render()}}
 function delExp(id){if(locked(S.date))return;S.exp=S.exp.filter(y=>y.id!=id);render()}
 function recCard(d,D){
@@ -1566,7 +1566,74 @@ function shiftSummary(d){
  <div class="line"><span>Cash that should be in the drawer</span><b>${fmt(ex)}</b></div>
  ${r.cash!=null?`<div class="line"><span>Cash counted</span><b>${fmt(r.cash)} ${df(r.cash,ex)}</b></div>`:''}
  ${r.tr!=null?`<div class="line"><span>Transfers received</span><b>${fmt(r.tr)} ${df(r.tr,D.tr)}</b></div>`:''}
- <div style="margin-top:8px"><button class="btn" onclick="sendJob(shiftLines('${d}'),{cut:true})">🖨 Print</button><button class="btn g" onclick="modal();render()">Done</button></div>`)}
+ <div style="margin-top:8px"><button class="btn" onclick="shareShift('${d}')">📤 แชร์สรุป</button><button class="btn g" onclick="sendJob(shiftLines('${d}'),{cut:true})">🖨 Print</button><button class="btn g" onclick="modal();render()">Done</button></div>`)}
+
+
+/* ---------- SHARE SUMMARY (Web Share -> LINE, copy fallback) ---------- */
+const THM=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const THMF=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+function dayLbl(k){const p=String(k).split('#'),q=p[0].split('-').map(Number);
+ if(!q[0]||!q[1]||!q[2])return p[0];
+ return q[2]+' '+THM[q[1]-1]+' '+(q[0]+543)+(p[1]?' · รอบ '+p[1]:'')}
+function rangeLbl(a,b){const x=a.split('-').map(Number),y=b.split('-').map(Number);
+ if(x[0]===y[0]&&x[1]===y[1]&&x[2]===1&&y[2]===new Date(x[0],x[1],0).getDate())return 'เดือน '+THMF[x[1]-1]+' '+(x[0]+543);
+ return a===b?dayLbl(a):dayLbl(a)+' ถึง '+dayLbl(b)}
+const hmTh=t=>new Date(t).toLocaleString('th-TH',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+function paySplit(sl){
+ const cash=(sl||[]).filter(x=>x.pay=='เงินสด').reduce((a,x)=>a+(x.total||0),0);
+ const card=(sl||[]).filter(x=>x.pay!='เงินสด'&&(x.method||'')=='Credit card').reduce((a,x)=>a+(x.total||0),0);
+ const tot=(sl||[]).reduce((a,x)=>a+(x.total||0),0);
+ return {tot,cash,card,tr:tot-cash-card};
+}
+function shareShiftText(d){
+ const c=S.closed[d],D=c?c.data:dayCalc(d),r=(S.rec||{})[d]||{},ex=D.expected==null?D.cash:D.expected;
+ const p=paySplit(D.sl),disc=(D.sl||[]).reduce((a,x)=>a+(x.disc||0),0),et=exTot(D),ct=r.closeTs||(c&&c.ts);
+ const diff=(a,b)=>a-b===0?'ตรง ✓':'ต่าง '+(a-b>0?'+':'')+fmt(a-b);
+ const L=['📊 สรุปปิดรอบ '+(PS.shop||'Seadation POS'),'รอบ '+dayLbl(d),''];
+ L.push('ยอดขายรวม '+fmt(p.tot)+' ฿');
+ L.push('• เงินสด '+fmt(p.cash)+' ฿');
+ L.push('• โอน / สแกน '+fmt(p.tr)+' ฿');
+ if(p.card)L.push('• บัตร '+fmt(p.card)+' ฿');
+ L.push('จำนวนบิล '+D.sl.length+(D.guests?' · แขก '+D.guests+' คน':''));
+ if(disc)L.push('ส่วนลดที่ให้ '+fmt(disc)+' ฿');
+ L.push('รายจ่ายจากลิ้นชัก '+fmt(D.dex||0)+' ฿');
+ if(et.e-(D.dex||0))L.push('รายจ่ายอื่น (ไม่จ่ายจากลิ้นชัก) '+fmt(et.e-(D.dex||0))+' ฿');
+ L.push('');
+ L.push('เปิดกะ '+(r.openTs?hmTh(r.openTs):'-')+(r.openBy?' · '+r.openBy:''));
+ L.push('ปิดกะ '+(ct?hmTh(ct):'-')+(r.closeBy?' · '+r.closeBy:''));
+ if(r.cash!=null)L.push('เงินสดนับได้ '+fmt(r.cash)+' ฿ ('+diff(r.cash,ex)+')');
+ if(r.tr!=null)L.push('โอนที่ได้รับ '+fmt(r.tr)+' ฿ ('+diff(r.tr,D.tr)+')');
+ return L.join('\n');
+}
+function shareRangeText(a,b){
+ const inr=k=>k>=a&&k<=b;
+ const sl=(S.sales||[]).filter(x=>inr(baseOf(x.date))),ex=(S.exp||[]).filter(x=>inr(baseOf(x.date)));
+ const p=paySplit(sl),disc=sl.reduce((q,x)=>q+(x.disc||0),0);
+ const dex=ex.filter(x=>x.drawer).reduce((q,x)=>q+x.amt,0),oth=ex.filter(x=>x.mv!='in'&&!isPur(x)&&!x.drawer).reduce((q,x)=>q+x.amt,0);
+ const guests=sl.reduce((q,x)=>q+(x.guests||0),0),lbl=rangeLbl(a,b);
+ const L=['📊 สรุปยอดขาย '+(PS.shop||'Seadation POS'),lbl,''];
+ L.push('ยอดขายรวม '+fmt(p.tot)+' ฿');
+ L.push('• เงินสด '+fmt(p.cash)+' ฿');
+ L.push('• โอน / สแกน '+fmt(p.tr)+' ฿');
+ if(p.card)L.push('• บัตร '+fmt(p.card)+' ฿');
+ L.push('จำนวนบิล '+sl.length+(guests?' · แขก '+guests+' คน':''));
+ if(disc)L.push('ส่วนลดที่ให้ '+fmt(disc)+' ฿');
+ L.push('รายจ่ายจากลิ้นชัก '+fmt(dex)+' ฿');
+ if(oth)L.push('รายจ่ายอื่น '+fmt(oth)+' ฿');
+ return L.join('\n');
+}
+function copyText(t){
+ const ok=()=>tell('คัดลอกสรุปแล้ว วางในกลุ่ม LINE ได้เลย');
+ const fb=()=>{const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.top='0';ta.style.left='0';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();let r=false;try{r=document.execCommand('copy')}catch(e){}ta.remove();r?ok():previewText(t)};
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,fb);else fb();
+}
+function previewText(t){modal(`<h3>📤 สรุปที่จะแชร์</h3><textarea id="pv" rows="14" style="width:100%;background:#14161b;color:#eee;border-radius:8px">${esc(t)}</textarea><div style="margin-top:8px"><button class="btn" onclick="copyText($('#pv').value)">📋 Copy</button><button class="btn g" onclick="modal()">Done</button></div>`)}
+async function shareTextNow(t,title){
+ if(navigator.share){try{await navigator.share({title:title||'',text:t});return}catch(e){if(e&&e.name=='AbortError')return}}
+ copyText(t);
+}
+async function shareShift(d){await shareTextNow(shareShiftText(d),'สรุปปิดรอบ '+keyLabel(d))}
+async function shareRange(a,b){await shareTextNow(shareRangeText(a,b),'สรุปยอด '+a+' ถึง '+b)}
 
 /* ---------- REPORTS: cashier / sell / stock / low items ---------- */
 const RP={k:'cashier',from:null,to:null,g:'d'};
@@ -1648,7 +1715,7 @@ function vReps(){
  $('#m').innerHTML=`<div class="row" style="flex-wrap:wrap">${K.map(([k,n])=>`<button class="btn ${RP.k==k?'':'g'}" onclick="RP.k='${k}';render()">${n}</button>`).join('')}</div>`
  +(dated?`<div class="card"><div class="row"><div>From<input type="date" value="${a}" onchange="RP.from=this.value||RP.from;render()"></div><div>To<input type="date" value="${b}" onchange="RP.to=this.value||RP.to;render()"></div></div>
  <button class="btn g s" onclick="rpPreset(1)">Today</button><button class="btn g s" onclick="rpPreset(7)">7 days</button><button class="btn g s" onclick="rpPreset('m')">This month</button>${grp?`<div style="margin-top:6px"><span class="muted">Group by</span> ${[['d','Day'],['m','Month'],['y','Year']].map(([k,n])=>`<button class="btn ${RP.g==k?'':'g'} s" onclick="RP.g='${k}';render()">${n}</button>`).join('')}</div>`:''}</div>`:'')
- +`<div class="card">${D.H}</div><button class="btn g" onclick="sendJob(rpData().L,{cut:true})">🖨 Print</button>`}
+ +`<div class="card">${D.H}</div><button class="btn" onclick="shareRange('${a}','${b}')">📤 แชร์สรุป</button><button class="btn g" onclick="sendJob(rpData().L,{cut:true})">🖨 Print</button>`}
 
 /* ---------- CASH IN / OUT ---------- */
 const CM={t:'out'};
