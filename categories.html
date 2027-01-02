@@ -241,11 +241,12 @@ function renderReady(){
   });
 
   function rowHtml(r,idx){
-    var opts=catLabel('');
-    var list=cats.slice().sort(function(a,b){return nk(a).localeCompare(nk(b));});
-    var o='<option value="">— ไม่เปลี่ยน / Keep as is —</option>';
+    /* '' (Uncategorized) is a real category and is never offered as a target, so the
+       "keep" sentinel can use its own value without colliding with it. */
+    var list=cats.filter(function(c){return c!=='';}).sort(function(a,b){return nk(a).localeCompare(nk(b));});
+    var o='<option value="__keep"'+(r.plan?'':' selected')+'>— ไม่เปลี่ยน / Keep —</option>';
     list.forEach(function(c){
-      o+='<option value="'+esc(c)+'"'+(c===r.plan?' selected':'')+'>'+esc(catLabel(c))+'</option>';
+      o+='<option value="'+esc(c)+'"'+(c===r.plan?' selected':'')+'>'+esc(c)+'</option>';
     });
     /* a target that does not exist yet in his POS */
     if(r.plan && list.indexOf(r.plan)<0){
@@ -275,7 +276,7 @@ function renderReady(){
   Array.prototype.forEach.call(document.querySelectorAll('select[data-cat]'),function(s){
     s.onchange=function(){
       var c=s.getAttribute('data-cat');
-      PLAN[c]=s.value;
+      PLAN[c]=(s.value==='__keep'?'':s.value);
       renderPreview();
       updateFooter();
     };
