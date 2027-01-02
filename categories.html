@@ -7,7 +7,7 @@
 <style>
 :root{--bg:#12141a;--card:#1b1e26;--line:#2a2f3a;--tx:#e8ecf3;--mut:#98a2b3;--ok:#2ecc71;--warn:#ffb84d;--bad:#ff6b6b;--acc:#4da3ff}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:90px}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:132px}
 header{position:sticky;top:0;z-index:5;background:#161922;border-bottom:1px solid var(--line);padding:12px 14px;display:flex;justify-content:space-between;align-items:center}
 header b{font-size:16px}
 main{padding:14px;max-width:760px;margin:0 auto}
@@ -309,7 +309,10 @@ function updateFooter(){
   var p=computePlan();
   if(RO){ $('#ft').innerHTML='<button disabled>บัญชีนี้ดูได้อย่างเดียว / Read only</button>'; return; }
   if(!p.moves){ $('#ft').innerHTML='<button disabled>ไม่มีอะไรต้องย้าย / Nothing to move</button>'; return; }
-  $('#ft').innerHTML='<p class="hint">แก้ช่องหมวดได้ก่อนกดย้าย · change any target before you tap</p>'+
+  var cats=Object.keys(p.after).sort(function(a,b){return p.after[b]-p.after[a];});
+  var top=cats.slice(0,4).map(function(c){return esc(catLabel(c))+' '+p.after[c];}).join(' · ');
+  var more=cats.length>4?(' · +'+(cats.length-4)):'';
+  $('#ft').innerHTML='<p class="hint">หลังย้าย / after: '+top+more+'</p>'+
     '<button class="primary" id="go">ย้าย '+p.moves+' รายการ / Move '+p.moves+' items</button>';
   $('#go').onclick=apply;
 }
